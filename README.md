@@ -9,7 +9,16 @@ reflective tag on a backpack, a lanyard card, a sticker. Scanning it opens a lan
 short questions and points the worker at relevant help: pay and conditions, safety, injury, insurance,
 legal, union/advocacy, crisis lines.
 
-Related: [gigworkers.org.au](https://gigworkers.org.au).
+Main site: [gigworkers.org.au](https://gigworkers.org.au/) (Gig Workers' Hub). Per that site (checked
+2026-12-02), the physical Hub ran 2022–2025 and closed in July 2025; the riders network, research and
+advocacy continue. So there is no Hub street address to send people to — contact is via the site's
+contact form, its WhatsApp group for delivery workers, and its social channels.
+
+Its [For Riders](https://gigworkers.org.au/Resources) page already curates a list worth using as the
+seed for `data/`: Delivery Riders Alliance (hosted on the TWU site), JobWatch's Gig Workers Resource Hub,
+Migrant Workers Centre, Young Workers Centre, Vic Gov delivery rider safety, Study Melbourne guides,
+Health Translations, TFN/ABN applications, and the National Public Toilet Map. It names no insurance or
+crisis services, so those are gaps to fill (with sources).
 
 Status: concept. The final landing location (domain/path) is not decided yet.
 
@@ -65,7 +74,7 @@ asks for location in most category flows (`src/constants/personalisation-pages/L
 
 - Use the browser's geolocation **on the device only**: sort and filter nearby entries client-side, never
   send the position anywhere. Fall back to picking a suburb.
-- Nearby-type answers: closest toilet, rest/shelter spot, bike repair or e-bike shop, the Hub itself.
+- Nearby-type answers: closest toilet, rest/shelter spot, bike repair or e-bike shop.
 - National answers (unions, legal help, crisis lines) don't need location and should show regardless.
 - The page may include its own small map for nearby results (its own implementation from `data/`, not an
   embed of another project). Keep the list as the primary view; the map is secondary on a phone.
@@ -85,8 +94,8 @@ asks for location in most category flows (`src/constants/personalisation-pages/L
   homes.
 - **One swap point for going dynamic later.** All data goes through a few `load*()` functions; replacing
   those with API calls should be the only change needed.
-- **Hub-specific content** (Andrew's point): the Hub's address, hours and how to reach it, near the top.
-  Address needs confirming with the Hub.
+- **Hub-specific content** (Andrew's point): how to reach the Hub network (WhatsApp group, contact
+  form, mailing list), near the top. No physical address — the Hub space closed in July 2025.
 
 ## Licence
 
