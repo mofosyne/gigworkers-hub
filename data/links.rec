@@ -45,6 +45,17 @@ Note: Resources for young workers.
 Source: https://gigworkers.org.au/Resources
 Checked: 2026-12-02
 
+Id: twu-join
+Title: Join the TWU (food delivery)
+Provider: Transport Workers Union (TWU)
+Need: union
+Url: https://fooddelivery.twu.com.au/
+Note: TWU sign-up page for gig workers. Its heading reads "Join the Gig
++ Workers' Hub", which is the TWU's own name, not gigworkers.org.au.
++ No fee is stated on the page.
+Source: https://fooddelivery.twu.com.au/ (linked from giginsider.com.au)
+Checked: 2026-12-02
+
 Id: delivery-riders-alliance
 Title: Delivery Riders Alliance
 Provider: Transport Workers Union (TWU)
@@ -145,4 +156,14 @@ Need: living
 Url: https://www.studymelbourne.vic.gov.au/living-here/accommodation/choosing-accommodation-thats-right-for-you
 Note: Guide to choosing somewhere to live.
 Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: gig-insider
+Title: Gig Insider
+Provider: Gig Insider (friend of the Hub)
+Need: rights
+Url: https://giginsider.com.au/
+Note: News and guides on gig platforms, in English and Chinese. Early
++ stage: its About page says it carries demonstration articles.
+Source: Brian, Hub contact, 2026-12-02; https://giginsider.com.au/about/
 Checked: 2026-12-02
