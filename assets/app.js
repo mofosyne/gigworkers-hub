@@ -13,6 +13,8 @@ const ICON = {
   living: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5",
   toilets: "M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
   busy: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
+  moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
 };
 
 const TOPICS = [
@@ -124,6 +126,31 @@ function about(d) {
     el("p", { class: "note" }, "Made on Wurundjeri and Boonwurrung Country of the Eastern Kulin Nation.")];
 }
 
+// ---- Day/night toggle: click -> save choice -> apply. ----
+
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function drawThemeButton() {
+  const b = document.getElementById("theme");
+  const dark = isDark();
+  b.replaceChildren(icon(dark ? "sun" : "moon"));
+  b.setAttribute("aria-label", dark ? "Switch to day mode" : "Switch to night mode");
+}
+
+function setupTheme() {
+  document.getElementById("theme").addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    drawThemeButton();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawThemeButton);
+  drawThemeButton();
+}
+
 // ---- Router ----
 
 function render(d) {
@@ -140,6 +167,7 @@ function render(d) {
 }
 
 async function main() {
+  setupTheme();
   try {
     const [channels, times, links, toiletList] = await Promise.all([
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),

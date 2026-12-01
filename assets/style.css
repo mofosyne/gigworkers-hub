@@ -4,10 +4,18 @@
   --ink: #111; --muted: #555; --bg: #fff; --bar: #f4f4f4; --line: #dcdcdc;
   --card: #fff; --press: #f4f4f4; --accent: #111; --accent-fg: #fff;
 }
+/* Dark: chosen with the toggle, or following the phone when no choice saved. */
+:root[data-theme="dark"] {
+  --ink: #eee; --muted: #aaa; --bg: #121212; --bar: #1c1c1c; --line: #333;
+  --card: #181818; --press: #222; --accent: #eee; --accent-fg: #111; color-scheme: dark;
+}
+:root[data-theme="dark"] .logo { filter: invert(1); }
 @media (prefers-color-scheme: dark) {
-  :root { --ink: #eee; --muted: #aaa; --bg: #121212; --bar: #1c1c1c; --line: #333;
-          --card: #181818; --press: #222; --accent: #eee; --accent-fg: #111; }
-  .logo { filter: invert(1); }
+  :root:not([data-theme="light"]) {
+    --ink: #eee; --muted: #aaa; --bg: #121212; --bar: #1c1c1c; --line: #333;
+    --card: #181818; --press: #222; --accent: #eee; --accent-fg: #111; color-scheme: dark;
+  }
+  :root:not([data-theme="light"]) .logo { filter: invert(1); }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -20,6 +28,11 @@ main { max-width: 34rem; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; outline:
 .brand { display: flex; align-items: center; gap: 1rem; max-width: 34rem; margin: 0 auto;
          padding: 1.1rem 1.25rem; color: var(--ink); text-decoration: none; font-size: 1.1rem; }
 .logo { height: 1.9rem; width: auto; }
+.bar-in { display: flex; align-items: center; max-width: 34rem; margin: 0 auto; }
+.bar-in .brand { flex: 1; max-width: none; margin: 0; }
+.theme { width: 3rem; height: 3rem; margin-right: .5rem; border: 0; border-radius: 50%;
+         background: none; color: var(--ink); cursor: pointer; }
+.theme svg { width: 1.5rem; height: 1.5rem; stroke: currentColor; }
 
 h1 { font-size: 2rem; font-weight: 400; line-height: 1.15; margin: .5rem 0 1.25rem; }
 .lead { font-size: 1.75rem; font-weight: 400; line-height: 1.2; margin: .5rem 0 1.25rem; }
