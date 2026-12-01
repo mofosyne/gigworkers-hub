@@ -182,6 +182,22 @@ function urgentFlow(d, f) {
     return a;
   };
 
+  // While a log runs: "Already called" ticks the step without dialling;
+  // once ticked, show when it was logged instead.
+  const calledState = (s) => {
+    if (!running || !s.LogCheck) return null;
+    const check = d.checks.find((c) => c.Id === s.LogCheck);
+    if (!check) return null;
+    const hit = running.entries.find((e) => e.check === check.Id);
+    if (hit) return el("span", { class: "called" }, `✓ Logged ${fmtTime(hit.t)}`);
+    const b = el("button", { type: "button", class: "act" }, "Already called");
+    b.addEventListener("click", () => {
+      addEntry(running.id, { t: new Date().toISOString(), text: `${check.Text} (logged after)`, check: check.Id });
+      toast(`Logged: ${check.Text}`);
+    });
+    return b;
+  };
+
   return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"),
     running ? runBar(running) : null,
     el("h1", {}, f.label),
@@ -191,6 +207,7 @@ function urgentFlow(d, f) {
       s.Text ? el("p", {}, s.Text) : null,
       el("div", { class: "acts" },
         s.Phone ? callButton(s) : null,
+        s.Phone ? calledState(s) : null,
         s.Url ? el("a", { href: s.Url, class: "act", rel: "noopener" }, s.UrlLabel || "More") : null)))),
     el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
 }
