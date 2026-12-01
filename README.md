@@ -54,7 +54,8 @@ For this project, without an ISS key, the plan is the same shape with no backend
 
 1. Static site.
 2. Questions defined as data.
-3. Services as hand-curated recfiles (see below), reusing gig-workers-hub-map's location data.
+3. Services as hand-curated recfiles in this repo's `data/` — the data is in the repo, unlike Ask Izzy,
+   which depends on an external paid API.
 4. Answers narrow a filter over that file — one-directional: answers → filter → results.
 
 ## Location matters
@@ -74,7 +75,7 @@ concept: a static community map for the [Gig Workers' Hub](https://gigworkers.or
 
 - **Its location data directly.** `data/toilets.rec` (National Public Toilet Map), `data/map.rec` (worker
   reports: `rest`, `service`, `hub`, `threat` categories with Lat/Lon) and `data/facilities.rec`. The
-  landing page can read the same files for "nearest X" answers instead of keeping its own copies.
+  landing page's own `data/` can be seeded from these for "nearest X" answers.
 - **Recfiles with a schema instead of JSON.** `%mandatory`, `%allowed` and `%type ... enum` in the record
   descriptor, parsed by the ~114-line `assets/recfile.js`, which is shared by the browser and
   `tools/validate.mjs`. CI (`.github/workflows/validate-data.yml`) runs the validator on data changes.
