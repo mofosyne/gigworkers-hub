@@ -165,21 +165,45 @@ function urgentFlow(d, f) {
 
   // Call button: dials for real; while a log runs it also ticks the step.
   // In a practice run it doesn't dial, it just shows what would happen.
+  // What happens once a call is going ahead: tick it in a running log;
+  // in a practice run, don't dial and say what would have happened.
+  const afterCall = (s, ev) => {
+    const log = getActive();
+    if (!log || log.flow !== f.id) return;
+    const check = d.checks.find((c) => c.Id === s.LogCheck);
+    if (log.practice) {
+      ev && ev.preventDefault();
+      toast(`Practice: this would ${(s.PhoneLabel || "call").toLowerCase()}. Ticked ✓`);
+    } else {
+      toast(`Logged: ${check ? check.Text : s.PhoneLabel}`);
+    }
+    if (check) addEntry(log.id, { t: new Date().toISOString(), text: check.Text, check: check.Id });
+  };
+
+  // Call button. Emergency numbers (Confirm: yes) open an in-page
+  // confirmation first so a stray tap can't start a call.
   const callButton = (s) => {
-    const a = el("a", { href: `tel:${s.Phone}`, class: "act call" }, s.PhoneLabel || s.Phone);
-    a.addEventListener("click", (ev) => {
-      const log = getActive();
-      if (!log || log.flow !== f.id) return;
-      const check = d.checks.find((c) => c.Id === s.LogCheck);
-      if (log.practice) {
-        ev.preventDefault();
-        toast(`Practice: this would ${(s.PhoneLabel || "call").toLowerCase()}. Ticked ✓`);
-      } else {
-        toast(`Logged: ${check ? check.Text : s.PhoneLabel}`);
-      }
-      if (check) addEntry(log.id, { t: new Date().toISOString(), text: check.Text, check: check.Id });
+    if (s.Confirm !== "yes") {
+      const a = el("a", { href: `tel:${s.Phone}`, class: "act call" }, s.PhoneLabel || s.Phone);
+      a.addEventListener("click", (ev) => afterCall(s, ev));
+      return a;
+    }
+    const b = el("button", { type: "button", class: "act call" }, s.PhoneLabel || s.Phone);
+    b.addEventListener("click", () => {
+      const yes = el("a", { href: `tel:${s.Phone}`, class: "btn call-yes" }, `Yes, call ${s.Phone}`);
+      const no = el("button", { type: "button", class: "act" }, "Cancel");
+      const sheet = el("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": `Call ${s.Phone}?` },
+        el("div", { class: "sheet-in" },
+          el("strong", {}, `Call ${s.Phone} now?`),
+          el("p", {}, "For police, ambulance or fire in an emergency."), yes, no));
+      const close = () => sheet.remove();
+      yes.addEventListener("click", (ev) => { afterCall(s, ev); close(); });
+      no.addEventListener("click", close);
+      sheet.addEventListener("click", (ev) => { if (ev.target === sheet) close(); });
+      document.body.append(sheet);
+      yes.focus();
     });
-    return a;
+    return b;
   };
 
   // While a log runs: "Already called" ticks the step without dialling;

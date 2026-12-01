@@ -71,6 +71,18 @@ h1 { font-size: 2rem; font-weight: 400; line-height: 1.15; margin: .5rem 0 1.25r
 :root[data-theme="dark"] .called { color: #4ade80; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .called { color: #4ade80; } }
 
+/* Emergency call confirmation */
+.sheet { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center;
+         background: rgba(0,0,0,.45); }
+.sheet-in { width: 100%; max-width: 34rem; padding: 1.25rem 1.25rem 1.5rem; border-radius: 1rem 1rem 0 0;
+            background: var(--bg); color: var(--ink); }
+.sheet-in strong { display: block; font-size: 1.5rem; font-weight: 500; }
+.sheet-in p { margin: .25rem 0 1rem; color: var(--muted); }
+.sheet-in .act { display: block; width: 100%; margin-top: .6rem; text-align: center; }
+.sheet-in .btn.call-yes { display: flex; align-items: center; justify-content: center; background: #c2410c; color: #fff;
+            text-decoration: none; min-height: 3.5rem; font-size: 1.2rem; }
+button.act.call { border: 1.5px solid #c2410c; font: inherit; cursor: pointer; }
+
 /* Install prompt */
 .install { margin: 1.5rem 0 0; padding: 1rem 1.1rem; border: 1.5px solid var(--ink); border-radius: .75rem;
            background: var(--bar); }

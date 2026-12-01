@@ -21,6 +21,8 @@
 - **Running log bar**: once a log starts you stay on the steps, with a sticky "● Logging · n" bar
   (Open log / Stop). Call buttons dial and also tick their checklist item (`LogCheck` on steps).
   In a practice run they don't dial; a card says "Practice: this would call 000. Ticked ✓".
+  Emergency numbers (`Confirm: yes`, currently 000) open an in-page "Call 000 now?" sheet first
+  (Yes / Cancel / tap outside), so a stray tap can't start a call; TAC dials directly.
   "Already called" logs a call made outside the app (marked "logged after"); then shows "✓ Logged <time>".
 - **Install prompt** at the bottom of home and log screens: why install (one tap, works offline,
   start a log fast, storage less likely to be cleared). One-tap Install where the browser supports it

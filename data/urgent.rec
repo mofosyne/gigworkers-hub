@@ -9,10 +9,12 @@
 %doc: One step in an urgent-help flow. Steps show in Order within a Flow.
 %key: Id
 %mandatory: Id Flow Order Title Source Checked
-%allowed: Id Flow Order Title Text Phone PhoneLabel Url UrlLabel LogCheck Source Checked
+%allowed: Id Flow Order Title Text Phone PhoneLabel Confirm Url UrlLabel LogCheck Source Checked
+%doc: Confirm: yes asks "are you sure" in the page before dialling (emergency numbers).
 %doc: LogCheck: the Check that a tap on Phone ticks while a log is running.
 %type: Flow enum hurt deactivated
 %type: Order int
+%type: Confirm enum yes no
 %type: Checked date
 
 # ---- Hurt or in a crash ----
@@ -24,6 +26,7 @@ Title: Anyone badly hurt or in danger? Call 000.
 Text: Ask for ambulance, police or fire.
 Phone: 000
 PhoneLabel: Call 000
+Confirm: yes
 LogCheck: hurt-called-000
 Source: https://www.triplezero.gov.au/
 Checked: 2026-12-02
