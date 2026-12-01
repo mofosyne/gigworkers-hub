@@ -7,7 +7,10 @@ Read `README.md` first — it holds the concept, the Ask Izzy notes, and the pro
 - Keep it a static site. No backend, no build step unless clearly justified.
 - Low-complexity, unidirectional logic: answers → filter → results. Questions and services are data
   files; code just reads them.
-- Services data is hand-curated JSON. Every entry needs a source URL so it can be checked.
+- Data is hand-curated GNU recfiles with a schema, validated in CI, following
+  gig-workers-hub-map (`assets/recfile.js`, `tools/validate.mjs`). Every entry needs a `Source`.
+  Reuse that repo's location data (toilets, worker reports, hub) rather than copying it.
+- Location stays on the device: geolocation is used only to sort/filter client-side, never sent.
 - Don't invent services, phone numbers, or eligibility rules. If unsure, leave it out and flag it.
 - The printed QR must point at a stable redirect URL, never directly at hosting. Don't hardcode the final
   domain anywhere; it isn't decided yet.

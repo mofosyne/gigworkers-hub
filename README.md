@@ -54,8 +54,41 @@ For this project, without an ISS key, the plan is the same shape with no backend
 
 1. Static site.
 2. Questions defined as data.
-3. Services as a hand-curated JSON file.
+3. Services as hand-curated recfiles (see below), reusing gig-workers-hub-map's location data.
 4. Answers narrow a filter over that file — one-directional: answers → filter → results.
+
+## Location matters
+
+Gig work is location-based, so "what's near me right now" is a core question, not an extra. Ask Izzy also
+asks for location in most category flows (`src/constants/personalisation-pages/Location.ts`). Here:
+
+- Use the browser's geolocation **on the device only**: sort and filter nearby entries client-side, never
+  send the position anywhere. Fall back to picking a suburb.
+- Nearby-type answers: closest toilet, rest/shelter spot, bike repair or e-bike shop, the Hub itself.
+- National answers (unions, legal help, crisis lines) don't need location and should show regardless.
+
+## Ideas to borrow from gig-workers-hub-map
+
+[gig-workers-hub-map](https://github.com/mofosyne/gig-workers-hub-map) (commit `b1dc8a9`) is the sister
+concept: a static community map for the [Gig Workers' Hub](https://gigworkers.org.au/). Worth reusing:
+
+- **Its location data directly.** `data/toilets.rec` (National Public Toilet Map), `data/map.rec` (worker
+  reports: `rest`, `service`, `hub`, `threat` categories with Lat/Lon) and `data/facilities.rec`. The
+  landing page can read the same files for "nearest X" answers instead of keeping its own copies.
+- **Recfiles with a schema instead of JSON.** `%mandatory`, `%allowed` and `%type ... enum` in the record
+  descriptor, parsed by the ~114-line `assets/recfile.js`, which is shared by the browser and
+  `tools/validate.mjs`. CI (`.github/workflows/validate-data.yml`) runs the validator on data changes.
+- **Provenance fields.** `Source`, `Added`, `Confidence` (high/medium/low), `Status` (current/past) on
+  every entry.
+- **Suggestions without a backend.** "+ Add a spot" builds a ready-made record and opens a prefilled
+  GitHub issue form (`.github/ISSUE_TEMPLATE/new-spot.yml`), or the record can be copied into WhatsApp.
+- **Ground rules.** No names of workers, customers or staff; describe situations, not people; never pin
+  homes.
+- **A swap point for going dynamic later.** All data goes through a few `load*()` functions in
+  `assets/app.js`; replacing those with API calls is the only change needed.
+- **Hub-specific content** (relevant to Andrew's point): `docs/questions-for-the-hub.md` already lists the
+  Hub's address (506 Elizabeth St, Multicultural Hub, from a 2024 listing — needs confirming) and what to
+  ask the Hub. The landing page can lead with that, with the map as one of its links.
 
 ## Licence
 
