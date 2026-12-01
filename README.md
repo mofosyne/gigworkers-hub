@@ -67,6 +67,8 @@ asks for location in most category flows (`src/constants/personalisation-pages/L
   send the position anywhere. Fall back to picking a suburb.
 - Nearby-type answers: closest toilet, rest/shelter spot, bike repair or e-bike shop, the Hub itself.
 - National answers (unions, legal help, crisis lines) don't need location and should show regardless.
+- The page may include its own small map for nearby results (its own implementation from `data/`, not an
+  embed of another project). Keep the list as the primary view; the map is secondary on a phone.
 
 ## Data and contributions
 
