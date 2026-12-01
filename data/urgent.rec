@@ -1,0 +1,116 @@
+# Urgent help: what to do, step by step.
+#
+# Hand-edited. Every step must have an official Source and a Checked date.
+# Keep the wording short and plain: riders read this on a phone, often
+# shaken up. Don't state amounts or deadlines that change without a Source.
+# Check with:  node tools/validate.mjs
+
+%rec: Step
+%doc: One step in an urgent-help flow. Steps show in Order within a Flow.
+%key: Id
+%mandatory: Id Flow Order Title Source Checked
+%allowed: Id Flow Order Title Text Phone PhoneLabel Url UrlLabel Source Checked
+%type: Flow enum hurt deactivated
+%type: Order int
+%type: Checked date
+
+# ---- Hurt or in a crash ----
+
+Id: hurt-000
+Flow: hurt
+Order: 1
+Title: Anyone badly hurt or in danger? Call 000.
+Text: Ask for ambulance, police or fire.
+Phone: 000
+PhoneLabel: Call 000
+Source: https://www.triplezero.gov.au/
+Checked: 2026-12-02
+
+Id: hurt-tac
+Flow: hurt
+Order: 2
+Title: Hit by a car, bus, tram or train? You can claim with the TAC.
+Text: This covers cyclists and e-bike riders hurt in accidents caused by
++ the driving of a vehicle in Victoria, including hitting a parked car.
+Phone: 1300654329
+PhoneLabel: Call TAC 1300 654 329
+Url: https://www.tac.vic.gov.au/what-to-do-after-an-accident/who-can-claim-with-the-tac
+UrlLabel: Who can claim
+Source: https://www.tac.vic.gov.au/what-to-do-after-an-accident/who-can-claim-with-the-tac
+Checked: 2026-12-02
+
+Id: hurt-uber
+Flow: hurt
+Order: 3
+Title: Uber Eats: report it in the app as soon as you can.
+Text: Uber has accident insurance for eligible delivery people, with
++ Chubb. Chubb contacts you within 2 business days of a claim.
+Url: https://www.uber.com/au/en/drive/insurance/injury-protection
+UrlLabel: Uber injury cover
+Source: https://www.uber.com/en-AU/drive/resources/partner-support-package
+Checked: 2026-12-02
+
+Id: hurt-doordash
+Flow: hurt
+Order: 4
+Title: DoorDash: file a claim in the Dasher Portal.
+Text: For injuries during a DoorDash delivery from 1 October 2026.
+Url: https://portal.beloy.com/doordash/au
+UrlLabel: Dasher Portal
+Source: https://help.doordash.com/en-au/dashers/article/occupational-accident-policy-faq
+Checked: 2026-12-02
+
+Id: hurt-other
+Flow: hurt
+Order: 5
+Title: Other apps, or not sure what you're covered for?
+Text: Talk to the union or free legal help before you sign anything.
+Url: https://jobwatch.org.au/resources/gig-workers-resource-hub/
+UrlLabel: JobWatch
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+# ---- Deactivated or underpaid ----
+
+Id: deact-fwc
+Flow: deactivated
+Order: 1
+Title: Deactivated? You may be able to challenge it. You have 21 days.
+Text: Apply to the Fair Work Commission within 21 days of being
++ deactivated, if you worked on the app regularly for at least 6 months.
++ A fee applies; you can ask for it to be waived if it would cause
++ serious financial hardship.
+Url: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+UrlLabel: Unfair deactivation (Fair Work Commission)
+Source: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+Checked: 2026-12-02
+
+Id: deact-minpay
+Flow: deactivated
+Order: 2
+Title: Paid too little? Delivery workers now have minimum pay.
+Text: Since 17 August 2026, delivery workers on food, drinks and grocery
++ apps have minimum pay rates based on at least $31.30 an hour.
+Url: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers
+UrlLabel: Minimum standards (Fair Work Ombudsman)
+Source: https://www.fairwork.gov.au/newsroom/media-releases/2026-media-releases/august-2026/20260817-minimum-standards-for-delivery-drivers-media-release
+Checked: 2026-12-02
+
+Id: deact-help
+Flow: deactivated
+Order: 3
+Title: Get help from the union or free legal help.
+Text: Do it early: the 21-day limit is short.
+Url: https://fooddelivery.twu.com.au/
+UrlLabel: Join the TWU
+Source: https://fooddelivery.twu.com.au/
+Checked: 2026-12-02
+
+Id: deact-jobwatch
+Flow: deactivated
+Order: 4
+Title: Free work-rights help in Victoria.
+Url: https://jobwatch.org.au/resources/gig-workers-resource-hub/
+UrlLabel: JobWatch
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02

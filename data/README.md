@@ -8,6 +8,7 @@ GNU recutils files. Check edits with `node tools/validate.mjs` (CI runs it, plus
 | `facilities.rec` | Universities, TAFEs, study spaces | Hand-curated; coordinates from OpenStreetMap Nominatim | Coordinates: ODbL (© OpenStreetMap contributors) | By hand |
 | `hub.rec` | Hub contact channels (no street address: Hub space closed July 2025); typical busy times | gigworkers.org.au, checked 2026-12-02 | — | By hand |
 | `links.rec` | Help links by need: rights, union, safety, tax, health, living | Hub's For Riders page, checked 2026-12-02; `Note` text is our own summary | — | By hand |
+| `urgent.rec` | Urgent-help steps: hurt or in a crash; deactivated or underpaid | Official pages (TAC, Fair Work Commission, Fair Work Ombudsman, Uber, DoorDash, Triple Zero), checked 2026-12-02 | — | By hand |
 | `toilets.rec` | Public toilets, inner Melbourne | National Public Toilet Map, Australian Government (data.gov.au), imported 2026-10-29 | CC BY 3.0 AU | Generated: `python3 tools/import_toilets.py <CSV>` |
 
 Ground rules for hand-edited entries: no names of workers, customers or staff; describe situations, not

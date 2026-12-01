@@ -13,6 +13,7 @@ const ICON = {
   living: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5",
   toilets: "M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
   busy: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  urgent: "M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5",
   sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
   moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
 };
@@ -63,6 +64,8 @@ async function load(file, type, multi = []) {
 function home(d) {
   const wa = d.channels.find((c) => c.Id === "whatsapp");
   return [
+    el("a", { href: "#/urgent", class: "urgent" }, icon("urgent"),
+      el("span", {}, "Urgent help", el("small", {}, "Hurt, crashed, deactivated or underpaid"))),
     el("p", { class: "lead" }, "What do you need help with?"),
     el("nav", { class: "tiles", "aria-label": "Topics" },
       ...TOPICS.map((t) => el("a", { href: `#/${t.id}`, class: "tile" }, icon(t.id), t.label))),
@@ -76,6 +79,29 @@ function topic(d, t) {
   const links = d.links.filter((l) => l.Need.includes(t.id));
   return [back(), el("h1", {}, t.label),
     el("ul", { class: "list" }, ...links.map((l) => item(l.Url, l.Title, l.Provider)))];
+}
+
+const FLOWS = [
+  { id: "hurt", label: "I'm hurt or in a crash" },
+  { id: "deactivated", label: "I've been deactivated or underpaid" },
+];
+
+function urgentMenu() {
+  return [back(), el("h1", {}, "Urgent help"),
+    el("ul", { class: "list" }, ...FLOWS.map((f) => item(`#/urgent/${f.id}`, f.label))),
+    el("p", { class: "note" }, "In danger right now? Call ", el("a", { href: "tel:000" }, "000"), ".")];
+}
+
+function urgentFlow(d, f) {
+  const steps = d.steps.filter((s) => s.Flow === f.id).sort((a, b) => a.Order - b.Order);
+  return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"), el("h1", {}, f.label),
+    el("ol", { class: "steps" }, ...steps.map((s) => el("li", {},
+      el("strong", {}, s.Title),
+      s.Text ? el("p", {}, s.Text) : null,
+      el("div", { class: "acts" },
+        s.Phone ? el("a", { href: `tel:${s.Phone}`, class: "act call" }, s.PhoneLabel || s.Phone) : null,
+        s.Url ? el("a", { href: s.Url, class: "act", rel: "noopener" }, s.UrlLabel || "More") : null)))),
+    el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
 }
 
 function busy(d) {
@@ -156,7 +182,10 @@ function setupTheme() {
 function render(d) {
   const id = location.hash.replace(/^#\/?/, "");
   const t = TOPICS.find((x) => x.id === id);
+  const flow = FLOWS.find((f) => id === `urgent/${f.id}`);
   const nodes = id === "about" ? about(d)
+    : id === "urgent" ? urgentMenu()
+    : flow ? urgentFlow(d, flow)
     : id === "busy" ? busy(d)
     : id === "toilets" ? toilets(d)
     : t ? topic(d, t)
@@ -168,12 +197,14 @@ function render(d) {
 
 async function main() {
   setupTheme();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
-    const [channels, times, links, toiletList] = await Promise.all([
+    const [channels, times, links, toiletList, steps] = await Promise.all([
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
+      load("urgent.rec", "Step"),
     ]);
-    const d = { channels, times, links, toilets: toiletList };
+    const d = { channels, times, links, toilets: toiletList, steps };
     addEventListener("hashchange", () => render(d));
     render(d);
   } catch (e) {
