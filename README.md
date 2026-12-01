@@ -13,6 +13,22 @@ Related: [gigworkers.org.au](https://gigworkers.org.au).
 
 Status: concept. The final landing location (domain/path) is not decided yet.
 
+## Why now
+
+The [Help Ask Izzy](https://www.helpaskizzy.org.au/) campaign says the Federal Government has withdrawn
+about $2 million a year of Ask Izzy's funding, and warns the directory will become less current and
+reliable without it. A small, self-maintained, gig-worker-specific page doesn't depend on that.
+
+## Open questions (from discussion, Nov 2026)
+
+- **Listings vs hub-specific content.** Andrew's view: more important to have something particular to the
+  hub than a listings thing. Decide what the landing page leads with — hub content first, with the
+  question-driven listings as one section, is one option.
+- **What goes on it, concretely.** Needs a short written answer to "what's on the landing page" that
+  someone outside the project can follow.
+- **Unions.** Transport Workers Union (TWU) is agreed to be included. Present it as the answer to "who is
+  the closest relevant union for my work", not as a general endorsement.
+
 ## Rules
 
 - **The printed QR encodes a stable short URL we control, which redirects.** Tags can't be recalled once
