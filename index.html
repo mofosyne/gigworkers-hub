@@ -3,43 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gig Workers Help Hub</title>
-  <meta name="description" content="Quick help for Melbourne gig workers: rights, union, safety, tax, health and nearby toilets.">
+  <meta name="theme-color" content="#1f2a44">
+  <title>Gig Workers Help</title>
+  <meta name="description" content="Quick help for Melbourne gig workers.">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/style.css">
   <script type="module" src="assets/app.js"></script>
 </head>
 <body>
-  <header>
-    <h1>Gig Workers Help Hub</h1>
-    <p class="concept">Concept. Links are from the Gig Workers' Hub's own list.</p>
-    <div id="hub" class="hub"></div>
+  <header class="bar">
+    <a href="#/" class="brand" aria-label="Gig Workers Help home">
+      <img src="assets/logo.png" alt="" class="logo" onerror="this.remove()">
+      <span>Gig Workers Help</span>
+    </a>
   </header>
-
-  <main>
-    <section aria-labelledby="need-h">
-      <h2 id="need-h">What do you need?</h2>
-      <div id="needs" class="needs" role="group" aria-label="Choose a topic"></div>
-      <div id="links" class="links" aria-live="polite"></div>
-    </section>
-
-    <section aria-labelledby="near-h">
-      <h2 id="near-h">Toilets near me</h2>
-      <p class="small">Your location stays on your phone. It is only used to sort the list.</p>
-      <button id="near-btn" class="big" type="button">Find nearest toilets</button>
-      <ol id="near" class="near" aria-live="polite"></ol>
-    </section>
-
-    <section aria-labelledby="busy-h">
-      <h2 id="busy-h">When's busy</h2>
-      <ul id="busy" class="busy"></ul>
-    </section>
-  </main>
-
-  <footer>
-    <p id="ack"></p>
-    <p class="small">Toilet data: National Public Toilet Map, Australian Government, CC BY 3.0 AU.
-      Some coordinates © OpenStreetMap contributors, ODbL.
-      Help links from <a href="https://gigworkers.org.au/Resources">gigworkers.org.au</a>, checked 2 Dec 2026.</p>
-  </footer>
+  <main id="view" tabindex="-1"></main>
 </body>
 </html>

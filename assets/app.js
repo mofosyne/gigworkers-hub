@@ -1,71 +1,90 @@
-// Landing page. One-way flow: data files -> render.
-// The only state is which topic is selected; location is used once to sort
-// toilets on the device and is never sent anywhere.
+// Landing page. One-way flow: URL hash -> pick view -> render from data.
+// Location is used once, on the device, to sort toilets; it is never sent.
 
 import { parseRec, flatten } from "./recfile.js";
 
-const NEEDS = [
-  ["rights", "Pay & rights"],
-  ["union", "Union"],
-  ["safety", "Safety"],
-  ["tax", "Tax & ABN"],
-  ["health", "Health"],
-  ["living", "Living & study"],
+// Simple stroke icons (24x24).
+const ICON = {
+  rights: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.8 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2",
+  union: "M7 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 2-5 5-5s5 2 5 5M12 20c0-3 2-5 5-5s5 2 5 5",
+  safety: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM9 12l2 2 4-4",
+  tax: "M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h3",
+  health: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",
+  living: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5",
+  toilets: "M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  busy: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+};
+
+const TOPICS = [
+  { id: "rights", label: "Pay & rights" },
+  { id: "union", label: "Union" },
+  { id: "safety", label: "Safety" },
+  { id: "tax", label: "Tax & ABN" },
+  { id: "health", label: "Health" },
+  { id: "living", label: "Living & study" },
+  { id: "toilets", label: "Toilets near me" },
+  { id: "busy", label: "When's busy" },
 ];
 
-const $ = (id) => document.getElementById(id);
+const view = document.getElementById("view");
 
 function el(tag, attrs = {}, ...children) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  for (const c of children) n.append(c);
+  for (const c of children) if (c != null) n.append(c);
   return n;
 }
+
+function icon(id) {
+  const ns = "http://www.w3.org/2000/svg";
+  const s = document.createElementNS(ns, "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+  s.setAttribute("fill", "none"); s.setAttribute("stroke-width", "1.8");
+  s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
+  const p = document.createElementNS(ns, "path"); p.setAttribute("d", ICON[id]);
+  s.append(p);
+  return s;
+}
+
+const back = () => el("a", { href: "#/", class: "back" }, "‹ Back");
+const item = (href, title, sub) =>
+  el("li", {}, el("a", { href, class: "item", rel: "noopener" }, el("strong", {}, title), sub ? el("span", {}, sub) : null));
 
 async function load(file, type, multi = []) {
   const res = await fetch(`data/${file}`);
   if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
-  const parsed = parseRec(await res.text());
-  return (parsed.types[type]?.records || []).map((r) => flatten(r, multi));
+  return (parseRec(await res.text()).types[type]?.records || []).map((r) => flatten(r, multi));
 }
 
-function renderHub(channels) {
-  const pick = ["website", "whatsapp", "contact-form"];
-  const label = { website: "gigworkers.org.au", whatsapp: "Join riders' WhatsApp", "contact-form": "Contact the Hub" };
-  for (const id of pick) {
-    const c = channels.find((x) => x.Id === id);
-    if (!c) continue;
-    $("hub").append(el("a", { href: c.Url, class: id === "whatsapp" ? "primary" : "" }, label[id]));
-  }
+// ---- Views: each returns the nodes to show. ----
+
+function home(d) {
+  const wa = d.channels.find((c) => c.Id === "whatsapp");
+  return [
+    el("p", { class: "lead" }, "What do you need help with?"),
+    el("nav", { class: "tiles", "aria-label": "Topics" },
+      ...TOPICS.map((t) => el("a", { href: `#/${t.id}`, class: "tile" }, icon(t.id), t.label))),
+    wa && el("a", { href: wa.Url, class: "wa", rel: "noopener" },
+      el("span", {}, "Talk to other riders", el("small", {}, "Join the riders' WhatsApp group"))),
+    el("p", { class: "foot" }, el("a", { href: "#/about" }, "About · Contact the Hub")),
+  ];
 }
 
-function renderNeeds(links) {
-  const box = $("needs");
-  for (const [need, label] of NEEDS) {
-    const b = el("button", { type: "button", "aria-pressed": "false" }, label);
-    b.addEventListener("click", () => {
-      for (const x of box.children) x.setAttribute("aria-pressed", String(x === b));
-      showLinks(links.filter((l) => l.Need.includes(need)));
-    });
-    box.append(b);
-  }
+function topic(d, t) {
+  const links = d.links.filter((l) => l.Need.includes(t.id));
+  return [back(), el("h1", {}, t.label),
+    el("ul", { class: "list" }, ...links.map((l) => item(l.Url, l.Title, l.Provider)))];
 }
 
-function showLinks(list) {
-  $("links").replaceChildren(...list.map((l) =>
-    el("a", { href: l.Url, rel: "noopener" },
-      el("strong", {}, l.Title),
-      el("span", {}, [l.Provider, l.Note].filter(Boolean).join(" — ")))));
+function busy(d) {
+  return [back(), el("h1", {}, "When's busy"),
+    el("ul", { class: "list" }, ...d.times.map((t) =>
+      el("li", {}, el("div", { class: "item" },
+        el("strong", {}, `${t.Days} · ${t.Start === t.End ? t.Start : `${t.Start}–${t.End}`}`),
+        el("span", {}, t.Where))))),
+    el("p", { class: "note" }, "Approximate. From the Gig Workers' Hub.")];
 }
 
-function renderBusy(times) {
-  $("busy").replaceChildren(...times.map((t) => {
-    const when = t.Start === t.End ? t.Start : `${t.Start}–${t.End}`;
-    return el("li", {}, `${t.Days}, ${when}: ${t.Where}`);
-  }));
-}
-
-// Distance in km (haversine).
 function km(lat1, lon1, lat2, lon2) {
   const r = Math.PI / 180;
   const a = Math.sin((lat2 - lat1) * r / 2) ** 2 +
@@ -73,47 +92,64 @@ function km(lat1, lon1, lat2, lon2) {
   return 12742 * Math.asin(Math.sqrt(a));
 }
 
-function showNearest(toilets, lat, lon) {
-  const near = toilets
-    .map((t) => ({ t, d: km(lat, lon, +t.Lat, +t.Lon) }))
-    .sort((a, b) => a.d - b.d)
-    .slice(0, 5);
-  $("near").replaceChildren(...near.map(({ t, d }) => {
-    const dir = `https://www.google.com/maps/dir/?api=1&destination=${t.Lat},${t.Lon}`;
-    const meta = [d < 1 ? `${Math.round(d * 1000)} m` : `${d.toFixed(1)} km`, t.Hours,
-      t.Accessible === "yes" ? "accessible" : null].filter(Boolean).join(" · ");
-    return el("li", {}, el("a", { href: dir, rel: "noopener" }, t.Name),
-      el("span", { class: "meta" }, meta));
-  }));
+function toilets(d) {
+  const list = el("ul", { class: "list" });
+  const btn = el("button", { type: "button", class: "btn" }, "Use my location");
+  btn.addEventListener("click", () => {
+    if (!navigator.geolocation) { btn.textContent = "Location not available"; return; }
+    btn.textContent = "Finding…";
+    navigator.geolocation.getCurrentPosition((p) => {
+      const { latitude: la, longitude: lo } = p.coords;
+      const near = d.toilets.map((t) => ({ t, k: km(la, lo, +t.Lat, +t.Lon) }))
+        .sort((a, b) => a.k - b.k).slice(0, 5);
+      list.replaceChildren(...near.map(({ t, k }) => item(
+        `https://www.google.com/maps/dir/?api=1&destination=${t.Lat},${t.Lon}`, t.Name,
+        [k < 1 ? `${Math.round(k * 1000)} m` : `${k.toFixed(1)} km`, t.Hours].filter(Boolean).join(" · "))));
+      btn.remove();
+    }, () => { btn.textContent = "Location blocked. Allow it, then tap again"; },
+    { timeout: 15000, maximumAge: 60000 });
+  });
+  return [back(), el("h1", {}, "Toilets near me"), btn, list,
+    el("p", { class: "note" }, "Your location stays on your phone.")];
 }
 
-function setupNear(toilets) {
-  const btn = $("near-btn");
-  btn.addEventListener("click", () => {
-    if (!navigator.geolocation) { btn.textContent = "Location not available on this device"; return; }
-    btn.textContent = "Finding…";
-    navigator.geolocation.getCurrentPosition(
-      (p) => { showNearest(toilets, p.coords.latitude, p.coords.longitude); btn.textContent = "Refresh"; },
-      () => { btn.textContent = "Location blocked — allow it and tap again"; },
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 });
-  });
+function about(d) {
+  const ch = (id) => d.channels.find((c) => c.Id === id);
+  return [back(), el("h1", {}, "About"),
+    el("ul", { class: "list" },
+      ...["website", "contact-form", "whatsapp"].map(ch).filter(Boolean).map((c) => item(c.Url, c.Title))),
+    el("p", { class: "note" }, "A concept page. Help links come from the Gig Workers' Hub's own list (checked 2 Dec 2026)."),
+    el("p", { class: "note" }, "Toilet data: National Public Toilet Map, Australian Government, CC BY 3.0 AU. " +
+      "Some coordinates © OpenStreetMap contributors, ODbL."),
+    el("p", { class: "note" }, "Made on Wurundjeri and Boonwurrung Country of the Eastern Kulin Nation.")];
+}
+
+// ---- Router ----
+
+function render(d) {
+  const id = location.hash.replace(/^#\/?/, "");
+  const t = TOPICS.find((x) => x.id === id);
+  const nodes = id === "about" ? about(d)
+    : id === "busy" ? busy(d)
+    : id === "toilets" ? toilets(d)
+    : t ? topic(d, t)
+    : home(d);
+  view.replaceChildren(...nodes.filter(Boolean));
+  if (id) view.focus();
+  window.scrollTo(0, 0);
 }
 
 async function main() {
   try {
-    const [channels, times, links, toilets] = await Promise.all([
-      load("hub.rec", "Channel"),
-      load("hub.rec", "BusyTime"),
-      load("links.rec", "Link", ["Need"]),
-      load("toilets.rec", "Toilet"),
+    const [channels, times, links, toiletList] = await Promise.all([
+      load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
+      load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
     ]);
-    renderHub(channels);
-    renderNeeds(links);
-    renderBusy(times);
-    setupNear(toilets);
-    $("ack").textContent = "Made on Wurundjeri and Boonwurrung Country of the Eastern Kulin Nation.";
+    const d = { channels, times, links, toilets: toiletList };
+    addEventListener("hashchange", () => render(d));
+    render(d);
   } catch (e) {
-    $("links").textContent = "Couldn't load the help list. Try gigworkers.org.au.";
+    view.replaceChildren(el("p", {}, "Couldn't load. Try ", el("a", { href: "https://gigworkers.org.au/" }, "gigworkers.org.au"), "."));
     console.error(e);
   }
 }
