@@ -108,7 +108,8 @@ const toiletHref = (t) => `https://www.google.com/maps/dir/?api=1&destination=${
 
 function home(d) {
   const wa = d.channels.find((c) => c.Id === "whatsapp");
-  const due = getLogs().map((l) => ({ l, dl: deadlineFor(l) })).filter((x) => x.dl && x.dl.left >= 0);
+  const due = getLogs().filter((l) => !l.practice)
+    .map((l) => ({ l, dl: deadlineFor(l) })).filter((x) => x.dl && x.dl.left >= 0);
   return [
     ...due.map(({ l, dl }) => el("a", { href: `#/log/${l.id}`, class: `deadline${dl.left <= 7 ? " soon" : ""}` },
       el("strong", {}, `${dl.left} day${dl.left === 1 ? "" : "s"} left`),
@@ -266,27 +267,6 @@ function setupTheme() {
 // Storage shape: [{ id, flow, started, entries: [{ t, text, lat?, lon? }] }].
 // Action -> save to storage -> redraw the screen. ----
 
-const LOG_PROMPTS = {
-  hurt: [
-    { text: "Called 000" },
-    { text: "Driver name and phone: ", ask: true },
-    { text: "Vehicle rego: ", ask: true },
-    { text: "Witness name and phone: ", ask: true },
-    { text: "Took photos (scene, bike, injuries)" },
-    { text: "Reported in the app" },
-    { text: "Reported to police. Event number: ", ask: true },
-    { text: "Saw a doctor or hospital: ", ask: true },
-    { text: "Injuries: ", ask: true },
-  ],
-  deactivated: [
-    { text: "Deactivated. Reason given: ", ask: true },
-    { text: "Saved screenshots of messages and pay" },
-    { text: "Asked the platform to review" },
-    { text: "Contacted the union" },
-    { text: "Contacted legal help" },
-  ],
-};
-
 function getLogs() {
   try { return JSON.parse(localStorage.getItem("logs") || "[]"); } catch (e) { return []; }
 }
@@ -295,10 +275,10 @@ function saveLogs(logs) {
   try { localStorage.setItem("logs", JSON.stringify(logs)); return true; } catch (e) { return false; }
 }
 
-function startLog(flow) {
+function startLog(flow, practice = false) {
   const now = new Date().toISOString();
-  const log = { id: String(Date.now()), flow, started: now, from: localDate(new Date()),
-    entries: [{ t: now, text: "Log started" }] };
+  const log = { id: String(Date.now()), flow, started: now, from: localDate(new Date()), practice,
+    entries: [{ t: now, text: practice ? "Practice started" : "Log started" }] };
   saveLogs([log, ...getLogs()]);
   location.hash = `#/log/${log.id}`;
 }
@@ -355,7 +335,7 @@ const mapHref = (e) => `https://www.google.com/maps?q=${e.lat},${e.lon}`;
 const flowLabel = (f) => (FLOWS.find((x) => x.id === f) || {}).label || "Log";
 
 function logAsText(log) {
-  return [`${flowLabel(log.flow)} — log`, ...log.entries.map((e) =>
+  return [`${log.practice ? "PRACTICE ONLY, NOT A REAL RECORD. " : ""}${flowLabel(log.flow)} — log`, ...log.entries.map((e) =>
     `${fmtTime(e.t)}: ${e.text}${e.lat ? ` (location ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)} ${mapHref(e)})` : ""}`),
   ].join("\n");
 }
@@ -363,7 +343,9 @@ function logAsText(log) {
 function startLogButton(flow) {
   const b = el("button", { type: "button", class: "btn log-start" }, icon("log"), "Start a log");
   b.addEventListener("click", () => startLog(flow));
-  return b;
+  const p = el("button", { type: "button", class: "linkish" }, "Not now? Do a practice run");
+  p.addEventListener("click", () => startLog(flow, true));
+  return el("div", { class: "log-cta" }, b, p);
 }
 
 function logList() {
@@ -375,8 +357,10 @@ function logList() {
       b.addEventListener("click", () => startLog(f.id));
       return b;
     })),
+    (() => { const p = el("button", { type: "button", class: "linkish" }, "Do a practice run");
+      p.addEventListener("click", () => startLog("hurt", true)); return p; })(),
     logs.length ? el("ul", { class: "list", style: "margin-top:1rem" }, ...logs.map((l) =>
-      item(`#/log/${l.id}`, flowLabel(l.flow), [fmtTime(l.started), `${l.entries.length} entries`,
+      item(`#/log/${l.id}`, `${l.practice ? "Practice: " : ""}${flowLabel(l.flow)}`, [fmtTime(l.started), `${l.entries.length} entries`,
         (() => { const dl = deadlineFor(l); return dl ? (dl.left < 0 ? "time limit passed" : `${dl.left} days left`) : null; })()]
         .filter(Boolean).join(" · ")))) : null];
 }
@@ -388,17 +372,28 @@ function logView(log) {
   const add = el("button", { type: "button", class: "btn" }, "Add entry");
   add.addEventListener("click", () => {
     const text = box.value.trim();
-    if (text) addEntry(log.id, { t: new Date().toISOString(), text });
+    if (text) addEntry(log.id, { t: new Date().toISOString(), text, ...(pending ? { check: pending } : {}) });
   });
 
-  const prompts = (LOG_PROMPTS[log.flow] || []).map((p) => {
-    const b = el("button", { type: "button", class: "chip" }, p.text.replace(/[:.]?\s*$/, ""));
+  // Checklist: an item is done once an entry carries its id.
+  const checks = data.checks.filter((c) => c.Flow === log.flow).sort((a, b) => a.Order - b.Order);
+  const done = new Set(log.entries.map((e) => e.check).filter(Boolean));
+  let pending = null; // check id waiting for its entry to be finished in the box
+  const label = (c) => c.Text.replace(/[:.]?\s*$/, "");
+  const todo = checks.filter((c) => !done.has(c.Id)).map((c) => {
+    const b = el("button", { type: "button", class: "chip" }, label(c));
     b.addEventListener("click", () => {
-      if (p.ask) { box.value = p.text; box.focus(); }
-      else addEntry(log.id, { t: new Date().toISOString(), text: p.text });
+      if (c.Ask === "yes") { box.value = `${c.Text} `; pending = c.Id; box.focus(); }
+      else addEntry(log.id, { t: new Date().toISOString(), text: c.Text, check: c.Id });
     });
     return b;
   });
+  const ticked = checks.filter((c) => done.has(c.Id)).map((c) => el("li", {}, label(c)));
+  const checklist = [
+    el("h2", {}, todo.length ? `Still to do (${todo.length})` : "Checklist done"),
+    todo.length ? el("div", { class: "chips" }, ...todo) : null,
+    ticked.length ? el("ul", { class: "ticks", "aria-label": "Done" }, ...ticked) : null,
+  ];
 
   const where = el("button", { type: "button", class: "act" }, icon("pin"), "Add my location");
   where.addEventListener("click", () => {
@@ -435,16 +430,31 @@ function logView(log) {
     fromField = el("label", { class: "from" }, rule.From, inp);
   }
 
+  let practiceBar = null;
+  if (log.practice) {
+    const end = el("button", { type: "button", class: "act" }, "End practice and delete");
+    end.addEventListener("click", () => deleteLog(log.id));
+    const real = el("button", { type: "button", class: "act" }, "Start a real log");
+    real.addEventListener("click", () => { saveLogs(getLogs().filter((l) => l.id !== log.id)); startLog(log.flow); });
+    practiceBar = el("div", { class: "practice" },
+      el("strong", {}, "Practice run"),
+      el("span", {}, "Try the buttons. Nothing here is a real record, and it won't set reminders."),
+      el("div", { class: "acts" }, end, real));
+  }
+
   return [el("a", { href: "#/log", class: "back" }, "‹ Logbook"),
-    el("h1", {}, flowLabel(log.flow)),
+    practiceBar,
+    el("h1", {}, `${log.practice ? "Practice: " : ""}${flowLabel(log.flow)}`),
     deadlineCard(log), fromField,
+    ...checklist,
+    el("h2", {}, "Add a note"),
+    box, add,
+    el("div", { class: "acts" }, where, share),
+    el("h2", {}, "What you've logged"),
     el("ol", { class: "log" }, ...log.entries.map((e) => el("li", {},
       el("time", { datetime: e.t }, fmtTime(e.t)),
       el("span", {}, e.text),
       e.lat ? el("a", { href: mapHref(e), rel: "noopener" }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`) : null))),
-    el("div", { class: "chips" }, ...prompts),
-    box, add,
-    el("div", { class: "acts" }, where, share),
     el("p", { class: "note" }, "Tip: take photos with your camera too. This log is saved on this phone only; share it to keep a copy."),
     el("div", { class: "acts" }, del)];
 }
@@ -479,12 +489,12 @@ async function main() {
   drawSavedCount();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
-    const [channels, times, links, toiletList, steps, deadlines] = await Promise.all([
+    const [channels, times, links, toiletList, steps, deadlines, checks] = await Promise.all([
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
-      load("urgent.rec", "Step"), load("urgent.rec", "Deadline"),
+      load("urgent.rec", "Step"), load("urgent.rec", "Deadline"), load("urgent.rec", "Check"),
     ]);
-    const d = { channels, times, links, toilets: toiletList, steps, deadlines };
+    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks };
     data = d;
     addEventListener("hashchange", () => render(d));
     render(d);

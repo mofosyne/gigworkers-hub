@@ -136,3 +136,97 @@ Late: The 21-day limit has passed. Extensions are only granted in
 Url: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
 Source: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
 Checked: 2026-12-02
+
+# ---- Logbook checklist ----
+
+%rec: Check
+%doc: A checklist item shown in a log. Tapping it adds an entry; items
+%doc: with Ask: yes put the text in the entry box to be finished first.
+%key: Id
+%mandatory: Id Flow Order Text
+%allowed: Id Flow Order Text Ask
+%type: Flow enum hurt deactivated
+%type: Order int
+%type: Ask enum yes no
+
+Id: hurt-called-000
+Flow: hurt
+Order: 1
+Text: Called 000
+
+Id: hurt-driver
+Flow: hurt
+Order: 2
+Text: Driver name and phone:
+Ask: yes
+
+Id: hurt-rego
+Flow: hurt
+Order: 3
+Text: Vehicle rego:
+Ask: yes
+
+Id: hurt-witness
+Flow: hurt
+Order: 4
+Text: Witness name and phone:
+Ask: yes
+
+Id: hurt-photos
+Flow: hurt
+Order: 5
+Text: Took photos (scene, bike, injuries)
+
+Id: hurt-app
+Flow: hurt
+Order: 6
+Text: Reported in the app
+
+Id: hurt-police
+Flow: hurt
+Order: 7
+Text: Reported to police. Event number:
+Ask: yes
+
+Id: hurt-doctor
+Flow: hurt
+Order: 8
+Text: Saw a doctor or hospital:
+Ask: yes
+
+Id: hurt-injuries
+Flow: hurt
+Order: 9
+Text: Injuries:
+Ask: yes
+
+Id: deact-reason
+Flow: deactivated
+Order: 1
+Text: Deactivated. Reason given:
+Ask: yes
+
+Id: deact-screenshots
+Flow: deactivated
+Order: 2
+Text: Saved screenshots of messages and pay
+
+Id: deact-review
+Flow: deactivated
+Order: 3
+Text: Asked the platform to review
+
+Id: deact-union
+Flow: deactivated
+Order: 4
+Text: Contacted the union
+
+Id: deact-legal
+Flow: deactivated
+Order: 5
+Text: Contacted legal help
+
+Id: deact-fwc
+Flow: deactivated
+Order: 6
+Text: Applied to the Fair Work Commission

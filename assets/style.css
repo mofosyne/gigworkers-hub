@@ -68,6 +68,12 @@ h1 { font-size: 2rem; font-weight: 400; line-height: 1.15; margin: .5rem 0 1.25r
 .act.call { background: #c2410c; border-color: #c2410c; color: #fff; }
 
 /* Logbook */
+.log-cta { margin: 0 0 .75rem; }
+.linkish { display: block; margin: .5rem auto 0; padding: .4rem; border: 0; background: none; color: var(--ink);
+           font: inherit; text-decoration: underline; cursor: pointer; }
+.practice { margin: 0 0 1rem; padding: .9rem 1rem; border: 2px dashed var(--ink); border-radius: .75rem; }
+.practice strong { display: block; font-size: 1.15rem; font-weight: 500; }
+.practice .acts { margin-top: .5rem; }
 .log-start { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 0 0 .5rem; }
 .log-start svg { width: 1.3rem; height: 1.3rem; stroke: currentColor; }
 .log { list-style: none; padding: 0; margin: 0 0 1rem; border-top: 1px solid var(--line); }
@@ -75,6 +81,9 @@ h1 { font-size: 2rem; font-weight: 400; line-height: 1.15; margin: .5rem 0 1.25r
 .log time { display: block; color: var(--muted); font-size: .85rem; }
 .log span { display: block; white-space: pre-wrap; }
 .log a { font-size: .9rem; }
+.ticks { list-style: none; padding: 0; margin: 0 0 1rem; color: var(--muted); }
+.ticks li { padding: .2rem 0; }
+.ticks li::before { content: "✓"; display: inline-block; width: 1.5rem; color: #15803d; font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
 .chip { padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 2rem; background: var(--card);
         color: var(--ink); font: inherit; font-size: .9rem; cursor: pointer; }

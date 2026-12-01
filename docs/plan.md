@@ -14,6 +14,10 @@
 - **Logbook**: "Start a log" at the top of each urgent flow. Timestamped entries, one-tap prompts
   (called 000, driver rego, witness, photos, reported in app…), optional location, share as text,
   two-tap delete. Stored on the phone only.
+- **Checklist in each log** (`Check` records in `data/urgent.rec`): "Still to do (n)" at the top,
+  ticked items below; ticked by the entry the item adds.
+- **Practice run**: try a log without it counting; labelled "Practice", no home reminders,
+  one-tap "End practice and delete" or "Start a real log".
 - **Deadline countdown**: a deactivation log records the deactivation date (editable) and counts down
   the Fair Work Commission's 21-day limit (`Deadline` records in `data/urgent.rec`, sourced). Open
   deadlines show as a reminder card at the top of home.
