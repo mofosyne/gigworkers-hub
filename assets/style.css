@@ -1,0 +1,36 @@
+/* Neutral placeholder theme. To be matched to gigworkers.org.au later. */
+:root {
+  --bg: #fff; --fg: #111; --muted: #555; --accent: #0a5; --accent-fg: #fff;
+  --card: #f3f3f3; --line: #ddd;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111; --fg: #eee; --muted: #aaa; --accent: #3c8; --accent-fg: #000;
+          --card: #1d1d1d; --line: #333; }
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 40rem; padding: 1rem; background: var(--bg); color: var(--fg);
+       font: 18px/1.45 system-ui, sans-serif; }
+h1 { font-size: 1.6rem; margin: .25rem 0; }
+h2 { font-size: 1.25rem; margin: 1.75rem 0 .5rem; }
+a { color: inherit; }
+.small, .concept { color: var(--muted); font-size: .9rem; margin: .25rem 0; }
+
+.hub { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.big, .hub a, .needs button {
+  display: inline-block; min-height: 3rem; padding: .7rem 1rem; border-radius: .6rem;
+  font: inherit; font-weight: 600; text-decoration: none; border: 2px solid var(--accent);
+  background: var(--bg); color: var(--fg); cursor: pointer;
+}
+.hub a.primary, .big, .needs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+
+.needs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+@media (min-width: 30rem) { .needs { grid-template-columns: repeat(3, 1fr); } }
+
+.links, .near, .busy { list-style: none; padding: 0; margin: .75rem 0 0; }
+.links a, .near li, .busy li { display: block; background: var(--card); border-radius: .6rem;
+  padding: .7rem 1rem; margin-bottom: .5rem; text-decoration: none; }
+.links a strong { display: block; }
+.links a span, .near .meta { color: var(--muted); font-size: .9rem; display: block; }
+.near a { font-weight: 600; }
+
+footer { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; }

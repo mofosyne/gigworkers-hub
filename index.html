@@ -3,21 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gig Workers Help Hub (concept)</title>
-  <style>
-    body { font: 18px/1.5 system-ui, sans-serif; margin: 0; padding: 1.25rem; max-width: 36rem; }
-    h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
-    .note { background: #fff4c2; padding: .75rem 1rem; border-radius: .5rem; }
-    @media (prefers-color-scheme: dark) {
-      body { background: #111; color: #eee; }
-      .note { background: #3a3200; }
-    }
-  </style>
+  <title>Gig Workers Help Hub</title>
+  <meta name="description" content="Quick help for Melbourne gig workers: rights, union, safety, tax, health and nearby toilets.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/app.js"></script>
 </head>
 <body>
-  <h1>Gig Workers Help Hub</h1>
-  <p class="note"><strong>Concept only.</strong> This page is a placeholder while the landing page is being
-    designed. Nothing here is a service listing yet.</p>
-  <p>A phone-first help page for gig workers, reached by scanning a QR tag.</p>
+  <header>
+    <h1>Gig Workers Help Hub</h1>
+    <p class="concept">Concept. Links are from the Gig Workers' Hub's own list.</p>
+    <div id="hub" class="hub"></div>
+  </header>
+
+  <main>
+    <section aria-labelledby="need-h">
+      <h2 id="need-h">What do you need?</h2>
+      <div id="needs" class="needs" role="group" aria-label="Choose a topic"></div>
+      <div id="links" class="links" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="near-h">
+      <h2 id="near-h">Toilets near me</h2>
+      <p class="small">Your location stays on your phone. It is only used to sort the list.</p>
+      <button id="near-btn" class="big" type="button">Find nearest toilets</button>
+      <ol id="near" class="near" aria-live="polite"></ol>
+    </section>
+
+    <section aria-labelledby="busy-h">
+      <h2 id="busy-h">When's busy</h2>
+      <ul id="busy" class="busy"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p id="ack"></p>
+    <p class="small">Toilet data: National Public Toilet Map, Australian Government, CC BY 3.0 AU.
+      Some coordinates © OpenStreetMap contributors, ODbL.
+      Help links from <a href="https://gigworkers.org.au/Resources">gigworkers.org.au</a>, checked 2 Dec 2026.</p>
+  </footer>
 </body>
 </html>
