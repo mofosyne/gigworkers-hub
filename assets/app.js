@@ -16,6 +16,8 @@ const ICON = {
   urgent: "M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5",
   star: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3z",
   share: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
+  log: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
+  pin: "M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
   sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
   moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
 };
@@ -106,7 +108,11 @@ const toiletHref = (t) => `https://www.google.com/maps/dir/?api=1&destination=${
 
 function home(d) {
   const wa = d.channels.find((c) => c.Id === "whatsapp");
+  const due = getLogs().map((l) => ({ l, dl: deadlineFor(l) })).filter((x) => x.dl && x.dl.left >= 0);
   return [
+    ...due.map(({ l, dl }) => el("a", { href: `#/log/${l.id}`, class: `deadline${dl.left <= 7 ? " soon" : ""}` },
+      el("strong", {}, `${dl.left} day${dl.left === 1 ? "" : "s"} left`),
+      el("span", {}, `${dl.rule.Title} by ${fmtDay(dl.due)}. Open your log.`))),
     el("a", { href: "#/urgent", class: "urgent" }, icon("urgent"),
       el("span", {}, "Urgent help", el("small", {}, "Hurt, crashed, deactivated or underpaid"))),
     el("p", { class: "lead" }, "What do you need help with?"),
@@ -131,13 +137,15 @@ const FLOWS = [
 
 function urgentMenu() {
   return [back(), el("h1", {}, "Urgent help"),
-    el("ul", { class: "list" }, ...FLOWS.map((f) => item(`#/urgent/${f.id}`, f.label))),
+    el("ul", { class: "list" }, ...FLOWS.map((f) => item(`#/urgent/${f.id}`, f.label)),
+      item("#/log", "Logbook", "Notes with times, for claims and disputes")),
     el("p", { class: "note" }, "In danger right now? Call ", el("a", { href: "tel:000" }, "000"), ".")];
 }
 
 function urgentFlow(d, f) {
   const steps = d.steps.filter((s) => s.Flow === f.id).sort((a, b) => a.Order - b.Order);
   return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"), el("h1", {}, f.label),
+    startLogButton(f.id),
     el("ol", { class: "steps" }, ...steps.map((s) => el("li", {},
       el("strong", {}, s.Title),
       s.Text ? el("p", {}, s.Text) : null,
@@ -254,14 +262,206 @@ function setupTheme() {
   drawThemeButton();
 }
 
+// ---- Logbook: timestamped notes kept on this phone only.
+// Storage shape: [{ id, flow, started, entries: [{ t, text, lat?, lon? }] }].
+// Action -> save to storage -> redraw the screen. ----
+
+const LOG_PROMPTS = {
+  hurt: [
+    { text: "Called 000" },
+    { text: "Driver name and phone: ", ask: true },
+    { text: "Vehicle rego: ", ask: true },
+    { text: "Witness name and phone: ", ask: true },
+    { text: "Took photos (scene, bike, injuries)" },
+    { text: "Reported in the app" },
+    { text: "Reported to police. Event number: ", ask: true },
+    { text: "Saw a doctor or hospital: ", ask: true },
+    { text: "Injuries: ", ask: true },
+  ],
+  deactivated: [
+    { text: "Deactivated. Reason given: ", ask: true },
+    { text: "Saved screenshots of messages and pay" },
+    { text: "Asked the platform to review" },
+    { text: "Contacted the union" },
+    { text: "Contacted legal help" },
+  ],
+};
+
+function getLogs() {
+  try { return JSON.parse(localStorage.getItem("logs") || "[]"); } catch (e) { return []; }
+}
+
+function saveLogs(logs) {
+  try { localStorage.setItem("logs", JSON.stringify(logs)); return true; } catch (e) { return false; }
+}
+
+function startLog(flow) {
+  const now = new Date().toISOString();
+  const log = { id: String(Date.now()), flow, started: now, from: localDate(new Date()),
+    entries: [{ t: now, text: "Log started" }] };
+  saveLogs([log, ...getLogs()]);
+  location.hash = `#/log/${log.id}`;
+}
+
+function addEntry(id, entry) {
+  saveLogs(getLogs().map((l) => (l.id === id ? { ...l, entries: [...l.entries, entry] } : l)));
+  render(data, { keepScroll: true });
+}
+
+function setFrom(id, from) {
+  saveLogs(getLogs().map((l) => (l.id === id ? { ...l, from } : l)));
+  render(data, { keepScroll: true });
+}
+
+// Dates as local YYYY-MM-DD, so "days left" counts calendar days on the phone.
+function localDate(dt) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`;
+}
+const dayNum = (ymd) => { const [y, m, dd] = ymd.split("-").map(Number); return Date.UTC(y, m - 1, dd) / 864e5; };
+const fmtDay = (ymd) => new Date(dayNum(ymd) * 864e5).toLocaleDateString("en-AU",
+  { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+// Deadline for a log: due = from + Days. Returns null if the flow has none.
+function deadlineFor(log) {
+  const rule = data.deadlines.find((x) => x.Flow === log.flow);
+  if (!rule || !log.from) return null;
+  const due = new Date((dayNum(log.from) + Number(rule.Days)) * 864e5).toISOString().slice(0, 10);
+  const left = dayNum(due) - dayNum(localDate(new Date()));
+  return { rule, due, left };
+}
+
+function deadlineCard(log) {
+  const dl = deadlineFor(log);
+  if (!dl) return null;
+  const late = dl.left < 0;
+  const head = late ? "Time limit passed"
+    : dl.left === 0 ? "Last day today"
+    : `${dl.left} day${dl.left === 1 ? "" : "s"} left`;
+  return el("div", { class: `deadline${late ? " late" : dl.left <= 7 ? " soon" : ""}` },
+    el("strong", {}, head),
+    el("span", {}, late ? dl.rule.Late : `${dl.rule.Title} by ${fmtDay(dl.due)}.`),
+    el("a", { href: dl.rule.Url, rel: "noopener" }, "How to apply"));
+}
+
+function deleteLog(id) {
+  saveLogs(getLogs().filter((l) => l.id !== id));
+  location.hash = "#/log";
+}
+
+const fmtTime = (iso) => new Date(iso).toLocaleString("en-AU",
+  { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const mapHref = (e) => `https://www.google.com/maps?q=${e.lat},${e.lon}`;
+const flowLabel = (f) => (FLOWS.find((x) => x.id === f) || {}).label || "Log";
+
+function logAsText(log) {
+  return [`${flowLabel(log.flow)} — log`, ...log.entries.map((e) =>
+    `${fmtTime(e.t)}: ${e.text}${e.lat ? ` (location ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)} ${mapHref(e)})` : ""}`),
+  ].join("\n");
+}
+
+function startLogButton(flow) {
+  const b = el("button", { type: "button", class: "btn log-start" }, icon("log"), "Start a log");
+  b.addEventListener("click", () => startLog(flow));
+  return b;
+}
+
+function logList() {
+  const logs = getLogs();
+  return [back(), el("h1", {}, "Logbook"),
+    el("p", { class: "note" }, "Write down what happened, with times. Saved on this phone only."),
+    el("div", { class: "acts" }, ...FLOWS.map((f) => {
+      const b = el("button", { type: "button", class: "act" }, `New: ${f.label}`);
+      b.addEventListener("click", () => startLog(f.id));
+      return b;
+    })),
+    logs.length ? el("ul", { class: "list", style: "margin-top:1rem" }, ...logs.map((l) =>
+      item(`#/log/${l.id}`, flowLabel(l.flow), [fmtTime(l.started), `${l.entries.length} entries`,
+        (() => { const dl = deadlineFor(l); return dl ? (dl.left < 0 ? "time limit passed" : `${dl.left} days left`) : null; })()]
+        .filter(Boolean).join(" · ")))) : null];
+}
+
+function logView(log) {
+  if (!log) return [el("a", { href: "#/log", class: "back" }, "‹ Logbook"), el("p", {}, "Log not found.")];
+
+  const box = el("textarea", { rows: "3", placeholder: "What happened? Names, numbers, what was said…", "aria-label": "New entry" });
+  const add = el("button", { type: "button", class: "btn" }, "Add entry");
+  add.addEventListener("click", () => {
+    const text = box.value.trim();
+    if (text) addEntry(log.id, { t: new Date().toISOString(), text });
+  });
+
+  const prompts = (LOG_PROMPTS[log.flow] || []).map((p) => {
+    const b = el("button", { type: "button", class: "chip" }, p.text.replace(/[:.]?\s*$/, ""));
+    b.addEventListener("click", () => {
+      if (p.ask) { box.value = p.text; box.focus(); }
+      else addEntry(log.id, { t: new Date().toISOString(), text: p.text });
+    });
+    return b;
+  });
+
+  const where = el("button", { type: "button", class: "act" }, icon("pin"), "Add my location");
+  where.addEventListener("click", () => {
+    if (!navigator.geolocation) { where.lastChild.textContent = "Location not available"; return; }
+    where.lastChild.textContent = "Finding…";
+    navigator.geolocation.getCurrentPosition(
+      (p) => addEntry(log.id, { t: new Date().toISOString(), text: "Location",
+        lat: p.coords.latitude, lon: p.coords.longitude }),
+      () => { where.lastChild.textContent = "Location blocked"; },
+      { enableHighAccuracy: true, timeout: 15000 });
+  });
+
+  const share = el("button", { type: "button", class: "act share" }, icon("share"), "Share log");
+  share.addEventListener("click", async () => {
+    const text = logAsText(log);
+    try {
+      if (navigator.share) await navigator.share({ title: "Incident log", text });
+      else { await navigator.clipboard.writeText(text); share.lastChild.textContent = "Copied"; }
+    } catch (e) {}
+  });
+
+  // Two taps to delete, no browser dialog.
+  const del = el("button", { type: "button", class: "act danger" }, "Delete log");
+  del.addEventListener("click", () => {
+    if (del.dataset.armed) deleteLog(log.id);
+    else { del.dataset.armed = "1"; del.textContent = "Tap again to delete for good"; }
+  });
+
+  const rule = data.deadlines.find((x) => x.Flow === log.flow);
+  let fromField = null;
+  if (rule) {
+    const inp = el("input", { type: "date", value: log.from || "", max: localDate(new Date()) });
+    inp.addEventListener("change", () => inp.value && setFrom(log.id, inp.value));
+    fromField = el("label", { class: "from" }, rule.From, inp);
+  }
+
+  return [el("a", { href: "#/log", class: "back" }, "‹ Logbook"),
+    el("h1", {}, flowLabel(log.flow)),
+    deadlineCard(log), fromField,
+    el("ol", { class: "log" }, ...log.entries.map((e) => el("li", {},
+      el("time", { datetime: e.t }, fmtTime(e.t)),
+      el("span", {}, e.text),
+      e.lat ? el("a", { href: mapHref(e), rel: "noopener" }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`) : null))),
+    el("div", { class: "chips" }, ...prompts),
+    box, add,
+    el("div", { class: "acts" }, where, share),
+    el("p", { class: "note" }, "Tip: take photos with your camera too. This log is saved on this phone only; share it to keep a copy."),
+    el("div", { class: "acts" }, del)];
+}
+
 // ---- Router ----
 
-function render(d) {
+let data = null;
+
+function render(d, { keepScroll = false } = {}) {
   const id = location.hash.replace(/^#\/?/, "");
+  const logId = id.startsWith("log/") ? id.slice(4) : null;
   const t = TOPICS.find((x) => x.id === id);
   const flow = FLOWS.find((f) => id === `urgent/${f.id}`);
   const nodes = id === "about" ? about(d)
     : id === "saved" ? saved(d)
+    : id === "log" ? logList()
+    : logId ? logView(getLogs().find((l) => l.id === logId))
     : id === "urgent" ? urgentMenu()
     : flow ? urgentFlow(d, flow)
     : id === "busy" ? busy(d)
@@ -269,6 +469,7 @@ function render(d) {
     : t ? topic(d, t)
     : home(d);
   view.replaceChildren(...nodes.filter(Boolean));
+  if (keepScroll) return;
   if (id) view.focus();
   window.scrollTo(0, 0);
 }
@@ -278,12 +479,13 @@ async function main() {
   drawSavedCount();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
-    const [channels, times, links, toiletList, steps] = await Promise.all([
+    const [channels, times, links, toiletList, steps, deadlines] = await Promise.all([
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
-      load("urgent.rec", "Step"),
+      load("urgent.rec", "Step"), load("urgent.rec", "Deadline"),
     ]);
-    const d = { channels, times, links, toilets: toiletList, steps };
+    const d = { channels, times, links, toilets: toiletList, steps, deadlines };
+    data = d;
     addEventListener("hashchange", () => render(d));
     render(d);
   } catch (e) {

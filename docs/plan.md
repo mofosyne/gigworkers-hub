@@ -11,6 +11,12 @@
   whole site (about 100 KB plus toilets) and refreshes in the background.
 - **Saved list** (like Ask Izzy's "My list"): star links and toilets; Saved screen from the header
   star with a count; share or copy the list. Stored on the phone only, works offline.
+- **Logbook**: "Start a log" at the top of each urgent flow. Timestamped entries, one-tap prompts
+  (called 000, driver rego, witness, photos, reported in app…), optional location, share as text,
+  two-tap delete. Stored on the phone only.
+- **Deadline countdown**: a deactivation log records the deactivation date (editable) and counts down
+  the Fair Work Commission's 21-day limit (`Deadline` records in `data/urgent.rec`, sourced). Open
+  deadlines show as a reminder card at the top of home.
 - Data from gigworkers.org.au (`hub.rec`, `links.rec`), toilets, worker reports, facilities; CI validation.
 
 ## To do
@@ -32,6 +38,10 @@ Ordered by value to a rider standing next to their bike.
 - [ ] **Recheck dates.** Urgent steps and links carry `Checked:`; recheck anything older than 3 months.
       Watch for: Fair Work Commission fee (changes 1 July), minimum pay rate (reviewed with the Annual
       Wage Review), further minimum standards orders for "last mile" delivery.
+- [ ] **Logbook photos.** Attach photos to entries (IndexedDB, on-device), and export a log as a PDF or
+      text file. Currently photos are left to the phone's camera roll.
+- [ ] **More deadlines**, only where an official source states one (e.g. TAC claim time limits; the TAC
+      page we checked didn't state one).
 - [ ] **Short-URL redirect**, then test-print QR tags (day, night, through the clear label).
 
 ## Observations

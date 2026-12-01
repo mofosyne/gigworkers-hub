@@ -114,3 +114,25 @@ Url: https://jobwatch.org.au/resources/gig-workers-resource-hub/
 UrlLabel: JobWatch
 Source: https://gigworkers.org.au/Resources
 Checked: 2026-12-02
+
+# ---- Deadlines the logbook counts down ----
+
+%rec: Deadline
+%doc: A time limit that starts from a date the worker enters in a log.
+%key: Id
+%mandatory: Id Flow Days From Title Url Source Checked
+%allowed: Id Flow Days From Title Late Url Source Checked
+%type: Flow enum hurt deactivated
+%type: Days int
+%type: Checked date
+
+Id: fwc-deactivation
+Flow: deactivated
+Days: 21
+From: Date you were deactivated
+Title: Apply to the Fair Work Commission
+Late: The 21-day limit has passed. Extensions are only granted in
++ exceptional circumstances, so get legal help now.
+Url: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+Source: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+Checked: 2026-12-02
