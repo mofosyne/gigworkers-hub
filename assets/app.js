@@ -143,15 +143,53 @@ function urgentMenu() {
     el("p", { class: "note" }, "In danger right now? Call ", el("a", { href: "tel:000" }, "000"), ".")];
 }
 
+function runBar(log) {
+  const n = log.entries.length;
+  const open = el("a", { href: `#/log/${log.id}`, class: "act" }, "Open log");
+  const end = el("button", { type: "button", class: "act" }, log.practice ? "End practice" : "Stop");
+  end.addEventListener("click", () => {
+    if (log.practice) { setActive(null); deleteLog(log.id, location.hash); }
+    else { setActive(null); render(data, { keepScroll: true }); toast("Log saved in your Logbook"); }
+  });
+  return el("div", { class: `runbar${log.practice ? " practice" : ""}`, role: "status" },
+    el("span", { class: "dot", "aria-hidden": "true" }),
+    el("span", { class: "runtext" }, log.practice ? `Practice · ${n}` : `Logging · ${n}`),
+    open, end);
+}
+
 function urgentFlow(d, f) {
   const steps = d.steps.filter((s) => s.Flow === f.id).sort((a, b) => a.Order - b.Order);
-  return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"), el("h1", {}, f.label),
-    startLogButton(f.id),
+  const active = getActive();
+  const running = active && active.flow === f.id ? active : null;
+
+  // Call button: dials for real; while a log runs it also ticks the step.
+  // In a practice run it doesn't dial, it just shows what would happen.
+  const callButton = (s) => {
+    const a = el("a", { href: `tel:${s.Phone}`, class: "act call" }, s.PhoneLabel || s.Phone);
+    a.addEventListener("click", (ev) => {
+      const log = getActive();
+      if (!log || log.flow !== f.id) return;
+      const check = d.checks.find((c) => c.Id === s.LogCheck);
+      if (log.practice) {
+        ev.preventDefault();
+        toast(`Practice: this would ${(s.PhoneLabel || "call").toLowerCase()}. Ticked ✓`);
+      } else {
+        toast(`Logged: ${check ? check.Text : s.PhoneLabel}`);
+      }
+      if (check) addEntry(log.id, { t: new Date().toISOString(), text: check.Text, check: check.Id });
+    });
+    return a;
+  };
+
+  return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"),
+    running ? runBar(running) : null,
+    el("h1", {}, f.label),
+    running ? null : startLogButton(f.id),
     el("ol", { class: "steps" }, ...steps.map((s) => el("li", {},
       el("strong", {}, s.Title),
       s.Text ? el("p", {}, s.Text) : null,
       el("div", { class: "acts" },
-        s.Phone ? el("a", { href: `tel:${s.Phone}`, class: "act call" }, s.PhoneLabel || s.Phone) : null,
+        s.Phone ? callButton(s) : null,
         s.Url ? el("a", { href: s.Url, class: "act", rel: "noopener" }, s.UrlLabel || "More") : null)))),
     el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
 }
@@ -275,12 +313,31 @@ function saveLogs(logs) {
   try { localStorage.setItem("logs", JSON.stringify(logs)); return true; } catch (e) { return false; }
 }
 
-function startLog(flow, practice = false) {
+// The log being recorded in this browser tab, if any.
+function getActive() {
+  let id = null;
+  try { id = sessionStorage.getItem("activeLog"); } catch (e) {}
+  return getLogs().find((l) => l.id === id) || null;
+}
+function setActive(id) {
+  try { id ? sessionStorage.setItem("activeLog", id) : sessionStorage.removeItem("activeLog"); } catch (e) {}
+}
+
+// Small card that fades out after a moment.
+function toast(text) {
+  const t = el("div", { class: "toast", role: "status" }, text);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function startLog(flow, practice = false, open = false) {
   const now = new Date().toISOString();
   const log = { id: String(Date.now()), flow, started: now, from: localDate(new Date()), practice,
     entries: [{ t: now, text: practice ? "Practice started" : "Log started" }] };
   saveLogs([log, ...getLogs()]);
-  location.hash = `#/log/${log.id}`;
+  setActive(log.id);
+  if (open) location.hash = `#/log/${log.id}`;
+  else render(data, { keepScroll: true });
 }
 
 function addEntry(id, entry) {
@@ -324,9 +381,10 @@ function deadlineCard(log) {
     el("a", { href: dl.rule.Url, rel: "noopener" }, "How to apply"));
 }
 
-function deleteLog(id) {
+function deleteLog(id, goTo = "#/log") {
   saveLogs(getLogs().filter((l) => l.id !== id));
-  location.hash = "#/log";
+  if (getActive() === null) setActive(null);
+  if (location.hash === goTo) render(data, { keepScroll: true }); else location.hash = goTo;
 }
 
 const fmtTime = (iso) => new Date(iso).toLocaleString("en-AU",
@@ -354,11 +412,11 @@ function logList() {
     el("p", { class: "note" }, "Write down what happened, with times. Saved on this phone only."),
     el("div", { class: "acts" }, ...FLOWS.map((f) => {
       const b = el("button", { type: "button", class: "act" }, `New: ${f.label}`);
-      b.addEventListener("click", () => startLog(f.id));
+      b.addEventListener("click", () => startLog(f.id, false, true));
       return b;
     })),
     (() => { const p = el("button", { type: "button", class: "linkish" }, "Do a practice run");
-      p.addEventListener("click", () => startLog("hurt", true)); return p; })(),
+      p.addEventListener("click", () => startLog("hurt", true, true)); return p; })(),
     logs.length ? el("ul", { class: "list", style: "margin-top:1rem" }, ...logs.map((l) =>
       item(`#/log/${l.id}`, `${l.practice ? "Practice: " : ""}${flowLabel(l.flow)}`, [fmtTime(l.started), `${l.entries.length} entries`,
         (() => { const dl = deadlineFor(l); return dl ? (dl.left < 0 ? "time limit passed" : `${dl.left} days left`) : null; })()]
@@ -366,6 +424,7 @@ function logList() {
 }
 
 function logView(log) {
+  if (log) setActive(log.id);
   if (!log) return [el("a", { href: "#/log", class: "back" }, "‹ Logbook"), el("p", {}, "Log not found.")];
 
   const box = el("textarea", { rows: "3", placeholder: "What happened? Names, numbers, what was said…", "aria-label": "New entry" });
@@ -433,9 +492,9 @@ function logView(log) {
   let practiceBar = null;
   if (log.practice) {
     const end = el("button", { type: "button", class: "act" }, "End practice and delete");
-    end.addEventListener("click", () => deleteLog(log.id));
+    end.addEventListener("click", () => { setActive(null); deleteLog(log.id); });
     const real = el("button", { type: "button", class: "act" }, "Start a real log");
-    real.addEventListener("click", () => { saveLogs(getLogs().filter((l) => l.id !== log.id)); startLog(log.flow); });
+    real.addEventListener("click", () => { saveLogs(getLogs().filter((l) => l.id !== log.id)); startLog(log.flow, false, true); });
     practiceBar = el("div", { class: "practice" },
       el("strong", {}, "Practice run"),
       el("span", {}, "Try the buttons. Nothing here is a real record, and it won't set reminders."),

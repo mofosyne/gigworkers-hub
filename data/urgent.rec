@@ -9,7 +9,8 @@
 %doc: One step in an urgent-help flow. Steps show in Order within a Flow.
 %key: Id
 %mandatory: Id Flow Order Title Source Checked
-%allowed: Id Flow Order Title Text Phone PhoneLabel Url UrlLabel Source Checked
+%allowed: Id Flow Order Title Text Phone PhoneLabel Url UrlLabel LogCheck Source Checked
+%doc: LogCheck: the Check that a tap on Phone ticks while a log is running.
 %type: Flow enum hurt deactivated
 %type: Order int
 %type: Checked date
@@ -23,6 +24,7 @@ Title: Anyone badly hurt or in danger? Call 000.
 Text: Ask for ambulance, police or fire.
 Phone: 000
 PhoneLabel: Call 000
+LogCheck: hurt-called-000
 Source: https://www.triplezero.gov.au/
 Checked: 2026-12-02
 
@@ -34,6 +36,7 @@ Text: This covers cyclists and e-bike riders hurt in accidents caused by
 + the driving of a vehicle in Victoria, including hitting a parked car.
 Phone: 1300654329
 PhoneLabel: Call TAC 1300 654 329
+LogCheck: hurt-called-tac
 Url: https://www.tac.vic.gov.au/what-to-do-after-an-accident/who-can-claim-with-the-tac
 UrlLabel: Who can claim
 Source: https://www.tac.vic.gov.au/what-to-do-after-an-accident/who-can-claim-with-the-tac
@@ -153,6 +156,11 @@ Id: hurt-called-000
 Flow: hurt
 Order: 1
 Text: Called 000
+
+Id: hurt-called-tac
+Flow: hurt
+Order: 10
+Text: Called the TAC
 
 Id: hurt-driver
 Flow: hurt

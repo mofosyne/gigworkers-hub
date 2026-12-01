@@ -67,6 +67,19 @@ h1 { font-size: 2rem; font-weight: 400; line-height: 1.15; margin: .5rem 0 1.25r
        color: var(--ink); text-decoration: none; }
 .act.call { background: #c2410c; border-color: #c2410c; color: #fff; }
 
+/* Running log bar and toast */
+.runbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+          margin: .25rem 0 .75rem; padding: .6rem .8rem; border-radius: .75rem; background: var(--ink); color: var(--bg); }
+.runbar.practice { background: var(--bg); color: var(--ink); border: 2px dashed var(--ink); }
+.runbar .runtext { flex: 1; white-space: nowrap; }
+.runbar .act { padding: .4rem .75rem; border-color: currentColor; color: inherit; }
+.dot { width: .7rem; height: .7rem; border-radius: 50%; background: #dc2626; animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+.toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 10; width: max-content; max-width: 90vw;
+         padding: .75rem 1rem; border-radius: .75rem; background: var(--ink); color: var(--bg);
+         box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+
 /* Logbook */
 .log-cta { margin: 0 0 .75rem; }
 .linkish { display: block; margin: .5rem auto 0; padding: .4rem; border: 0; background: none; color: var(--ink);
