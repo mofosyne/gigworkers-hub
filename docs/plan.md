@@ -21,6 +21,10 @@
 - **Running log bar**: once a log starts you stay on the steps, with a sticky "● Logging · n" bar
   (Open log / Stop). Call buttons dial and also tick their checklist item (`LogCheck` on steps).
   In a practice run they don't dial; a card says "Practice: this would call 000. Ticked ✓".
+- **Install prompt** at the bottom of home and log screens: why install (one tap, works offline,
+  start a log fast, storage less likely to be cleared). One-tap Install where the browser supports it
+  (Chrome, Edge, Samsung); short instructions for Safari and Firefox. "Not now" hides it for 14 days;
+  hidden once installed. Starting a real log asks the browser to keep the site's storage.
 - **Deadline countdown**: a deactivation log records the deactivation date (editable) and counts down
   the Fair Work Commission's 21-day limit (`Deadline` records in `data/urgent.rec`, sourced). Open
   deadlines show as a reminder card at the top of home.

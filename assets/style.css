@@ -67,6 +67,14 @@ h1 { font-size: 2rem; font-weight: 400; line-height: 1.15; margin: .5rem 0 1.25r
        color: var(--ink); text-decoration: none; }
 .act.call { background: #c2410c; border-color: #c2410c; color: #fff; }
 
+/* Install prompt */
+.install { margin: 1.5rem 0 0; padding: 1rem 1.1rem; border: 1.5px solid var(--ink); border-radius: .75rem;
+           background: var(--bar); }
+.install strong { display: block; font-size: 1.15rem; font-weight: 500; }
+.install ul { margin: .5rem 0; padding-left: 1.2rem; }
+.install .how { margin: .25rem 0 .5rem; font-weight: 500; }
+.act.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
 /* Running log bar and toast */
 .runbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
           margin: .25rem 0 .75rem; padding: .6rem .8rem; border-radius: .75rem; background: var(--ink); color: var(--bg); }

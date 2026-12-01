@@ -121,6 +121,7 @@ function home(d) {
       ...TOPICS.map((t) => el("a", { href: `#/${t.id}`, class: "tile" }, icon(t.id), t.label))),
     wa && el("a", { href: wa.Url, class: "wa", rel: "noopener" },
       el("span", {}, "Talk to other riders", el("small", {}, "Join the riders' WhatsApp group"))),
+    installCard(),
     el("p", { class: "foot" }, el("a", { href: "#/about" }, "About · Contact the Hub")),
   ];
 }
@@ -335,6 +336,7 @@ function startLog(flow, practice = false, open = false) {
   const log = { id: String(Date.now()), flow, started: now, from: localDate(new Date()), practice,
     entries: [{ t: now, text: practice ? "Practice started" : "Log started" }] };
   saveLogs([log, ...getLogs()]);
+  if (!practice) keepStorage();
   setActive(log.id);
   if (open) location.hash = `#/log/${log.id}`;
   else render(data, { keepScroll: true });
@@ -515,7 +517,59 @@ function logView(log) {
       el("span", {}, e.text),
       e.lat ? el("a", { href: mapHref(e), rel: "noopener" }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`) : null))),
     el("p", { class: "note" }, "Tip: take photos with your camera too. This log is saved on this phone only; share it to keep a copy."),
-    el("div", { class: "acts" }, del)];
+    el("div", { class: "acts" }, del),
+    installCard()];
+}
+
+// ---- Install prompt: shown on home and log screens until installed or dismissed.
+// Chrome/Edge/Samsung give us an install event; Safari and Firefox need instructions. ----
+
+let installEvent = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; render(data, { keepScroll: true }); });
+addEventListener("appinstalled", () => { installEvent = null; render(data, { keepScroll: true }); });
+
+const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+function installDismissed() {
+  try { return Date.now() < Number(localStorage.getItem("installHideUntil") || 0); } catch (e) { return false; }
+}
+
+function installCard() {
+  if (isInstalled() || installDismissed()) return null;
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua);
+  const how = installEvent ? null
+    : ios ? "In Safari, tap Share, then Add to Home Screen."
+    : /Firefox/.test(ua) ? "Tap the ⋮ menu, then Install (or Add to Home screen)."
+    : "Open your browser menu, then Install app or Add to Home screen.";
+  const later = el("button", { type: "button", class: "act" }, "Not now");
+  later.addEventListener("click", () => {
+    try { localStorage.setItem("installHideUntil", String(Date.now() + 14 * 864e5)); } catch (e) {}
+    render(data, { keepScroll: true });
+  });
+  let go = null;
+  if (installEvent) {
+    go = el("button", { type: "button", class: "act primary" }, "Install");
+    go.addEventListener("click", async () => {
+      installEvent.prompt();
+      await installEvent.userChoice.catch(() => {});
+      installEvent = null;
+      render(data, { keepScroll: true });
+    });
+  }
+  return el("aside", { class: "install", "aria-label": "Install this app" },
+    el("strong", {}, "Install this app on your phone"),
+    el("ul", {},
+      el("li", {}, "Opens in one tap, even with no signal"),
+      el("li", {}, "Start a log fast if something happens on a shift"),
+      el("li", {}, "Your logs and saved items are less likely to be cleared by the browser")),
+    how ? el("p", { class: "how" }, how) : null,
+    el("div", { class: "acts" }, go, later));
+}
+
+// Ask the browser to keep this site's storage (logs) unless the user clears it.
+function keepStorage() {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 
 // ---- Router ----
