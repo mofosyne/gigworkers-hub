@@ -47,13 +47,14 @@ Checked: 2026-12-02
 
 Id: twu-join
 Title: Join the TWU (food delivery)
-Provider: Transport Workers Union (TWU)
+Provider: TWU, separate from gigworkers.org.au
 Need: union
 Url: https://fooddelivery.twu.com.au/
 Note: TWU sign-up page for gig workers. Its heading reads "Join the Gig
-+ Workers' Hub", which is the TWU's own name, not gigworkers.org.au.
-+ No fee is stated on the page.
-Source: https://fooddelivery.twu.com.au/ (linked from giginsider.com.au)
++ Workers' Hub": that is the TWU's own name and is not connected to
++ gigworkers.org.au. No fee is stated on the page.
+Source: https://fooddelivery.twu.com.au/ (linked from giginsider.com.au);
++ not connected to gigworkers.org.au per Brian, 2026-12-02
 Checked: 2026-12-02
 
 Id: delivery-riders-alliance
