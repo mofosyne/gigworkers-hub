@@ -70,12 +70,13 @@ asks for location in most category flows (`src/constants/personalisation-pages/L
 
 ## Ideas to borrow from gig-workers-hub-map
 
-[gig-workers-hub-map](https://github.com/mofosyne/gig-workers-hub-map) (commit `b1dc8a9`) is the sister
-concept: a static community map for the [Gig Workers' Hub](https://gigworkers.org.au/). Worth reusing:
+[gig-workers-hub-map](https://github.com/mofosyne/gig-workers-hub-map) (commit `b1dc8a9`) is a separate,
+independent concept: a static community map for the [Gig Workers' Hub](https://gigworkers.org.au/). Nothing here
+depends on it; these are ideas worth borrowing:
 
-- **Its location data directly.** `data/toilets.rec` (National Public Toilet Map), `data/map.rec` (worker
+- **Its location data as a starting point.** `data/toilets.rec` (National Public Toilet Map), `data/map.rec` (worker
   reports: `rest`, `service`, `hub`, `threat` categories with Lat/Lon) and `data/facilities.rec`. The
-  landing page's own `data/` can be seeded from these for "nearest X" answers.
+  same open sources (e.g. the National Public Toilet Map) can be imported into this repo's own `data/`.
 - **Recfiles with a schema instead of JSON.** `%mandatory`, `%allowed` and `%type ... enum` in the record
   descriptor, parsed by the ~114-line `assets/recfile.js`, which is shared by the browser and
   `tools/validate.mjs`. CI (`.github/workflows/validate-data.yml`) runs the validator on data changes.
@@ -89,7 +90,7 @@ concept: a static community map for the [Gig Workers' Hub](https://gigworkers.or
   `assets/app.js`; replacing those with API calls is the only change needed.
 - **Hub-specific content** (relevant to Andrew's point): `docs/questions-for-the-hub.md` already lists the
   Hub's address (506 Elizabeth St, Multicultural Hub, from a 2024 listing — needs confirming) and what to
-  ask the Hub. The landing page can lead with that, with the map as one of its links.
+  ask the Hub. The landing page can lead with Hub content.
 
 ## Licence
 

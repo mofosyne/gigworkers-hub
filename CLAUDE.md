@@ -9,8 +9,8 @@ Read `README.md` first — it holds the concept, the Ask Izzy notes, and the pro
   files; code just reads them.
 - Data is hand-curated GNU recfiles with a schema, validated in CI, following
   gig-workers-hub-map (`assets/recfile.js`, `tools/validate.mjs`). Every entry needs a `Source`.
-  All data lives in this repo (`data/`). Location data may be seeded from gig-workers-hub-map; record
-  where each file came from.
+  All data lives in this repo (`data/`). This project is independent of gig-workers-hub-map: borrow its
+  ideas and open-data sources, but don't depend on it at runtime. Record where each data file came from.
 - Location stays on the device: geolocation is used only to sort/filter client-side, never sent.
 - Don't invent services, phone numbers, or eligibility rules. If unsure, leave it out and flag it.
 - The printed QR must point at a stable redirect URL, never directly at hosting. Don't hardcode the final
