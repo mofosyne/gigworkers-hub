@@ -9,6 +9,8 @@
   21-day limit; minimum pay since 17 Aug 2026; TWU; JobWatch). Every step has an official source.
 - **Offline and installable**: web app manifest, home-screen icons, service worker that pre-caches the
   whole site (about 100 KB plus toilets) and refreshes in the background.
+- **Saved list** (like Ask Izzy's "My list"): star links and toilets; Saved screen from the header
+  star with a count; share or copy the list. Stored on the phone only, works offline.
 - Data from gigworkers.org.au (`hub.rec`, `links.rec`), toilets, worker reports, facilities; CI validation.
 
 ## To do

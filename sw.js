@@ -1,7 +1,7 @@
 // Offline support. Pre-cache the whole site on install; afterwards serve from
 // cache straight away and refresh the cache in the background when online.
 // Bump VERSION when the file list changes.
-const VERSION = "v1";
+const VERSION = "v2";
 const FILES = [
   "./", "index.html", "manifest.webmanifest",
   "assets/app.js", "assets/recfile.js", "assets/style.css",
