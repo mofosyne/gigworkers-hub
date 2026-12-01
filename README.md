@@ -68,29 +68,23 @@ asks for location in most category flows (`src/constants/personalisation-pages/L
 - Nearby-type answers: closest toilet, rest/shelter spot, bike repair or e-bike shop, the Hub itself.
 - National answers (unions, legal help, crisis lines) don't need location and should show regardless.
 
-## Ideas to borrow from gig-workers-hub-map
+## Data and contributions
 
-[gig-workers-hub-map](https://github.com/mofosyne/gig-workers-hub-map) (commit `b1dc8a9`) is a separate,
-independent concept: a static community map for the [Gig Workers' Hub](https://gigworkers.org.au/). Nothing here
-depends on it; these are ideas worth borrowing:
-
-- **Its location data as a starting point.** `data/toilets.rec` (National Public Toilet Map), `data/map.rec` (worker
-  reports: `rest`, `service`, `hub`, `threat` categories with Lat/Lon) and `data/facilities.rec`. The
-  same open sources (e.g. the National Public Toilet Map) can be imported into this repo's own `data/`.
-- **Recfiles with a schema instead of JSON.** `%mandatory`, `%allowed` and `%type ... enum` in the record
-  descriptor, parsed by the ~114-line `assets/recfile.js`, which is shared by the browser and
-  `tools/validate.mjs`. CI (`.github/workflows/validate-data.yml`) runs the validator on data changes.
-- **Provenance fields.** `Source`, `Added`, `Confidence` (high/medium/low), `Status` (current/past) on
-  every entry.
-- **Suggestions without a backend.** "+ Add a spot" builds a ready-made record and opens a prefilled
-  GitHub issue form (`.github/ISSUE_TEMPLATE/new-spot.yml`), or the record can be copied into WhatsApp.
+- **Recfiles with a schema.** GNU recutils files in `data/`, with `%mandatory`, `%allowed` and
+  `%type ... enum` in each record descriptor. A small parser shared by the page and a validator script;
+  CI runs the validator on data changes.
+- **Provenance on every entry.** `Source`, `Added`, `Confidence` (high/medium/low), `Status`
+  (current/past).
+- **Open data for "nearest X".** e.g. public toilets from the National Public Toilet Map (data.gov.au),
+  imported into `data/` by a script.
+- **Suggestions without a backend.** An "add/correct an entry" button builds a ready-made record and opens
+  a prefilled GitHub issue form, or the record can be copied and sent another way (e.g. WhatsApp).
 - **Ground rules.** No names of workers, customers or staff; describe situations, not people; never pin
   homes.
-- **A swap point for going dynamic later.** All data goes through a few `load*()` functions in
-  `assets/app.js`; replacing those with API calls is the only change needed.
-- **Hub-specific content** (relevant to Andrew's point): `docs/questions-for-the-hub.md` already lists the
-  Hub's address (506 Elizabeth St, Multicultural Hub, from a 2024 listing — needs confirming) and what to
-  ask the Hub. The landing page can lead with Hub content.
+- **One swap point for going dynamic later.** All data goes through a few `load*()` functions; replacing
+  those with API calls should be the only change needed.
+- **Hub-specific content** (Andrew's point): the Hub's address, hours and how to reach it, near the top.
+  Address needs confirming with the Hub.
 
 ## Licence
 
