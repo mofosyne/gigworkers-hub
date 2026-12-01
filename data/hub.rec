@@ -1,0 +1,117 @@
+# Gig Workers' Hub: official contact channels.
+#
+# Hand-edited. Everything here comes from gigworkers.org.au (checked
+# 2026-12-02). The site lists no email address or phone number, and the
+# physical Hub closed in July 2025, so there is no street address.
+# Check with:  node tools/validate.mjs
+
+%rec: Channel
+%doc: A way to reach the Gig Workers' Hub network.
+%key: Id
+%mandatory: Id Title Kind Url Source
+%allowed: Id Title Kind Url Note Audience Source Checked
+%type: Kind enum website whatsapp contact-form mailing-list social
+%type: Checked date
+
+Id: website
+Title: Gig Workers' Hub website
+Kind: website
+Url: https://gigworkers.org.au/
+Note: Official site. The physical Hub ran 2022 to 2025 and closed in July
++ 2025; the riders network, research and advocacy continue.
+Source: https://gigworkers.org.au/
+Checked: 2026-12-02
+
+Id: whatsapp
+Title: Riders' WhatsApp group
+Kind: whatsapp
+Url: https://chat.whatsapp.com/CZ9PKO0IqwcBW3faV46ElQ
+Note: Connect with other riders and share information.
+Audience: delivery workers
+Source: https://gigworkers.org.au/contact-form
+Checked: 2026-12-02
+
+Id: contact-form
+Title: Contact the Hub
+Kind: contact-form
+Url: https://gigworkers.org.au/contact-form
+Source: https://gigworkers.org.au/contact-form
+Checked: 2026-12-02
+
+Id: mailing-list
+Title: Mailing list
+Kind: mailing-list
+Url: https://gigworkers.org.au/
+Note: Updates on the Hub, related research and future initiatives. The
++ sign-up form (name and email) is on the home page.
+Source: https://gigworkers.org.au/
+Checked: 2026-12-02
+
+Id: instagram
+Title: Instagram
+Kind: social
+Url: https://www.instagram.com/gigworkershub/
+Source: https://gigworkers.org.au/contact-form
+Checked: 2026-12-02
+
+Id: facebook
+Title: Facebook
+Kind: social
+Url: https://m.facebook.com/gigworkershub/
+Source: https://gigworkers.org.au/contact-form
+Checked: 2026-12-02
+
+Id: linkedin
+Title: LinkedIn
+Kind: social
+Url: https://au.linkedin.com/company/gig-workers-hub
+Source: https://gigworkers.org.au/contact-form
+Checked: 2026-12-02
+
+%rec: BusyTime
+%doc: When delivery demand is typically high, as given on the Hub's
+%doc: "When should I work?" section. Times are approximate.
+%key: Id
+%mandatory: Id Days Start End Where Source
+%allowed: Id Days Start End Where Source Checked
+%type: Checked date
+
+Id: weekday-lunch
+Days: Mon-Fri
+Start: 11:00
+End: 14:00
+Where: CBD and business centres
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: weekday-dinner
+Days: Mon-Fri
+Start: 17:30
+End: 20:30
+Where: CBD and suburbs
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: fri-sat-night
+Days: Fri-Sat
+Start: 17:00
+End: 22:00
+Where: Restaurant and nightlife hotspots
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: weekend-day
+Days: Sat-Sun
+Start: 09:00
+End: 15:00
+Where: Peaks at brunch and lunch
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: sunday
+Days: Sun
+Start: all day
+End: all day
+Where: Busy all day, peaks at lunch and dinner
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02

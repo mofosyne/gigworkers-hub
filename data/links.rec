@@ -1,0 +1,148 @@
+# Help links for gig workers, by need.
+#
+# Hand-edited. Seeded from the Gig Workers' Hub "For Riders" page
+# (https://gigworkers.org.au/Resources, checked 2026-12-02). That page gives
+# link names only, so every Note here is our own short summary, not the
+# Hub's wording.
+#
+# Known gaps (the Hub page names none): crisis lines, insurance.
+# Don't add them without an official source.
+# Check with:  node tools/validate.mjs
+
+%rec: Link
+%doc: An outside resource, grouped by what the worker needs.
+%key: Id
+%mandatory: Id Title Need Url Source
+%allowed: Id Title Need Url Note Provider Source Checked
+%type: Need enum rights union safety tax health living
+%type: Checked date
+%doc: Need may repeat if a link fits more than one group.
+
+Id: jobwatch-gig
+Title: Gig Workers Resource Hub
+Provider: JobWatch
+Need: rights
+Url: https://jobwatch.org.au/resources/gig-workers-resource-hub/
+Note: Information for gig workers about work rights.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: migrant-workers-centre
+Title: Migrant Workers Centre resources
+Provider: Migrant Workers Centre
+Need: rights
+Url: https://www.migrantworkers.org.au/resources
+Note: Resources for migrant workers.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: young-workers-centre
+Title: Young Workers Centre resources
+Provider: Young Workers Centre
+Need: rights
+Url: https://www.youngworkers.org.au/resources
+Note: Resources for young workers.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: delivery-riders-alliance
+Title: Delivery Riders Alliance
+Provider: Transport Workers Union (TWU)
+Need: union
+Url: https://www.twu.com.au/category/delivery-riders-alliance/
+Note: Delivery rider group on the TWU website.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: vic-rider-safety
+Title: Food delivery rider safety
+Provider: Victorian Government (Department of Transport and Planning)
+Need: safety
+Url: https://transport.vic.gov.au/road-and-active-transport/active-transport/food-delivery-riders
+Note: Safety information for food delivery riders.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: swinburne-safety-podcasts
+Title: Food Delivery Safety podcasts
+Provider: Swinburne Commons
+Need: safety
+Url: https://commons.swinburne.edu.au/hierarchy.do?topic=002a0906-ab32-41dc-920a-b5dde1ce6441&page=1
+Note: Podcast series on food delivery safety.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: ato-tfn
+Title: Apply for a Tax File Number (TFN)
+Provider: Australian Taxation Office
+Need: tax
+Url: https://www.ato.gov.au/Individuals/Tax-file-number/Apply-for-a-TFN/
+Note: You need a TFN to lodge tax returns.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: abr-abn
+Title: Apply for an ABN
+Provider: Australian Business Register
+Need: tax
+Url: https://abr.gov.au/For-Business,-Super-funds---Charities/Applying-for-an-ABN/
+Note: Delivery platforms require an ABN. You can enter your TFN on the
++ ABN application.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: quickbooks-deliveroo
+Title: Contractor job-tracking app
+Provider: QuickBooks (Intuit), Deliveroo partner page
+Need: tax
+Url: https://quickbooks.intuit.com/au/partners/deliveroo/
+Note: Commercial app for tracking hours and expenses for tax. Listed by
++ the Hub; not an endorsement.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: health-translations
+Title: Health Translations
+Provider: Victorian Government
+Need: health
+Url: https://www.healthtranslations.vic.gov.au/
+Note: Health information translated into many languages.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: toilet-map
+Title: National Public Toilet Map
+Provider: Australian Government Department of Health
+Need: health
+Url: https://www.health.gov.au/resources/apps-and-tools/national-public-toilet-map-app
+Note: Find public toilets near you.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: study-melb-food-delivery
+Title: Becoming a food delivery driver
+Provider: Study Melbourne (Victorian Government)
+Need: living
+Url: https://www.studymelbourne.vic.gov.au/working-here/becoming-a-food-delivery-driver
+Note: Guide and podcast for international students starting delivery work.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: study-melb-work-study
+Title: Working and studying in Melbourne
+Provider: Study Melbourne (Victorian Government)
+Need: living
+Need: rights
+Url: https://www.studymelbourne.vic.gov.au/working-here/work-and-study-in-melbourne-victoria
+Note: Guide to working while studying in Victoria.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
+Id: study-melb-accommodation
+Title: Choosing accommodation
+Provider: Study Melbourne (Victorian Government)
+Need: living
+Url: https://www.studymelbourne.vic.gov.au/living-here/accommodation/choosing-accommodation-thats-right-for-you
+Note: Guide to choosing somewhere to live.
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
