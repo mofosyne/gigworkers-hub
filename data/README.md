@@ -1,0 +1,15 @@
+# data/
+
+GNU recutils files. Check edits with `node tools/validate.mjs` (CI runs it, plus `recfix --check`).
+
+| File | What | Upstream source | Licence | Edit |
+|---|---|---|---|---|
+| `map.rec` | Worker reports: hangouts, threats, rest spots, services, tips, Hub locations | Paper map marked up by workers at the Gig Workers' Hub, Nov 2023 (names removed, `Confidence: low` where handwriting was unclear); public listings | — | By hand |
+| `facilities.rec` | Universities, TAFEs, study spaces | Hand-curated; coordinates from OpenStreetMap Nominatim | Coordinates: ODbL (© OpenStreetMap contributors) | By hand |
+| `toilets.rec` | Public toilets, inner Melbourne | National Public Toilet Map, Australian Government (data.gov.au), imported 2026-10-29 | CC BY 3.0 AU | Generated: `python3 tools/import_toilets.py <CSV>` |
+
+Ground rules for hand-edited entries: no names of workers, customers or staff; describe situations, not
+people; rough locations are fine; never pin homes.
+
+Both Hub entries in `map.rec` are `Status: past`: gigworkers.org.au (checked 2026-12-02) says the
+physical Hub closed in July 2025.

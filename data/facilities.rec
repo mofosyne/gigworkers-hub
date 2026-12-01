@@ -1,0 +1,210 @@
+# Public places: universities, TAFEs and study spaces.
+#
+# Hand-curated, so edit freely. Coordinates were looked up with
+# OpenStreetMap Nominatim (data (c) OpenStreetMap contributors, ODbL).
+# Check with:  node tools/validate.mjs
+#
+# Category: university | tafe | study
+
+%rec: Facility
+%doc: A public place shown on the map's reference layers.
+%key: Id
+%mandatory: Id Category Name Lat Lon
+%allowed: Id Category Name Address Lat Lon Note Url
+%type: Category enum university tafe study
+%type: Lat real
+%type: Lon real
+
+Id: unimelb
+Category: university
+Name: University of Melbourne (Parkville)
+Address: Grattan St, Parkville
+Lat: -37.79605
+Lon: 144.96102
+
+Id: rmit-city
+Category: university
+Name: RMIT University (City campus)
+Address: 124 La Trobe St, Melbourne
+Lat: -37.80826
+Lon: 144.96266
+
+Id: vu-city-flinders
+Category: university
+Name: Victoria University (City Flinders)
+Address: 300 Flinders St, Melbourne
+Lat: -37.81809
+Lon: 144.96401
+
+Id: vu-city-queen
+Category: university
+Name: Victoria University (City Queen)
+Address: 295 Queen St, Melbourne
+Lat: -37.81163
+Lon: 144.95959
+
+Id: latrobe-city
+Category: university
+Name: La Trobe University (Melbourne City campus)
+Address: 360 Collins St, Melbourne
+Lat: -37.81652
+Lon: 144.96229
+
+Id: deakin-downtown
+Category: university
+Name: Deakin Downtown
+Address: 727 Collins St, Docklands
+Lat: -37.82137
+Lon: 144.94979
+
+Id: acu-melbourne
+Category: university
+Name: Australian Catholic University (Melbourne)
+Address: 115 Victoria Pde, Fitzroy
+Lat: -37.80725
+Lon: 144.97785
+
+Id: monash-law-chambers
+Category: university
+Name: Monash University Law Chambers
+Address: 555 Lonsdale St, Melbourne
+Lat: -37.81439
+Lon: 144.95619
+
+Id: cqu-melbourne
+Category: university
+Name: CQUniversity Melbourne
+Address: 120 Spencer St, Melbourne
+Lat: -37.81820
+Lon: 144.95433
+
+Id: torrens-flinders
+Category: university
+Name: Torrens University (Flinders St)
+Address: 196 Flinders St, Melbourne
+Lat: -37.81672
+Lon: 144.96815
+
+Id: william-angliss
+Category: tafe
+Name: William Angliss Institute
+Address: 555 La Trobe St, Melbourne
+Lat: -37.81331
+Lon: 144.95272
+
+Id: melb-poly-collingwood
+Category: tafe
+Name: Melbourne Polytechnic (Collingwood)
+Address: 20 Otter St, Collingwood
+Lat: -37.80041
+Lon: 144.98561
+
+Id: slv
+Category: study
+Name: State Library Victoria
+Address: 328 Swanston St, Melbourne
+Lat: -37.80977
+Lon: 144.96554
+Note: Free wifi, power points and long opening hours. Big reading rooms.
+
+Id: city-library
+Category: study
+Name: City Library
+Address: 253 Flinders Ln, Melbourne
+Lat: -37.81695
+Lon: 144.96590
+
+Id: narrm-ngarrgu
+Category: study
+Name: narrm ngarrgu Library
+Address: 141 Therry St, Melbourne
+Lat: -37.80772
+Lon: 144.95842
+Note: Near Queen Victoria Market.
+
+Id: library-at-the-dock
+Category: study
+Name: Library at The Dock
+Address: 107 Victoria Harbour Promenade, Docklands
+Lat: -37.82002
+Lon: 144.94054
+
+Id: east-melbourne-library
+Category: study
+Name: East Melbourne Library
+Address: 122 George St, East Melbourne
+Lat: -37.81506
+Lon: 144.98639
+
+Id: north-melbourne-library
+Category: study
+Name: North Melbourne Library
+Address: 66 Errol St, North Melbourne
+Lat: -37.80356
+Lon: 144.94976
+
+Id: kathleen-syme-library
+Category: study
+Name: Kathleen Syme Library
+Address: 251 Faraday St, Carlton
+Lat: -37.79871
+Lon: 144.96525
+
+Id: southbank-library
+Category: study
+Name: Southbank Library at Boyd
+Address: 207 City Rd, Southbank
+Lat: -37.82558
+Lon: 144.96122
+
+Id: fitzroy-library
+Category: study
+Name: Fitzroy Library
+Address: 128 Moor St, Fitzroy
+Lat: -37.80191
+Lon: 144.97963
+
+Id: collingwood-library
+Category: study
+Name: Collingwood Library
+Address: 140 Hoddle St, Abbotsford
+Lat: -37.80393
+Lon: 144.99303
+Note: Inside Collingwood Town Hall.
+
+Id: richmond-library
+Category: study
+Name: Richmond Library
+Address: 415 Church St, Richmond
+Lat: -37.82530
+Lon: 144.99831
+
+Id: emerald-hill-library
+Category: study
+Name: Emerald Hill Library
+Address: 195 Bank St, South Melbourne
+Lat: -37.83470
+Lon: 144.96037
+
+Id: st-kilda-library
+Category: study
+Name: St Kilda Library
+Address: 150 Carlisle St, St Kilda
+Lat: -37.86781
+Lon: 144.98888
+
+Id: baillieu-library
+Category: study
+Name: Baillieu Library (University of Melbourne)
+Address: Professors Walk, Parkville
+Lat: -37.79853
+Lon: 144.95933
+Note: University library: check access rules for non-students.
+
+Id: rmit-swanston-library
+Category: study
+Name: RMIT Swanston Library
+Address: 330 Swanston St, Melbourne
+Lat: -37.80816
+Lon: 144.96394
+Note: University library: check access rules for non-students.

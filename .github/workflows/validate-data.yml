@@ -1,0 +1,21 @@
+name: Validate data
+
+on:
+  push:
+    paths: ["data/**", "assets/recfile.js", "tools/**", ".github/workflows/validate-data.yml"]
+  pull_request:
+    paths: ["data/**", "assets/recfile.js", "tools/**", ".github/workflows/validate-data.yml"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/validate.mjs
+      - name: Cross-check with GNU recutils
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq recutils
+          for f in data/*.rec; do recfix --check "$f"; done

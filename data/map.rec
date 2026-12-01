@@ -1,0 +1,268 @@
+# Gig Workers' Hub map: community data
+#
+# This is a GNU recutils "recfile": plain text, one record per block,
+# records separated by a blank line. Edit it in any text editor.
+#
+#   Field: value          a field
+#   + more text           continues the previous field on a new line
+#   # comment             ignored
+#
+# Check your edits with:   node tools/validate.mjs
+# (or, if you have GNU recutils installed:  recfix --check data/map.rec)
+#
+# Ground rules for entries
+#   * Never name individual workers, customers or staff. Say "a rider".
+#   * Describe situations, not people ("bike stolen here", not who did it).
+#   * Coordinates only need to be roughly right. Don't pin private homes.
+#   * Seed entries were transcribed from the paper map that workers marked
+#     up at the Hub in November 2023 (photo kept by the Hub). Handwriting
+#     was hard to read in places, so those entries say Confidence: low.
+
+%rec: Place
+%doc: A point on the map that workers care about.
+%key: Id
+%mandatory: Id Title Category Lat Lon
+%allowed: Id Title Category Lat Lon Note Tag Source Added Confidence Status
+%type: Category enum hangout threat mixed rest service tip hub
+%type: Lat real
+%type: Lon real
+%type: Added date
+%type: Confidence enum high medium low
+%type: Status enum current past
+
+Id: hub-bourke-st
+Title: Gig Workers' Hub (Micro-Labs, Bourke St)
+Category: hub
+Lat: -37.81325
+Lon: 144.96655
+Note: Earlier home of the Hub at 227-229 Bourke St: a place to rest, use the
++ toilet, charge your phone and meet other workers. Check gigworkers.org.au
++ for the current location and opening hours.
+Tag: toilets
+Tag: charging
+Tag: rest
+Source: public listings
+Added: 2026-10-27
+Confidence: medium
+Status: past
+
+Id: hub-elizabeth-st
+Title: Gig Workers' Hub (Multicultural Hub, Elizabeth St)
+Category: hub
+Lat: -37.80674
+Lon: 144.96019
+Note: The Hub was listed at the Multicultural Hub, 506 Elizabeth St,
++ near Queen Victoria Market (May 2024). gigworkers.org.au (checked
++ 2026-12-02) says the physical Hub closed in July 2025; the riders
++ network continues online.
+Tag: toilets
+Tag: charging
+Tag: rest
+Tag: support
+Source: public listings; gigworkers.org.au 2026-12-02
+Added: 2026-10-29
+Confidence: medium
+Status: past
+
+Id: hj-elizabeth-latrobe
+Title: Hungry Jack's, Elizabeth St
+Category: hangout
+Lat: -37.81085
+Lon: 144.96165
+Note: Riders wait here between orders. A rider's bike was taken from
++ outside, though it was later recovered.
+Tag: food pickup
+Tag: bike theft
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: gyg-swanston
+Title: Guzman y Gomez, Swanston St
+Category: hangout
+Lat: -37.81035
+Lon: 144.96470
+Note: A regular group of riders hangs out here. Riders once witnessed a
++ violent assault nearby and felt the police response did nothing.
+Tag: food pickup
+Tag: group spot
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: mcd-swanston
+Title: McDonald's, Swanston St
+Category: hangout
+Lat: -37.81140
+Lon: 144.96520
+Note: Busy pickup and waiting spot just south of Melbourne Central.
+Tag: food pickup
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: gyg-bourke
+Title: Guzman y Gomez, Bourke St
+Category: hangout
+Lat: -37.81290
+Lon: 144.96760
+Tag: food pickup
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: bourke-thai
+Title: Thai restaurant, Bourke St (east end)
+Category: tip
+Lat: -37.81200
+Lon: 144.96960
+Note: "Always busy, like a party": orders come out of here constantly.
+Tag: busy kitchen
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: elizabeth-flinders-hotspot
+Title: KFC and McDonald's, Elizabeth St at Flinders St
+Category: mixed
+Lat: -37.81790
+Lon: 144.96440
+Note: A hotspot that's also risky. Lots of orders, but workers flagged
++ problems here as well.
+Tag: food pickup
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: flinders-ln-orders
+Title: Open the app at Flinders St
+Category: tip
+Lat: -37.81690
+Lon: 144.96560
+Note: A rider who commutes in from the western suburbs switches the app on
++ around Flinders St and picks up orders along Flinders Lane.
+Tag: strategy
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: flinders-ln-cafe-seating
+Title: Café seating near Flinders Lane
+Category: rest
+Lat: -37.81660
+Lon: 144.96640
+Note: Good place to sit and wait for the next order.
+Tag: seating
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: flinders-st-station
+Title: Flinders Street Station
+Category: threat
+Lat: -37.81830
+Lon: 144.96710
+Note: Marked as a threat by workers on the paper map.
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: belles-benches
+Title: Benches near Belles Hot Chicken
+Category: rest
+Lat: -37.81480
+Lon: 144.96210
+Note: There are benches here where you can take a break.
+Tag: seating
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: southern-cross
+Title: Southern Cross Station
+Category: threat
+Lat: -37.81830
+Lon: 144.95250
+Note: Marked as a threat by workers on the paper map.
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: mcd-spencer
+Title: McDonald's, Spencer St
+Category: mixed
+Lat: -37.81760
+Lon: 144.95390
+Note: A hotspot for orders, but it's close to an area workers flagged as
++ unsafe.
+Tag: food pickup
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: collins-spencer-robbery
+Title: Collins St near Spencer St
+Category: threat
+Lat: -37.81690
+Lon: 144.95560
+Note: A rider was nearly robbed here.
+Tag: robbery
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: zoomo-north-melb
+Title: E-bike rental and servicing (Zoomo)
+Category: service
+Lat: -37.80300
+Lon: 144.95300
+Note: E-bike rental and servicing, used by delivery riders.
+Tag: e-bike
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: victoria-ebike
+Title: E-bike shop, North Melbourne
+Category: service
+Lat: -37.80610
+Lon: 144.95100
+Tag: e-bike
+Tag: repairs
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: west-gate-crossing
+Title: Getting to Port Melbourne
+Category: threat
+Lat: -37.82900
+Lon: 144.93900
+Note: Riders feel unsafe heading to Port Melbourne because of the heavy
++ traffic and having to cross the West Gate Freeway.
+Tag: traffic
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+Id: richmond-runs
+Title: CBD orders to Richmond
+Category: tip
+Lat: -37.81850
+Lon: 144.99600
+Note: Orders picked up in the CBD sometimes go all the way out to Richmond.
+Tag: long trip
+Source: paper map 2023-11
+Added: 2023-11-16
+Confidence: low
+
+%rec: Route
+%doc: A line on the map, such as a street with bike lanes.
+%key: Id
+%mandatory: Id Title Kind Point
+%allowed: Id Title Kind Point Note Source Added
+%type: Kind enum bike-lane caution
+%type: Added date
+%doc: Point is "lat lon" and is repeated once per vertex, in order.
+%doc: Official bike lanes are not stored here,
+%doc: so use routes here for worker knowledge such as "dangerous stretch" (Kind: caution).

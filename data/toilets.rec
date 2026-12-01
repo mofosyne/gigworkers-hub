@@ -1,0 +1,4929 @@
+# Public toilets in inner Melbourne.
+#
+# GENERATED FILE: don't edit by hand. Re-run:
+#   python3 tools/import_toilets.py <National Public Toilet Map CSV>
+# To fix a wrong entry, report it at toiletmap.gov.au (use the Url field).
+#
+# Source: National Public Toilet Map, Australian Government (data.gov.au),
+# CC BY 3.0 AU. Imported 2026-10-29 from toilets.csv
+
+%rec: Toilet
+%key: Id
+%mandatory: Id Name Lat Lon
+%type: Lat real
+%type: Lon real
+%type: Accessible,DrinkingWater,BabyChange,PaymentRequired,KeyRequired enum yes no
+
+Id: ntm-1088
+Name: Victoria Gardens
+Address: High Street, Prahran
+Lat: -37.85266
+Lon: 145.00026
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1088
+
+Id: ntm-1092
+Name: Princes Gardens
+Address: Essex Street, Prahran
+Lat: -37.84862
+Lon: 144.99567
+Type: Park or reserve
+Hours: 6am-6pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1092
+
+Id: ntm-1093
+Name: Rockley Gardens
+Address: Toorak Road, South Yarra
+Lat: -37.83929
+Lon: 144.99887
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1093
+
+Id: ntm-1094
+Name: Caroline Gardens
+Address: Caroline Street - North, South Yarra
+Lat: -37.83898
+Lon: 144.98743
+Type: Other
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1094
+
+Id: ntm-1095
+Name: Darling Gardens
+Address: Alexandra Avenue, South Yarra
+Lat: -37.83432
+Lon: 144.99277
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1095
+
+Id: ntm-1096
+Name: Windsor Siding
+Address: Alpha Place, Windsor
+Lat: -37.85491
+Lon: 144.98961
+Type: Park or reserve
+Hours: 6am-8pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1096
+
+Id: ntm-1106
+Name: Gladstone Gardens
+Address: Upton Road, Windsor
+Lat: -37.85347
+Lon: 144.98727
+Type: Park or reserve
+Hours: 6am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1106
+
+Id: ntm-1107
+Name: Lumley Gardens
+Address: Jessamine Avenue, Prahran
+Lat: -37.85624
+Lon: 145.00336
+Type: Park or reserve
+Hours: 6am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1107
+
+Id: ntm-1108
+Name: Brookville Gardens
+Address: Fairbairn Road, Toorak
+Lat: -37.84558
+Lon: 145.00915
+Type: Park or reserve
+Hours: 6am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1108
+
+Id: ntm-1110
+Name: Como Park
+Address: Alexandra Avenue, South Yarra
+Lat: -37.83569
+Lon: 145.00296
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1110
+
+Id: ntm-1114
+Name: Prahran Town Hall
+Address: Greville Street, Prahran
+Lat: -37.84954
+Lon: 144.99270
+Type: Community building
+Hours: 3:30am-3am
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/1114
+
+Id: ntm-3266
+Name: Ascot Vale Library
+Address: 165A Union Road, Ascot Vale
+Lat: -37.77393
+Lon: 144.91545
+Type: Community building
+Hours: 9am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/3266
+
+Id: ntm-3279
+Name: Fairbairn Park - South
+Address: 50 Newsom Street, Ascot Vale
+Lat: -37.77549
+Lon: 144.90172
+Type: Park or reserve
+Hours: 8am-6pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/3279
+
+Id: ntm-3280
+Name: Fairbairn Park - North
+Address: 24 Woods Street, Ascot Vale
+Lat: -37.77130
+Lon: 144.89925
+Type: Park or reserve
+Hours: 8am-6pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/3280
+
+Id: ntm-3353
+Name: Footscray Park 2
+Address: 40 Maribyrnong Boulevard, Footscray
+Lat: -37.79325
+Lon: 144.90566
+Type: Park or reserve
+Hours: Currently closed
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/3353
+
+Id: ntm-3362
+Name: Yarraville Gardens Somerville Road
+Address: Somerville Road, Yarraville
+Lat: -37.81431
+Lon: 144.89839
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/3362
+
+Id: ntm-3363
+Name: Leeds Street
+Address: 8 Unity Lane, Footscray
+Lat: -37.79943
+Lon: 144.90061
+Type: Car park
+Hours: 6am-10pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/3363
+
+Id: ntm-4342
+Name: Burnley Station
+Address: Madden Grove, Burnley
+Lat: -37.82764
+Lon: 145.00764
+Type: Train station
+Hours: Mon-Fri 5:45am-9:35pm, Sat 6am-9:50pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4342
+
+Id: ntm-4361
+Name: Jolimont Station
+Address: Wellington Parade, East Melbourne
+Lat: -37.81647
+Lon: 144.98363
+Type: Train station
+Hours: Mon-Fri 7am-3pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4361
+
+Id: ntm-4362
+Name: Richmond Station
+Address: Swan Street, Richmond
+Lat: -37.82467
+Lon: 144.99063
+Type: Train station
+Hours: Sun 7:30am-9pm, Mon-Sat 4:30am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4362
+
+Id: ntm-4363
+Name: Flinders Street Station
+Address: Flinders Street, Melbourne
+Lat: -37.81823
+Lon: 144.96697
+Type: Train station
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4363
+
+Id: ntm-4364
+Name: Southern Cross Station
+Address: Spencer Street, Docklands
+Lat: -37.81808
+Lon: 144.95364
+Type: Train station
+Hours: Mon-Sat 4:30am-12:30am, Sun 7am-12am
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4364
+
+Id: ntm-4365
+Name: Ascot Vale Station
+Address: The Crescent, Ascot Vale
+Lat: -37.77544
+Lon: 144.92193
+Type: Train station
+Hours: Mon-Fri 6:30am-9pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4365
+
+Id: ntm-4366
+Name: Flemington Bridge Station
+Address: Flemington Road, North Melbourne
+Lat: -37.78806
+Lon: 144.93962
+Type: Train station
+Hours: Variable hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4366
+
+Id: ntm-4367
+Name: Melbourne Central City Loop
+Address: La Trobe Street, Melbourne
+Lat: -37.80981
+Lon: 144.96282
+Type: Train station
+Hours: Mon-Sat 5:30am-12am, Sun 8:30am-11pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4367
+
+Id: ntm-4371
+Name: North Melbourne Station
+Address: Railway Street, West Melbourne
+Lat: -37.80716
+Lon: 144.94163
+Type: Train station
+Hours: Mon-Sat 5:30am-12am, Sun 8:30am-11pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4371
+
+Id: ntm-4374
+Name: Parliament City Loop
+Address: Spring Street, East Melbourne
+Lat: -37.81035
+Lon: 144.97293
+Type: Train station
+Hours: Mon-Sat 5:30am-12am, Sun 8:30am-11pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4374
+
+Id: ntm-4377
+Name: South Yarra Station
+Address: Yarra Street, South Yarra
+Lat: -37.83814
+Lon: 144.99237
+Type: Train station
+Hours: Mon-Sat 5:30am-12am, Sun 8:30am-11pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4377
+
+Id: ntm-4395
+Name: Flagstaff City Loop
+Address: La Trobe Street, Melbourne
+Lat: -37.81196
+Lon: 144.95614
+Type: Train station
+Hours: Mon-Fri 5:30am-12am
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4395
+
+Id: ntm-4396
+Name: Footscray Station
+Address: Irving Street, Footscray
+Lat: -37.80094
+Lon: 144.90343
+Type: Train station
+Hours: Mon-Sat 5:30am-12am, Sun 8:30am-12am
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/4396
+
+Id: ntm-6596
+Name: Peel Street
+Address: 112 Smith Street, Collingwood
+Lat: -37.80503
+Lon: 144.98335
+Type: Other
+Hours: 7am-10pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6596
+
+Id: ntm-6597
+Name: Otter Street
+Address: 286 Smith Street, Collingwood
+Lat: -37.80069
+Lon: 144.98407
+Type: Other
+Hours: 7am-11pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6597
+
+Id: ntm-6598
+Name: Condell Street
+Address: 13 Condell Street, Fitzroy
+Lat: -37.80241
+Lon: 144.97909
+Type: Other
+Hours: 6am-9pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6598
+
+Id: ntm-6599
+Name: St Heliers Street
+Address: 6-14 Saint Heliers Street, Abbotsford
+Lat: -37.80312
+Lon: 145.00581
+Type: Other
+Hours: May-Sep 6am-6pm, Oct-Apr 6am-9pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6599
+
+Id: ntm-6601
+Name: Bridge Road
+Address: Bridge Road, Richmond
+Lat: -37.81799
+Lon: 144.99457
+Type: Other
+Hours: 5am-11pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6601
+
+Id: ntm-6602
+Name: Richmond Town Hall
+Address: 325-333 Bridge Road, Richmond
+Lat: -37.81845
+Lon: 145.00048
+Type: Other
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: yes
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6602
+
+Id: ntm-6604
+Name: Dights Falls
+Address: 126 Trenerry Crescent, Abbotsford
+Lat: -37.79615
+Lon: 144.99937
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6604
+
+Id: ntm-6605
+Name: Curtain Square
+Address: Newry Street, Carlton North
+Lat: -37.78948
+Lon: 144.97296
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6605
+
+Id: ntm-6607
+Name: Darling Gardens
+Address: 18 South Terrace, Clifton Hill
+Lat: -37.79212
+Lon: 144.99339
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6607
+
+Id: ntm-6610
+Name: Ramsden Street Pavilion
+Address: 1 Field Street, Clifton Hill
+Lat: -37.79142
+Lon: 145.00295
+Type: Other
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6610
+
+Id: ntm-6611
+Name: Quarries Park - Yambla Pavilion
+Address: Ramsden Street, Clifton Hill
+Lat: -37.79038
+Lon: 145.00274
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6611
+
+Id: ntm-6612
+Name: Edinburgh Gardens - South
+Address: Alfred Crescent, Fitzroy North
+Lat: -37.78910
+Lon: 144.98327
+Type: Park or reserve
+Hours: Apr-Sep 6am-6pm, Oct-Mar 6am-9pm
+Accessible: no
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6612
+
+Id: ntm-6613
+Name: Edinburgh Gardens - North
+Address: Alfred Crescent, Fitzroy North
+Lat: -37.78609
+Lon: 144.98192
+Type: Park or reserve
+Hours: Oct-Mar 6am-9pm, Apr-Sep 6am-6pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6613
+
+Id: ntm-6614
+Name: Citizen's Park
+Address: Highett Street, Richmond
+Lat: -37.81643
+Lon: 145.00151
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6614
+
+Id: ntm-6615
+Name: Barkly Gardens
+Address: Mary Street, Cremorne
+Lat: -37.82914
+Lon: 145.00102
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/6615
+
+Id: ntm-7408
+Name: High Street
+Address: Corner High & Westgarth Street, Northcote
+Lat: -37.78121
+Lon: 144.99682
+Type: Other
+Hours: Apr-Sep 7am-5pm, Oct-Mar 7am-7pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/7408
+
+Id: ntm-7419
+Name: Merri Park
+Address: 1 Sumner Avenue, Northcote
+Lat: -37.77221
+Lon: 144.99019
+Type: Park or reserve
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/7419
+
+Id: ntm-8037
+Name: Balfe Park
+Address: 54-62 John Street, Brunswick East
+Lat: -37.77442
+Lon: 144.97668
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/8037
+
+Id: ntm-8064
+Name: Methven Park
+Address: Leinster Grove, Brunswick East
+Lat: -37.77157
+Lon: 144.97328
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/8064
+
+Id: ntm-8075
+Name: Temple Park
+Address: 24 Gray Street, Brunswick
+Lat: -37.77481
+Lon: 144.95386
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/8075
+
+Id: ntm-8078
+Name: Wylie Reserve
+Address: 256-246 Union Street, Brunswick West
+Lat: -37.77144
+Lon: 144.94392
+Type: Sporting facility
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/8078
+
+Id: ntm-8362
+Name: Burgoyne Reserve
+Address: 13 The Strand, Williamstown
+Lat: -37.85749
+Lon: 144.90281
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/8362
+
+Id: ntm-8365
+Name: Greenwich Reserve
+Address: 99 The Strand, Newport
+Lat: -37.84638
+Lon: 144.89557
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/8365
+
+Id: ntm-8369
+Name: Williamstown Library
+Address: Ferguson Street, Williamstown
+Lat: -37.85830
+Lon: 144.89651
+Type: Community building
+Hours: Mon-Fri 9:30am-5pm, Sun 2pm-5pm, Sat 10am-1pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/8369
+
+Id: ntm-10491
+Name: Beaurepaire Pavilion
+Address: Aughtie Drive, Albert Park
+Lat: -37.84775
+Lon: 144.96828
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/10491
+
+Id: ntm-10493
+Name: Clarke Shields Pavilion
+Address: Aughtie Drive, Albert Park
+Lat: -37.85370
+Lon: 144.97151
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/10493
+
+Id: ntm-10495
+Name: Coot Picnic Area
+Address: Aughtie Drive, Albert Park
+Lat: -37.84231
+Lon: 144.96332
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/10495
+
+Id: ntm-10497
+Name: Cox McKenzie Pavilion
+Address: Hockey Drive, Albert Park
+Lat: -37.85539
+Lon: 144.97527
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/10497
+
+Id: ntm-10499
+Name: Holdsworth Pavilion
+Address: Village Green Drive, Albert Park
+Lat: -37.85606
+Lon: 144.97757
+Type: Park or reserve
+Hours: Currently closed
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/10499
+
+Id: ntm-10500
+Name: Albert Park Aquatic Drive
+Address: Aquatic Drive, Albert Park
+Lat: -37.83985
+Lon: 144.96607
+Type: Park or Reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/10500
+
+Id: ntm-10501
+Name: Stuart King Pavilion
+Address: Village Green Drive, Albert Park
+Lat: -37.85483
+Lon: 144.97803
+Type: Park or reserve
+Hours: Currently closed
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/10501
+
+Id: ntm-11102
+Name: Herring Island Environmental Sculpture Park
+Address: Monash Freeway, Richmond
+Lat: -37.83310
+Lon: 145.00270
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11102
+
+Id: ntm-11247
+Name: West Gate Park
+Address: Westgate Park Track, Port Melbourne
+Lat: -37.83230
+Lon: 144.90800
+Type: Park or reserve
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11247
+
+Id: ntm-11368
+Name: Yarra Bend Park - Deep Rock
+Address: Deep Rock Road, Fairfield
+Lat: -37.79570
+Lon: 145.00700
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11368
+
+Id: ntm-11373
+Name: Merri Creek Valley and Escarpment
+Address: Yarra Bend Park, Clifton Hill
+Lat: -37.79118
+Lon: 145.00811
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11373
+
+Id: ntm-11375
+Name: Recreation Ovals - River Bend
+Address: Deep Rock Road, Clifton Hill
+Lat: -37.79481
+Lon: 145.00915
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11375
+
+Id: ntm-11379
+Name: Yarra Bend Park - Studley Park Picnic Area
+Address: Studley Park Picnic Area, Kew
+Lat: -37.80091
+Lon: 145.00988
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11379
+
+Id: ntm-11380
+Name: Yarra Bend Park - Studley Park Upper Bushland
+Address: 1 Boathouse Road, Kew
+Lat: -37.80075
+Lon: 145.00974
+Type: Park or reserve
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11380
+
+Id: ntm-11517
+Name: Melbourne Town Hall
+Address: 200 Collins Street, Melbourne
+Lat: -37.81514
+Lon: 144.96694
+Type: Other
+Hours: 6am-6pm
+Accessible: no
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11517
+
+Id: ntm-11518
+Name: General Post Office (Underground) - No 6
+Address: Elizabeth & Bourke Street, Melbourne
+Lat: -37.81380
+Lon: 144.96313
+Type: Other
+Hours: 6am-6pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11518
+
+Id: ntm-11520
+Name: Faraday Street - No 202
+Address: 198-204 Faraday Street, Carlton
+Lat: -37.79874
+Lon: 144.96779
+Type: Other
+Hours: 7am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11520
+
+Id: ntm-11521
+Name: Yarra River Bank - No 111
+Address: Batman Avenue, Melbourne
+Lat: -37.82100
+Lon: 144.97594
+Type: Park or reserve
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11521
+
+Id: ntm-11522
+Name: Queensbridge Street - No 3
+Address: Queensbridge Street & Flinders Street, Melbourne
+Lat: -37.81940
+Lon: 144.96128
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11522
+
+Id: ntm-11525
+Name: Gordon Reserve - No 125
+Address: Macarthur Street, East Melbourne
+Lat: -37.81219
+Lon: 144.97376
+Type: Park or reserve
+Hours: 7am-5pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11525
+
+Id: ntm-11528
+Name: La Trobe Street - No 7
+Address: La trobe Street & Russell Street, Melbourne
+Lat: -37.80891
+Lon: 144.96567
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11528
+
+Id: ntm-11530
+Name: Nicholson Street - No 124
+Address: Albert Street & Nicholson Street, East Melbourne
+Lat: -37.80944
+Lon: 144.97308
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11530
+
+Id: ntm-11532
+Name: Flinders Street - No 14
+Address: Exhibition Street & Flinders Street, Melbourne
+Lat: -37.81598
+Lon: 144.97282
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11532
+
+Id: ntm-11533
+Name: Neil Street Reserve - No 133
+Address: Princes Street & Canning Street, Carlton
+Lat: -37.79302
+Lon: 144.97399
+Type: Park or reserve
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11533
+
+Id: ntm-11534
+Name: Queensberry Street - No 170a
+Address: 522 Queensberry Street & Errol Street, North Melbourne
+Lat: -37.80307
+Lon: 144.94987
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11534
+
+Id: ntm-11535
+Name: Queensberry Street - No 140
+Address: 278-284 Queensberry Street, Melbourne
+Lat: -37.80395
+Lon: 144.95905
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11535
+
+Id: ntm-11536
+Name: Queensberry Street - No 142
+Address: 597 Queensberry Street & Swanston Street, Carlton
+Lat: -37.80468
+Lon: 144.96281
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11536
+
+Id: ntm-11538
+Name: 585 Lonsdale Street - No 1
+Address: King Street & Lonsdale Street, Melbourne
+Lat: -37.81434
+Lon: 144.95511
+Type: Car park
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11538
+
+Id: ntm-11951
+Name: Botanic Gardens Visitor Centre external
+Address: 100 Birdwood Avenue, Melbourne
+Lat: -37.82984
+Lon: 144.97607
+Type: Park or reserve
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11951
+
+Id: ntm-11954
+Name: Zelkova
+Address: Dallas Brooks Drive, South Yarra
+Lat: -37.83050
+Lon: 144.97760
+Type: Park or reserve
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11954
+
+Id: ntm-11967
+Name: Catani Gardens
+Address: Jacka Boulevard, St Kilda West
+Lat: -37.86228
+Lon: 144.97224
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11967
+
+Id: ntm-11968
+Name: Cummings Reserve
+Address: Beaconsfield Parade, Saint Kilda West
+Lat: -37.85836
+Lon: 144.96958
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11968
+
+Id: ntm-11976
+Name: Dandenong Road
+Address: Corner of Chapel Street & Dandenong Road, Windsor
+Lat: -37.85807
+Lon: 144.99285
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11976
+
+Id: ntm-11978
+Name: Middle Park
+Address: 175A Beaconsfield Parade, Middle Park
+Lat: -37.85094
+Lon: 144.95465
+Type: Food outlet
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11978
+
+Id: ntm-11979
+Name: Foreshore Reserve Kerferd Road
+Address: Beaconsfield Parade, Albert Park
+Lat: -37.84923
+Lon: 144.95094
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11979
+
+Id: ntm-11980
+Name: South Melbourne Life Saving Club
+Address: Beaconsfield Parade, Albert Park
+Lat: -37.84707
+Lon: 144.94670
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11980
+
+Id: ntm-11981
+Name: Bowen Crescent Reserve
+Address: Bowen Crescent, Melbourne
+Lat: -37.83553
+Lon: 144.97331
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11981
+
+Id: ntm-11982
+Name: Eastern Road
+Address: Eastern Road, South Melbourne
+Lat: -37.83455
+Lon: 144.96591
+Type: Park or reserve
+Hours: Currently closed
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11982
+
+Id: ntm-11983
+Name: Albert Park Tennis Club
+Address: 1A Saint Vincent Place South, Albert Park
+Lat: -37.83949
+Lon: 144.95313
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11983
+
+Id: ntm-11984
+Name: Albert Park Bowls Club
+Address: Ferrars Street, Albert Park
+Lat: -37.83863
+Lon: 144.95702
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11984
+
+Id: ntm-11985
+Name: Gasworks Park
+Address: Pickles Street, Port Melbourne
+Lat: -37.84234
+Lon: 144.94617
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11985
+
+Id: ntm-11986
+Name: Port Melbourne Surf Life Saving Club
+Address: Beaconsfield Parade, Port Melbourne
+Lat: -37.84498
+Lon: 144.94193
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11986
+
+Id: ntm-11987
+Name: Port Melbourne Beach
+Address: 70 Beach Street, Port Melbourne
+Lat: -37.84258
+Lon: 144.93648
+Type: Beach
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11987
+
+Id: ntm-11988
+Name: Sandridge Surf Life Saving Club
+Address: The Blvd, Port Melbourne
+Lat: -37.83971
+Lon: 144.91663
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11988
+
+Id: ntm-11989
+Name: Lagoon Reserve
+Address: Liardet Street, Port Melbourne
+Lat: -37.84060
+Lon: 144.94424
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11989
+
+Id: ntm-11990
+Name: Edwards Park
+Address: Esplanade East, Port Melbourne
+Lat: -37.83848
+Lon: 144.94463
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11990
+
+Id: ntm-11992
+Name: Morris Reserve
+Address: Railway Crescent, Port Melbourne
+Lat: -37.83712
+Lon: 144.93505
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11992
+
+Id: ntm-11993
+Name: JL Murphy Reserve
+Address: Williamstown Road, Port Melbourne
+Lat: -37.83372
+Lon: 144.92992
+Type: Sporting facility
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11993
+
+Id: ntm-11994
+Name: Julier Reserve
+Address: Dunstan Parade, Port Melbourne
+Lat: -37.83772
+Lon: 144.92333
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/11994
+
+Id: ntm-12582
+Name: Royal Park - No 120
+Address: Oak Street, Parkville
+Lat: -37.78304
+Lon: 144.94186
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12582
+
+Id: ntm-12584
+Name: North Park Tennis Club - No 131
+Address: Flemington Road, North Melbourne
+Lat: -37.79019
+Lon: 144.94367
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12584
+
+Id: ntm-12592
+Name: Flagstaff Gardens - No 154
+Address: William Street, West Melbourne
+Lat: -37.80892
+Lon: 144.95504
+Type: Park or reserve
+Hours: 6am-10pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12592
+
+Id: ntm-12593
+Name: Lincoln Square - No 179
+Address: Bouverie Street, Carlton
+Lat: -37.80271
+Lon: 144.96228
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12593
+
+Id: ntm-12594
+Name: Carlton Gardens North - No 138
+Address: Carlton Street, Carlton
+Lat: -37.80265
+Lon: 144.96983
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12594
+
+Id: ntm-12595
+Name: Carlton Gardens South - No 145
+Address: Rathdowne Street, Carlton
+Lat: -37.80626
+Lon: 144.96920
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12595
+
+Id: ntm-12596
+Name: Treasury Gardens - No 122
+Address: Lansdowne Street, East Melbourne
+Lat: -37.81338
+Lon: 144.97749
+Type: Park or reserve
+Hours: Oct-Apr 6:30am-10pm, May-Sep 6:30am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12596
+
+Id: ntm-12598
+Name: Fitzroy Gardens - No 119
+Address: Clarendon Street, East Melbourne
+Lat: -37.81203
+Lon: 144.98308
+Type: Park or reserve
+Hours: May-Sep 6:30am-9pm, Oct-Apr 6:30am-10pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12598
+
+Id: ntm-12599
+Name: Powlett Reserve - No 117
+Address: Albert Street, East Melbourne
+Lat: -37.81094
+Lon: 144.98686
+Type: Park or reserve
+Hours: May-Sep 6am-6pm, Oct-Apr 6am-8pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12599
+
+Id: ntm-12601
+Name: Riverslide Skate Park - No 112
+Address: 1 Boathouse Drive, Melbourne
+Lat: -37.82037
+Lon: 144.97334
+Type: Park or reserve
+Hours: 7am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12601
+
+Id: ntm-12602
+Name: Kings Domain - No 109
+Address: Alexandra Avenue, Melbourne
+Lat: -37.82281
+Lon: 144.97514
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12602
+
+Id: ntm-12604
+Name: Kings Domain Shrine of Remembrance - No 104
+Address: Kings Domain South 44-200 Domain Road MELBOURNE VIC 3004, Melbourne
+Lat: -37.83058
+Lon: 144.97535
+Type: Park or reserve
+Hours: 6am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12604
+
+Id: ntm-12606
+Name: Sturt Street Reserve - No 105
+Address: Kings Way & Sturt Street, Southbank
+Lat: -37.83017
+Lon: 144.96506
+Type: Park or reserve
+Hours: May-Sep 6am-6pm, Oct-Apr 6:30am-8pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12606
+
+Id: ntm-12608
+Name: Fawkner Park Northern Pavilion - No 102
+Address: St Kilda Road, South Yarra
+Lat: -37.84010
+Lon: 144.98136
+Type: Park or reserve
+Hours: Apr-Sep 7am-5pm, Oct-Mar 7am-8:30pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/12608
+
+Id: ntm-13625
+Name: Station Pier - Central Roadway Tram Stop
+Address: Waterfront Place, Port Melbourne
+Lat: -37.84500
+Lon: 144.93115
+Type: Other
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/13625
+
+Id: ntm-13626
+Name: Station Pier - Outer Passenger Terminal
+Address: Pier Street, Melbourne
+Lat: -37.84615
+Lon: 144.93064
+Type: Other
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/13626
+
+Id: ntm-16974
+Name: Exhibition Street & Lonsdale Street - No 12
+Address: Lonsdale Street & Exhibition Street, Melbourne
+Lat: -37.81003
+Lon: 144.96992
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/16974
+
+Id: ntm-17117
+Name: Maddock Street
+Address: Maddock Street, Windsor
+Lat: -37.85590
+Lon: 144.99206
+Type: Car park
+Hours: 6am-10pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17117
+
+Id: ntm-17119
+Name: Elizabeth Street Car Park
+Address: Elizabeth Street, South Yarra
+Lat: -37.84578
+Lon: 144.99370
+Type: Car park
+Hours: 4am-3am
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17119
+
+Id: ntm-17333
+Name: Swanston Street & Victoria Street - No 46
+Address: Swanston Street, Melbourne
+Lat: -37.80687
+Lon: 144.96266
+Type: Other
+Hours: Currently closed
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17333
+
+Id: ntm-17608
+Name: Market Street & Collins Street - No 4
+Address: Market Street & Collins Street, Melbourne
+Lat: -37.81756
+Lon: 144.96031
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17608
+
+Id: ntm-17668
+Name: Princes Park Playground - No 128
+Address: Princes Park Drive, Carlton North
+Lat: -37.78561
+Lon: 144.96303
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17668
+
+Id: ntm-17670
+Name: Princes Park North - No 52
+Address: 200 Royal Parade, Parkville
+Lat: -37.77900
+Lon: 144.96045
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17670
+
+Id: ntm-17672
+Name: Levers Reserve - No 136
+Address: 42 Flemington Road, Parkville
+Lat: -37.79708
+Lon: 144.95190
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17672
+
+Id: ntm-17674
+Name: Government House Drive - No 106
+Address: Government House Drive, Kings Domain, Melbourne
+Lat: -37.82692
+Lon: 144.97465
+Type: Park or reserve
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17674
+
+Id: ntm-17676
+Name: Kensington Skate Park - No 173
+Address: Kensington Road & Childers Street, Kensington
+Lat: -37.79802
+Lon: 144.92110
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17676
+
+Id: ntm-17678
+Name: Exhibition Street - No 11
+Address: Across from 265 Exhibition Street, Melbourne
+Lat: -37.80948
+Lon: 144.96934
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17678
+
+Id: ntm-17706
+Name: Victoria Street
+Address: 387-397 Victoria Street, Richmond
+Lat: -37.81025
+Lon: 144.99847
+Type: Other
+Hours: 9am-7pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/17706
+
+Id: ntm-18137
+Name: Barkly Square
+Address: 90-106 Sydney Road, Brunswick
+Lat: -37.77554
+Lon: 144.96068
+Type: Shopping centre
+Hours: Mon-Wed 9am-5:30pm, Thu-Fri 9am-9pm, Sat-Sun 10am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18137
+
+Id: ntm-18175
+Name: Collins Place
+Address: 45 Collins Street, Melbourne
+Lat: -37.81401
+Lon: 144.97208
+Type: Shopping centre
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18175
+
+Id: ntm-18207
+Name: Jam Factory
+Address: 500 Chapel Street, South Yarra
+Lat: -37.84273
+Lon: 144.99570
+Type: Shopping centre
+Hours: 10am-12pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18207
+
+Id: ntm-18233
+Name: Prahran Market
+Address: Commercial Road, South Yarra
+Lat: -37.84599
+Lon: 144.99231
+Type: Shopping centre
+Hours: Tue,Thu-Sun 7am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18233
+
+Id: ntm-18237
+Name: Queen Victoria Market - No 149
+Address: Corner Elizabeth & Victoria Streets, Melbourne
+Lat: -37.80682
+Lon: 144.95881
+Type: Shopping centre
+Hours: Sat 6am-4pm, Tue,Thu-Fri 6am-3pm, Sun 9am-4pm
+Accessible: no
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18237
+
+Id: ntm-18239
+Name: QV
+Address: Corner Lonsdale & Swanston Streets, Melbourne
+Lat: -37.81081
+Lon: 144.96498
+Type: Shopping centre
+Hours: 7am-11pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18239
+
+Id: ntm-18359
+Name: Docklands Park - No 182
+Address: Collins Street, Docklands
+Lat: -37.82176
+Lon: 144.94738
+Type: Park or reserve
+Hours: Currently closed
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18359
+
+Id: ntm-18392
+Name: Fitzroy Gardens - No 118
+Address: Lansdowne Street, East Melbourne
+Lat: -37.81528
+Lon: 144.97760
+Type: Park or reserve
+Hours: 6:30am-9:30pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18392
+
+Id: ntm-18396
+Name: Johnson Park
+Address: Bastings Street, Northcote
+Lat: -37.77525
+Lon: 145.00938
+Type: Park or reserve
+Hours: Apr-Sep 7am-5pm, Oct-Mar 7am-7pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18396
+
+Id: ntm-18736
+Name: The Warmies Williamstown
+Address: Off North Road, Newport
+Lat: -37.84575
+Lon: 144.89711
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18736
+
+Id: ntm-18770
+Name: High Street Northcote
+Address: 319 High Street, Northcote
+Lat: -37.77109
+Lon: 144.99865
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/18770
+
+Id: ntm-19310
+Name: Batman Park - No 169
+Address: Spencer Street, Melbourne
+Lat: -37.82168
+Lon: 144.95561
+Type: Park or reserve
+Hours: 6am-12am
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/19310
+
+Id: ntm-19314
+Name: JJ Holland Park - No 162
+Address: Altona Street, Kensington
+Lat: -37.79813
+Lon: 144.92644
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/19314
+
+Id: ntm-19316
+Name: Domain Road - No 103
+Address: 169 Domain Road, Melbourne
+Lat: -37.83390
+Lon: 144.98175
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/19316
+
+Id: ntm-19318
+Name: Kerr Street
+Address: Kerr Street, Fitzroy
+Lat: -37.79722
+Lon: 144.98420
+Type: Other
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/19318
+
+Id: ntm-19324
+Name: Franklin Street - No 34
+Address: 465 Elizabeth Street, Melbourne
+Lat: -37.80824
+Lon: 144.96018
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/19324
+
+Id: ntm-20067
+Name: Albert Park - Playing Fields 2
+Address: Village Green Drive, St Kilda
+Lat: -37.85630
+Lon: 144.97780
+Type: Park or reserve
+Hours: Currently closed
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/20067
+
+Id: ntm-20073
+Name: Albert Park - Tennis Courts
+Address: Aughtie Drive, Albert Park
+Lat: -37.84917
+Lon: 144.96650
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/20073
+
+Id: ntm-34695
+Name: Conifer
+Address: Anderson Street, South Yarra
+Lat: -37.82883
+Lon: 144.98418
+Type: Park or reserve
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/34695
+
+Id: ntm-34697
+Name: Tropical
+Address: Alexandra Avenue, South Yarra
+Lat: -37.82922
+Lon: 144.97990
+Type: Park or reserve
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/34697
+
+Id: ntm-34699
+Name: Nursery
+Address: Birdwood Avenue, Melbourne
+Lat: -37.83243
+Lon: 144.97975
+Type: Park or reserve
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/34699
+
+Id: ntm-34701
+Name: Touchwood
+Address: Alexandra Avenue, Melbourne
+Lat: -37.82951
+Lon: 144.98210
+Type: Park or reserve
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/34701
+
+Id: ntm-35097
+Name: BP East Prahran
+Address: 549 High Street, Prahran
+Lat: -37.85358
+Lon: 145.00662
+Type: Service station
+Hours: 5am-12am
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/35097
+
+Id: ntm-35103
+Name: Prahran - BP
+Address: 500 Malvern Road, Prahran
+Lat: -37.84814
+Lon: 145.00287
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/35103
+
+Id: ntm-35109
+Name: BP Kingsway
+Address: 331 Kings Way, South Melbourne
+Lat: -37.83428
+Lon: 144.97032
+Type: Service station
+Hours: 6am-9pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/35109
+
+Id: ntm-35113
+Name: Richmond - Church Street - BP
+Address: 581 Church Street, Richmond
+Lat: -37.83111
+Lon: 144.99707
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/35113
+
+Id: ntm-35117
+Name: BP Connect Clarendon
+Address: 322 City Road, Southbank
+Lat: -37.82781
+Lon: 144.95806
+Type: Service station
+Hours: 7am-10pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/35117
+
+Id: ntm-35123
+Name: Swan Street - BP
+Address: 282 Swan Street, Richmond
+Lat: -37.82610
+Lon: 145.00017
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/35123
+
+Id: ntm-35133
+Name: Fitzroy - BP
+Address: 143 - 153 Johnston Street, Fitzroy North
+Lat: -37.79831
+Lon: 144.97984
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/35133
+
+Id: ntm-35135
+Name: Carlton - BP
+Address: 117-123 Elgin Street, Carlton
+Lat: -37.79771
+Lon: 144.97073
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/35135
+
+Id: ntm-35143
+Name: North Fitzroy - BP
+Address: 273 Saint Georges Road, Fitzroy North
+Lat: -37.78214
+Lon: 144.98453
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/35143
+
+Id: ntm-38629
+Name: Shell Coles Express South Yarra
+Address: 325 Toorak Rd & Tivoli Rd, South Yarra
+Lat: -37.83977
+Lon: 144.99785
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/38629
+
+Id: ntm-39205
+Name: Shell Coles Express Brunswick
+Address: 179-189 Lygon Street (Cnr Glenlyon Road), Brunswick East
+Lat: -37.77228
+Lon: 144.97154
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/39205
+
+Id: ntm-39469
+Name: Paisley St Car Park
+Address: 63 Paisley Street, Footscray
+Lat: -37.80044
+Lon: 144.89685
+Type: Car park
+Hours: 6am-10pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/39469
+
+Id: ntm-40017
+Name: Commercial Road - No 42
+Address: 55 Commercial Rd, Melbourne
+Lat: -37.84520
+Lon: 144.98263
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40017
+
+Id: ntm-40095
+Name: Fawkner Park - No 44
+Address: 152-154 Toorak Rd West, Melbourne
+Lat: -37.83820
+Lon: 144.98444
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40095
+
+Id: ntm-40097
+Name: Alexandra Park - No 107
+Address: Alexandra Avenue, Melbourne
+Lat: -37.82761
+Lon: 144.98183
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40097
+
+Id: ntm-40219
+Name: Flinders Street - No 41
+Address: 245 Flinders St, Melbourne
+Lat: -37.81792
+Lon: 144.96633
+Type: Train station
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40219
+
+Id: ntm-40223
+Name: Argyle Place - No 178
+Address: 4 Argyle Place North, Carlton
+Lat: -37.80208
+Lon: 144.96643
+Type: Other
+Hours: Currently closed
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40223
+
+Id: ntm-40225
+Name: Queen Street - No 43
+Address: 113 Queen St, Melbourne
+Lat: -37.81585
+Lon: 144.96108
+Type: Other
+Hours: Currently closed
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40225
+
+Id: ntm-40227
+Name: Lonsdale Street - No 36
+Address: 424 Lonsdale St, Melbourne
+Lat: -37.81294
+Lon: 144.96003
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40227
+
+Id: ntm-40267
+Name: Bourke Street - No 46
+Address: 225 Bourke St, Melbourne
+Lat: -37.81325
+Lon: 144.96696
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40267
+
+Id: ntm-40401
+Name: Royal Botanic Gardens - California
+Address: Anderson Street, South Yarra
+Lat: -37.83122
+Lon: 144.98431
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40401
+
+Id: ntm-40497
+Name: David Jones - Bourke Street
+Address: 310 Bourke Street, Melbourne
+Lat: -37.81331
+Lon: 144.96440
+Type: Shopping centre
+Hours: Variable hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40497
+
+Id: ntm-40583
+Name: Brens Pavilion, Royal Park
+Address: Macarthur Road, Parkville
+Lat: -37.78627
+Lon: 144.95502
+Type: Sporting facility
+Hours: Variable hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40583
+
+Id: ntm-40693
+Name: Albert Park Library
+Address: 319 Montague Street, Albert Park
+Lat: -37.84122
+Lon: 144.95610
+Type: Community building
+Hours: Sat 10am-5pm, Tue 8am-6pm, Thu-Fri 10am-6pm, Mon,Wed 10am-8pm, Sun 2pm-5pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40693
+
+Id: ntm-40701
+Name: Emerald Hill Library
+Address: 195 Bank Street, South Melbourne
+Lat: -37.83472
+Lon: 144.96039
+Type: Community building
+Hours: Sat 10am-2pm, Tue,Thu 2pm-8pm, Mon,Fri 10am-6pm, Wed 2pm-6pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40701
+
+Id: ntm-40709
+Name: Middle Park Community Centre
+Address: 256 Richardson Street, Middle Park
+Lat: -37.84985
+Lon: 144.96213
+Type: Community building
+Hours: Tue-Thu 10am-2pm, Mon,Fri 2pm-6pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40709
+
+Id: ntm-40711
+Name: Port Melbourne Town Hall
+Address: 333 Bay Street, Port Melbourne
+Lat: -37.83566
+Lon: 144.94454
+Type: Bus station
+Hours: Mon-Fri 8:30am-5pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40711
+
+Id: ntm-40713
+Name: Sandbar Restaurant
+Address: 175B Beaconsfield Parade, Middle Park
+Lat: -37.85097
+Lon: 144.95477
+Type: Food outlet
+Hours: Fri 7am-4pm, Sun-Thu 7am-7pm, Sat 7am-2:30pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40713
+
+Id: ntm-40715
+Name: Sandridge Beach
+Address: 250 The Boulevard, Port Melbourne
+Lat: -37.83924
+Lon: 144.91983
+Type: Beach
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40715
+
+Id: ntm-40717
+Name: South Melbourne Market
+Address: 116 Cecil Street, South Melbourne
+Lat: -37.83259
+Lon: 144.95690
+Type: Shopping centre
+Hours: Fri 8am-5pm, Wed,Sat-Sun 8am-4pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40717
+
+Id: ntm-40723
+Name: South Melbourne Town Hall
+Address: 208 Bank Street, South Melbourne
+Lat: -37.83430
+Lon: 144.95937
+Type: Other
+Hours: Mon-Fri 8:30am-5pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40723
+
+Id: ntm-40725
+Name: West Beach Pavilion
+Address: 330A Beaconsfield Parade, St Kilda West
+Lat: -37.85819
+Lon: 144.96844
+Type: Food outlet
+Hours: Sat 8:30am-8pm, Sun 8:30am-6pm, Thu-Fri 10am-9pm, Mon-Wed 10am-5pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40725
+
+Id: ntm-40727
+Name: Port Melbourne
+Address: 7 Waterfront Place, Port Melbourne
+Lat: -37.84098
+Lon: 144.93229
+Type: Car park
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40727
+
+Id: ntm-40935
+Name: Royal Park, Native Gardens - No 100
+Address: Gatehouse Street, Parkville
+Lat: -37.79238
+Lon: 144.95685
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/40935
+
+Id: ntm-41035
+Name: Victoria Street Fitzroy
+Address: 274 Victoria Street, Fitzroy
+Lat: -37.79905
+Lon: 144.97867
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/41035
+
+Id: ntm-41169
+Name: Royal Park Golf Course
+Address: 11 Old Poplar Road, Parkville
+Lat: -37.78188
+Lon: 144.95615
+Type: Sporting facility
+Hours: 6:30am-8:30pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/41169
+
+Id: ntm-41171
+Name: Newmarket Reserve
+Address: Smithfield Road, Kensington
+Lat: -37.78848
+Lon: 144.92356
+Type: Sporting facility
+Hours: Variable hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/41171
+
+Id: ntm-41819
+Name: Northcote Park
+Address: Westgarth Street, Northcote
+Lat: -37.78192
+Lon: 145.00389
+Type: Park or reserve
+Hours: Oct-Mar 7am-7pm, Apr-Sep 7am-5pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/41819
+
+Id: ntm-41989
+Name: Victory Park
+Address: Epsom Road, Ascot Vale
+Lat: -37.77911
+Lon: 144.91211
+Type: Other
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/41989
+
+Id: ntm-42185
+Name: Queen Victoria Gardens - No 110
+Address: Linlithgow Avenue Melbourne, Melbourne
+Lat: -37.82295
+Lon: 144.97100
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/42185
+
+Id: ntm-43191
+Name: Queen Victoria Market - No 148
+Address: 456 Queen Street, Melbourne
+Lat: -37.80789
+Lon: 144.95795
+Type: Other
+Hours: Sat 6am-4pm, Sun 9am-4pm, Tue,Thu-Fri 6am-3pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/43191
+
+Id: ntm-43193
+Name: Birrarung Marr Park - No 48
+Address: Princes Walk Melbourne, Melbourne
+Lat: -37.81860
+Lon: 144.97114
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/43193
+
+Id: ntm-43195
+Name: Bellair Street - No 177
+Address: 180 Bellair Street, Kensington
+Lat: -37.79375
+Lon: 144.93036
+Type: Car park
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/43195
+
+Id: ntm-43197
+Name: Queen Victoria Market - No 151
+Address: 159 Victoria Street, Melbourne
+Lat: -37.80640
+Lon: 144.95902
+Type: Other
+Hours: Tue,Thu-Fri 6am-5pm, Sat-Sun 6am-7pm, Wed 8am-9:50pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/43197
+
+Id: ntm-43201
+Name: Queen Victoria Market - No 150
+Address: 153 Victoria Street MELBOURNE VIC 3000, Melbourne
+Lat: -37.80617
+Lon: 144.95669
+Type: Other
+Hours: Sat-Sun 5am-7pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/43201
+
+Id: ntm-43203
+Name: Southbank Promenade - No 172
+Address: Southbank Promenade Southbank, Southbank
+Lat: -37.82034
+Lon: 144.96422
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/43203
+
+Id: ntm-44827
+Name: BP Footscray
+Address: 128-150 Whitehall Street, Footscray
+Lat: -37.80844
+Lon: 144.90243
+Type: Service station
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/44827
+
+Id: ntm-45269
+Name: BP Whitehall
+Address: Corner Whitehall Street and Napier Street, Footscray
+Lat: -37.80468
+Lon: 144.90359
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/45269
+
+Id: ntm-45445
+Name: Caltex Albert Park
+Address: 370 Ferrars Street, Albert Park
+Lat: -37.84034
+Lon: 144.95798
+Type: Service station
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/45445
+
+Id: ntm-45463
+Name: Ampol Ascot Vale
+Address: 1 Epsom Road, Ascot Vale
+Lat: -37.77103
+Lon: 144.90616
+Type: Service station
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/45463
+
+Id: ntm-46885
+Name: Caltex Northcote
+Address: Corner 153-165 High Street and Clarke Street, Northcote
+Lat: -37.77645
+Lon: 144.99741
+Type: Service station
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/46885
+
+Id: ntm-47559
+Name: Ampol Woolworths South Melbourne
+Address: 256-260 Kings Way, South Melbourne
+Lat: -37.83216
+Lon: 144.96616
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/47559
+
+Id: ntm-47571
+Name: Ampol Foodary South Yarra
+Address: 262 Punt Road, South Yarra
+Lat: -37.84547
+Lon: 144.98540
+Type: Service station
+Hours: Currently closed
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/47571
+
+Id: ntm-49399
+Name: Queens Parade
+Address: Queens Parade, Fitzroy North
+Lat: -37.78853
+Lon: 144.99058
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/49399
+
+Id: ntm-49479
+Name: Royal Park Playground - No 55
+Address: Gatehouse Street, Parkville
+Lat: -37.79555
+Lon: 144.95214
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/49479
+
+Id: ntm-50677
+Name: Sofitel Melbourne on Collins
+Address: 25 Collins Street, Melbourne
+Lat: -37.81412
+Lon: 144.97284
+Type: Other
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/50677
+
+Id: ntm-51053
+Name: Ron Barassi Senior Pavilion
+Address: 534 Docklands Drive, Docklands
+Lat: -37.81719
+Lon: 144.93408
+Type: Park or reserve
+Hours: 9:30am-5:30pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/51053
+
+Id: ntm-52157
+Name: Hawksburn Railway Station
+Address: Luxton Road, South Yarra
+Lat: -37.84474
+Lon: 145.00225
+Type: Train station
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/52157
+
+Id: ntm-53439
+Name: Bargoonga Nganjin North Fitzroy Library
+Address: 182-186 Saint Georges Road, Fitzroy North
+Lat: -37.78461
+Lon: 144.98293
+Type: Community building
+Hours: Mon-Tue,Fri 10am-6pm, Wed-Thu 10am-8pm, Sat 10am-4pm, Sun 2pm-5pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/53439
+
+Id: ntm-53509
+Name: Collingwood Leisure Centre
+Address: 2-28 Turnbull Street, Clifton Hill
+Lat: -37.78890
+Lon: 144.99416
+Type: Sporting facility
+Hours: Currently closed
+Accessible: no
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/53509
+
+Id: ntm-53649
+Name: Fitzroy Swimming Pool
+Address: 160 Alexandra Parade, Fitzroy
+Lat: -37.79384
+Lon: 144.98105
+Type: Other
+Hours: Currently closed
+Accessible: no
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/53649
+
+Id: ntm-53787
+Name: Point Park Docklands - No 181
+Address: Point Park Crescent, Docklands
+Lat: -37.82326
+Lon: 144.94184
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/53787
+
+Id: ntm-53789
+Name: Princes Park - No 127
+Address: Leonard St/Royal Pde, Carlton North
+Lat: -37.78788
+Lon: 144.95940
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/53789
+
+Id: ntm-54089
+Name: 271 Spring Street
+Address: 271 Spring Street, Melbourne
+Lat: -37.80879
+Lon: 144.97113
+Type: Food outlet
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/54089
+
+Id: ntm-54111
+Name: Rod Laver Arena
+Address: Olympic Boulevard, Melbourne
+Lat: -37.82168
+Lon: 144.97855
+Type: Other
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/54111
+
+Id: ntm-54903
+Name: Corner Errol & Queensberry Street - No 170
+Address: Corner of Errol and Queensberry Street, North Melbourne
+Lat: -37.80310
+Lon: 144.94967
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/54903
+
+Id: ntm-55157
+Name: Alfred Hospital
+Address: 55 Commercial Road, Melbourne
+Lat: -37.84551
+Lon: 144.98206
+Type: Other
+Hours: 7am-8pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/55157
+
+Id: ntm-55193
+Name: 200 - 183 Harbour Esplanade Docklands - No 200
+Address: 183 Harbour Esplanade, Docklands
+Lat: -37.81422
+Lon: 144.94430
+Type: Other
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/55193
+
+Id: ntm-55423
+Name: Collingwood Yards
+Address: 29 Johnston Street, Collingwood
+Lat: -37.79940
+Lon: 144.98573
+Type: Community building
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/55423
+
+Id: ntm-55659
+Name: Pipemakers Park
+Address: 32 Van Ness Avenue, Maribyrnong
+Lat: -37.77675
+Lon: 144.89617
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/55659
+
+Id: ntm-55842
+Name: Melbourne Zoo
+Address: Elliott Avenue, Parkville
+Lat: -37.78526
+Lon: 144.94905
+Type: Other
+Hours: 9am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: yes
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/55842
+
+Id: ntm-55843
+Name: Hamer Hall
+Address: 100 Saint Kilda Road, Southbank
+Lat: -37.82020
+Lon: 144.96790
+Type: Community building
+Hours: Venue hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/55843
+
+Id: ntm-55844
+Name: Melbourne Showgrounds
+Address: 276 Epsom Road, Flemington
+Lat: -37.78273
+Lon: 144.91129
+Type: Other
+Hours: Venue hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/55844
+
+Id: ntm-56439
+Name: 670 Chapel Street
+Address: 670 Chapel Street, South Yarra
+Lat: -37.83737
+Lon: 144.99668
+Type: Shopping centre
+Hours: Sat 9am-5pm, Sun 10am-5pm, Mon-Wed 9am-5:30pm, Thu-Fri 9am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/56439
+
+Id: ntm-56499
+Name: Albert Park
+Address: 12 Aughtie Drive, Albert Park
+Lat: -37.85047
+Lon: 144.97323
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/56499
+
+Id: ntm-56681
+Name: Prahran Square
+Address: Cato Street, Prahran
+Lat: -37.84803
+Lon: 144.99261
+Type: Shopping centre
+Hours: Thu 8:30am-7pm, Mon-Wed,Fri 8:30am-5pm, Sat 11am-3pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/56681
+
+Id: ntm-57004
+Name: Swan Picnic Ground
+Address: 58 Albert Road Drive, Albert Park
+Lat: -37.83861
+Lon: 144.96722
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/57004
+
+Id: ntm-57005
+Name: Coot Picnic Area
+Address: 1 Aughtie Drive, Albert Park
+Lat: -37.84273
+Lon: 144.96326
+Type: Park or reserve
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/57005
+
+Id: ntm-57106
+Name: Melbourne Central - Elizabeth Street
+Address: 360 Elizabeth Street, Melbourne
+Lat: -37.81063
+Lon: 144.96236
+Type: Shopping centre
+Hours: Sat-Sun 8:30am-5pm, Mon-Fri 7:30am-6pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/57106
+
+Id: ntm-57108
+Name: Melbourne Central Food Court
+Address: 360 Elizabeth Street, Melbourne
+Lat: -37.81057
+Lon: 144.96211
+Type: Shopping centre
+Hours: Sat-Wed 10am-7pm, Thu-Fri 10am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/57108
+
+Id: ntm-57210
+Name: Fed Square - The Atrium
+Address: Swanston Street, Melbourne
+Lat: -37.81742
+Lon: 144.96946
+Type: Other
+Hours: 6am-11:30pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/57210
+
+Id: ntm-57212
+Name: Middle Park Beach
+Address: 255A Beaconsfield Parade, Middle Park
+Lat: -37.85408
+Lon: 144.96081
+Type: Beach
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: yes
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/57212
+
+Id: ntm-58148
+Name: Pridham Plaza
+Address: 297 State Route 83, Kensington
+Lat: -37.78849
+Lon: 144.93107
+Type: Other
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/58148
+
+Id: ntm-58245
+Name: Shell Coles Express Fitzroy
+Address: 75-81 Alexandra Parade (Corner of Rae Street), Clifton Hill
+Lat: -37.79286
+Lon: 144.97861
+Type: Service station
+Hours: Mon-Fri 5am-10pm, Sat 6am-10pm, Sun 8am-10pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/58245
+
+Id: ntm-58354
+Name: Shell Coles Express Flemington
+Address: 291- 301 Smithfield Road, Kensington
+Lat: -37.79193
+Lon: 144.91850
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/58354
+
+Id: ntm-58463
+Name: Shell Coles Express Westgate North
+Address: 46-62 Cook St, Port Melbourne
+Lat: -37.82961
+Lon: 144.91715
+Type: Service station
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/58463
+
+Id: ntm-58466
+Name: Shell Coles Express Windsor (Vic)
+Address: 147-161 Dandenong Rd (Cnr Chapel St), Prahran
+Lat: -37.85726
+Lon: 144.99302
+Type: Service station
+Hours: 4am-10pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/58466
+
+Id: ntm-58591
+Name: Shell Yarraville
+Address: 250 Whitehall Street, Yarraville
+Lat: -37.81791
+Lon: 144.89815
+Type: Service station
+Hours: Sat-Sun 6am-9pm, Mon-Fri 5am-10pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/58591
+
+Id: ntm-58755
+Name: Melbourne Observatory
+Address: Birdwood Avenue, Melbourne
+Lat: -37.82956
+Lon: 144.97536
+Type: Other
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/58755
+
+Id: ntm-59052
+Name: The Clarendon Centre
+Address: 261 Clarendon Street, South Melbourne
+Lat: -37.83192
+Lon: 144.96093
+Type: Shopping centre
+Hours: Sat-Sun 9am-5pm, Mon-Wed 9am-5:30pm, Thu-Fri 9am-6:30pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59052
+
+Id: ntm-59054
+Name: Coles Williamstown
+Address: 21 Douglas Parade, Williamstown
+Lat: -37.85779
+Lon: 144.89735
+Type: Shopping centre
+Hours: 6am-10pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59054
+
+Id: ntm-59303
+Name: Footscray Park
+Address: 40 Maribyrnong Boulevard, Footscray
+Lat: -37.79325
+Lon: 144.90567
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59303
+
+Id: ntm-59331
+Name: Yarra Bend Park
+Address: Yarra Bend Road, Fairfield
+Lat: -37.78587
+Lon: 145.00889
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59331
+
+Id: ntm-59332
+Name: Gosch’s Paddock
+Address: 60 Olympic Boulevard, Melbourne
+Lat: -37.82475
+Lon: 144.98507
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59332
+
+Id: ntm-59356
+Name: Woolworths Port Melbourne
+Address: 481 Plummer Street, Port Melbourne
+Lat: -37.83110
+Lon: 144.93015
+Type: Shopping centre
+Hours: 6am-12am
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59356
+
+Id: ntm-59358
+Name: Southgate Shops
+Address: 1 Riverside Quay, Southbank
+Lat: -37.82046
+Lon: 144.96531
+Type: Shopping centre
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59358
+
+Id: ntm-59449
+Name: South Melbourne Central
+Address: 111 Cecil Street, South Melbourne
+Lat: -37.83127
+Lon: 144.95699
+Type: Shopping centre
+Hours: Thu-Fri 8:30am-9pm, Sat-Wed 8:30am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59449
+
+Id: ntm-59502
+Name: Ray Cloverdale Pavilion - George Knott Reserve
+Address: The Esplanade St/Heidelberg Rd, Clifton Hill
+Lat: -37.78442
+Lon: 145.00135
+Type: Community building
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59502
+
+Id: ntm-59512
+Name: Carlton Library
+Address: 667 Rathdowne Street, Carlton North
+Lat: -37.78946
+Lon: 144.97157
+Type: Community building
+Hours: Sat 10am-4pm, Tue,Thu 10am-8pm, Sun 2am-5pm, Mon,Wed,Fri 10am-6pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59512
+
+Id: ntm-59513
+Name: Fitzroy Library
+Address: 128 Moor Street, Fitzroy
+Lat: -37.80192
+Lon: 144.97967
+Type: Community building
+Hours: Mon,Fri 10am-6pm, Tue-Thu 10am-8pm, Sun 2pm-5pm, Sat 10am-4pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59513
+
+Id: ntm-59514
+Name: Collingwood Library
+Address: 11 Stanton Street, Abbotsford
+Lat: -37.80463
+Lon: 144.99309
+Type: Community building
+Hours: Mon-Fri 10am-6pm, Sat 10am-1pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59514
+
+Id: ntm-59551
+Name: Victoria Park via Lulie Street
+Address: 8 Lulie Street, Abbotsford
+Lat: -37.79774
+Lon: 144.99546
+Type: Sporting facility
+Hours: Oct-Mar 6am-9pm, Apr-Sep 6am-6pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59551
+
+Id: ntm-59558
+Name: North Carlton Railway House
+Address: 20 Solly Avenue, Princes Hill
+Lat: -37.77930
+Lon: 144.96684
+Type: Other
+Hours: Fri 9:30am-1:30pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59558
+
+Id: ntm-59562
+Name: Footscray Library
+Address: 56 Paisley Street, Footscray
+Lat: -37.80029
+Lon: 144.89586
+Type: Community building
+Hours: Mon-Fri 10am-8pm, Sun 2pm-5pm, Sat 10am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59562
+
+Id: ntm-59761
+Name: DFO South Wharf
+Address: 9 South Wharf Promenade, South Wharf
+Lat: -37.82499
+Lon: 144.95026
+Type: Shopping centre
+Hours: 10am-6pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59761
+
+Id: ntm-59939
+Name: Prahran Central
+Address: 220 Commercial Rd, Prahran
+Lat: -37.84708
+Lon: 144.99373
+Type: Shopping centre
+Hours: Thu-Fri 9am-7pm, Mon-Wed 9am-5:30pm, Sat 9am-5pm, Sun 10am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/59939
+
+Id: ntm-60235
+Name: Emporium Melbourne
+Address: 287 Lonsdale Street, Melbourne
+Lat: -37.81242
+Lon: 144.96383
+Type: Shopping centre
+Hours: Sat-Wed 10am-7pm, Thu-Fri 10am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60235
+
+Id: ntm-60236
+Name: Crown
+Address: 8 Whiteman Street, Southbank
+Lat: -37.82353
+Lon: 144.95810
+Type: Food outlet
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60236
+
+Id: ntm-60299
+Name: Centrepiece
+Address: 100 Batman Avenue, Melbourne
+Lat: -37.82114
+Lon: 144.98032
+Type: Other
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60299
+
+Id: ntm-60300
+Name: John Cain Arena
+Address: 2 Swan Street, Melbourne
+Lat: -37.82337
+Lon: 144.98152
+Type: Other
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60300
+
+Id: ntm-60658
+Name: Gardiner Reserve - No 201
+Address: 72 Macaulay Road, North Melbourne
+Lat: -37.79905
+Lon: 144.94346
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60658
+
+Id: ntm-60676
+Name: Docklands Park
+Address: 752-768 Collins Street, Docklands
+Lat: -37.82178
+Lon: 144.94747
+Type: Park or reserve
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60676
+
+Id: ntm-60771
+Name: Library at the Dock
+Address: 107 Victoria Harbour Promenade, Docklands
+Lat: -37.82005
+Lon: 144.94051
+Type: Community building
+Hours: Mon-Thu 10am-6pm, Sun 12pm-4pm, Sat 10am-1pm, Fri 1pm-6pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60771
+
+Id: ntm-60772
+Name: City Library
+Address: 253 Flinders Lane, Melbourne
+Lat: -37.81694
+Lon: 144.96584
+Type: Community building
+Hours: Mon-Fri 9am-6pm, Sat 10am-4pm, Sun 12am-4pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60772
+
+Id: ntm-60773
+Name: Carlton Baths
+Address: 248 Rathdowne Street, Carlton
+Lat: -37.79344
+Lon: 144.97126
+Type: Other
+Hours: Mon-Fri 6am-10pm, Sat-Sun 8am-8pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60773
+
+Id: ntm-60775
+Name: Kathleen Symes Library
+Address: 251 Faraday Street, Carlton
+Lat: -37.79872
+Lon: 144.96536
+Type: Community building
+Hours: Mon-Thu 10am-6pm, Fri 1pm-6pm, Sat 10am-1pm, Sun 12am-4pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60775
+
+Id: ntm-60855
+Name: Fed Square - External
+Address: Fed Square, Melbourne
+Lat: -37.81769
+Lon: 144.96833
+Type: Community building
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/60855
+
+Id: ntm-61105
+Name: DFO Spencer Street
+Address: Spencer Outlet Centre, Docklands
+Lat: -37.81633
+Lon: 144.95233
+Type: Shopping centre
+Hours: Thu-Fri 10am-7pm, Sat-Wed 10am-6pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61105
+
+Id: ntm-61108
+Name: San Churro
+Address: 440 Docklands Drive, Docklands
+Lat: -37.81218
+Lon: 144.93691
+Type: Food outlet
+Hours: Sun-Thu 11am-8pm, Fri-Sat 11am-10pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61108
+
+Id: ntm-61112
+Name: Shrine of Remembrance
+Address: Shrine of Remembrance, Melbourne
+Lat: -37.83091
+Lon: 144.97439
+Type: Park or reserve
+Hours: Variable hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61112
+
+Id: ntm-61114
+Name: Docker Street
+Address: 69-75 Docker St, Richmond
+Lat: -37.82513
+Lon: 144.99697
+Type: Car park
+Hours: 9am-6pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61114
+
+Id: ntm-61183
+Name: Kmart Centre
+Address: 236 Bourke Street, Melbourne
+Lat: -37.81310
+Lon: 144.96643
+Type: Shopping centre
+Hours: Currently closed
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61183
+
+Id: ntm-61200
+Name: Commonwealth Reserve
+Address: 1 Syme St, Williamstown
+Lat: -37.86284
+Lon: 144.90537
+Type: Community building
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61200
+
+Id: ntm-61261
+Name: Royal Park Railway Station
+Address: Poplar Road, Parkville
+Lat: -37.78127
+Lon: 144.95182
+Type: Train station
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61261
+
+Id: ntm-61292
+Name: St Mary Star of the Sea
+Address: 33 Howard Street, West Melbourne
+Lat: -37.80579
+Lon: 144.95242
+Type: Other
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61292
+
+Id: ntm-61731
+Name: Kensington Town Hall
+Address: 30 Bellair Street, Kensington
+Lat: -37.78947
+Lon: 144.92863
+Type: Other
+Hours: 9am-5pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61731
+
+Id: ntm-61732
+Name: Boyd Community Hub
+Address: 207 City Road, Southbank
+Lat: -37.82553
+Lon: 144.96121
+Type: Other
+Hours: Mon-Thu 8:30am-7pm, Sun 2pm-5pm, Sat 10am-4pm, Fri 8:30am-6pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61732
+
+Id: ntm-61733
+Name: East Melbourne Library
+Address: 122 George Street, East Melbourne
+Lat: -37.81510
+Lon: 144.98639
+Type: Other
+Hours: Mon-Thu 10am-6pm, Fri 1pm-5pm, Sat 10am-1pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61733
+
+Id: ntm-61746
+Name: Clifton Hill Train Station
+Address: 15E John Street, Clifton Hill
+Lat: -37.78900
+Lon: 144.99534
+Type: Train station
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61746
+
+Id: ntm-61792
+Name: NGV St Kilda Road
+Address: 180 Saint Kilda Road, Melbourne
+Lat: -37.82259
+Lon: 144.96893
+Type: Other
+Hours: 10am-5pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61792
+
+Id: ntm-61840
+Name: ACMI
+Address: Flinders Street, Melbourne
+Lat: -37.81760
+Lon: 144.96869
+Type: Other
+Hours: 10am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61840
+
+Id: ntm-61841
+Name: Arts Centre Melbourne
+Address: 100 Saint Kilda Road, Southbank
+Lat: -37.82172
+Lon: 144.96815
+Type: Other
+Hours: Sat 8:30am-7pm, Mon-Fri 7am-7pm, Sun 9am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61841
+
+Id: ntm-61998
+Name: Ascot Vale Leisure Centre
+Address: Langs Road, Ascot Vale
+Lat: -37.77974
+Lon: 144.91130
+Type: Swimming pool
+Hours: Sat 6am-8pm, Thu-Fri 5am-10pm, Sun 8am-8pm, Mon-Wed 5am-11pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: yes
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/61998
+
+Id: ntm-62284
+Name: Como Centre
+Address: The Como Centre, South Yarra
+Lat: -37.83936
+Lon: 144.99626
+Type: Shopping centre
+Hours: Sun 10am-5pm, Sat 9am-5pm, Mon-Fri 9am-6pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/62284
+
+Id: ntm-62380
+Name: Station Pier
+Address: 9 Bay Trail, Port Melbourne
+Lat: -37.84156
+Lon: 144.93265
+Type: Jetty
+Hours: Currently closed
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/62380
+
+Id: ntm-62579
+Name: Parks Victoria Office - Albert Park
+Address: 23 Aughtie Drive, Albert Park
+Lat: -37.84604
+Lon: 144.96501
+Type: Park or reserve
+Hours: Mon-Fri 8am-3:30pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/62579
+
+Id: ntm-62680
+Name: Lygon Court
+Address: 380 Lygon Street, Carlton
+Lat: -37.79810
+Lon: 144.96835
+Type: Shopping centre
+Hours: 9am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/62680
+
+Id: ntm-62717
+Name: Observatory Precinct
+Address: 100 Birdwood Avenue, Melbourne
+Lat: -37.82955
+Lon: 144.97552
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/62717
+
+Id: ntm-62737
+Name: narrm ngarrgu Library and Family Services
+Address: 141 Therry Street, Melbourne
+Lat: -37.80761
+Lon: 144.95853
+Type: Community building
+Hours: Sat 10am-4pm, Fri 10am-6pm, Mon-Thu 10am-7pm, Sun 12pm-4pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/62737
+
+Id: ntm-62836
+Name: Newmarket Plaza
+Address: 338 Racecourse Road, Flemington
+Lat: -37.78714
+Lon: 144.92812
+Type: Shopping centre
+Hours: Venue hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/62836
+
+Id: ntm-62915
+Name: MCG
+Address: 120 Brunton Avenue, East Melbourne
+Lat: -37.81937
+Lon: 144.98475
+Type: Sporting facility
+Hours: Mon-Fri 8am-4pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/62915
+
+Id: ntm-62916
+Name: National Tennis Centre
+Address: Swan Street, Melbourne
+Lat: -37.82384
+Lon: 144.98297
+Type: Sporting facility
+Hours: 8am-4pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/62916
+
+Id: ntm-62950
+Name: Market Lane The District
+Address: 47 Waterfront Way, Docklands
+Lat: -37.81276
+Lon: 144.93864
+Type: Shopping centre
+Hours: 10am-6pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/62950
+
+Id: ntm-62996
+Name: Benson Walk
+Address: 80 Collins Street, Melbourne
+Lat: -37.81350
+Lon: 144.97073
+Type: Shopping centre
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: yes
+Url: https://toiletmap.gov.au/facility/62996
+
+Id: ntm-63282
+Name: Marvel Stadium Changing Places
+Address: Stadium Access Road, Docklands
+Lat: -37.81779
+Lon: 144.94807
+Type: Sporting facility
+Hours: 24 hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/63282
+
+Id: ntm-63402
+Name: Footscray Market Food Court
+Address: 228 Irving St, Footscray
+Lat: -37.80082
+Lon: 144.90228
+Type: Shopping centre
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/63402
+
+Id: ntm-63903
+Name: Royal Melbourne Hospital - Main Entrance
+Address: The Royal Melbourne Hospital, Parkville
+Lat: -37.79898
+Lon: 144.95607
+Type: Community building
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/63903
+
+Id: ntm-63905
+Name: Alma Park
+Address: 35 Westbury Street, Saint Kilda East
+Lat: -37.86111
+Lon: 144.99528
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/63905
+
+Id: ntm-63998
+Name: Botanic Gardens - Observatory Café
+Address: 100 Birdwood Avenue, Melbourne
+Lat: -37.82975
+Lon: 144.97597
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/63998
+
+Id: ntm-64048
+Name: Citipower Centre Cricket Victoria
+Address: Lakeside Drive, St Kilda
+Lat: -37.85568
+Lon: 144.97910
+Type: Sporting facility
+Hours: Venue hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64048
+
+Id: ntm-64054
+Name: Royal Dental Hospital Melbourne
+Address: 720 Swanston Street, Carlton
+Lat: -37.79937
+Lon: 144.96523
+Type: Community building
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64054
+
+Id: ntm-64167
+Name: Union Square Shopping Centre
+Address: 190 Union Street, Brunswick West
+Lat: -37.77217
+Lon: 144.94899
+Type: Shopping centre
+Hours: 8am-8pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64167
+
+Id: ntm-64190
+Name: Hive Shopping Centre
+Address: 313 Victoria Street, Abbotsford
+Lat: -37.80937
+Lon: 144.99566
+Type: Shopping centre
+Hours: Thu 9am-7pm, Mon-Wed 9am-5:30pm, Sat-Sun 9am-5pm, Fri 9am-9pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64190
+
+Id: ntm-64235
+Name: State Library Victoria
+Address: 328 Swanston Street, Melbourne
+Lat: -37.80983
+Lon: 144.96518
+Type: Community building
+Hours: 10am-6pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64235
+
+Id: ntm-64460
+Name: Victorian Pride Centre
+Address: 81 Fitzroy Street, St Kilda
+Lat: -37.86064
+Lon: 144.97636
+Type: Community building
+Hours: Mon-Fri 9am-5pm, Sat 10am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64460
+
+Id: ntm-64520
+Name: Myer Melbourne
+Address: Bourke Street Mall, Melbourne
+Lat: -37.81377
+Lon: 144.96444
+Type: Shopping centre
+Hours: Sun-Wed 10am-7pm, Thu-Fri 10am-9pm, Sat 9:30am-7pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64520
+
+Id: ntm-64521
+Name: Melbourne Museum
+Address: 11 Nicholson Street, Carlton
+Lat: -37.80327
+Lon: 144.97174
+Type: Community building
+Hours: 9am-5pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64521
+
+Id: ntm-64636
+Name: Bourke Place
+Address: 600 Bourke Street, Melbourne
+Lat: -37.81594
+Lon: 144.95599
+Type: Other
+Hours: Venue hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64636
+
+Id: ntm-64637
+Name: Woolworths Metro
+Address: 600 Bourke St, Melbourne
+Lat: -37.81569
+Lon: 144.95621
+Type: Shopping centre
+Hours: Venue hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64637
+
+Id: ntm-64709
+Name: Williamstown Boat Ramp
+Address: 34 The Strand, Williamstown
+Lat: -37.84619
+Lon: 144.89826
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64709
+
+Id: ntm-64898
+Name: Tok H Centre
+Address: Tok H Centre, Toorak
+Lat: -37.84086
+Lon: 145.00822
+Type: Shopping centre
+Hours: Venue hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64898
+
+Id: ntm-64904
+Name: Woolworth Melbourne Square Building
+Address: 1/10 Hoff Bvd, Southbank
+Lat: -37.82576
+Lon: 144.96362
+Type: Shopping centre
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: yes
+Url: https://toiletmap.gov.au/facility/64904
+
+Id: ntm-64916
+Name: Toorak South Yarra Library
+Address: 340 Toorak Road, South Yarra
+Lat: -37.84011
+Lon: 144.99944
+Type: Community building
+Hours: Sun 2pm-5pm, 10am-8pm, Sat 10am-5pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64916
+
+Id: ntm-64919
+Name: Fitzroy Gardens Cafe
+Address: Wellington Parade, East Melbourne
+Lat: -37.81488
+Lon: 144.97927
+Type: Other
+Hours: 8:30am-4pm
+Accessible: no
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64919
+
+Id: ntm-64920
+Name: St. Patrick's Cathedral
+Address: 2 Gisborne Street, East Melbourne
+Lat: -37.80985
+Lon: 144.97645
+Type: Other
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64920
+
+Id: ntm-64941
+Name: Arden Gardens Shopping Centre
+Address: 188 Macaulay Rd, North Melbourne
+Lat: -37.79635
+Lon: 144.94050
+Type: Shopping centre
+Hours: 7am-11pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64941
+
+Id: ntm-64989
+Name: Victoria University
+Address: 370 Little Lonsdale Street, Melbourne
+Lat: -37.81211
+Lon: 144.95859
+Type: Sporting facility
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64989
+
+Id: ntm-64990
+Name: Northcote Town Hall
+Address: 189 High Street, Northcote
+Lat: -37.77444
+Lon: 144.99750
+Type: Other
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/64990
+
+Id: ntm-65109
+Name: St Kilda Pier
+Address: St Kilda Pier, St Kilda
+Lat: -37.86479
+Lon: 144.96561
+Type: Jetty
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65109
+
+Id: ntm-65168
+Name: Melbourne Convention & Exhibition Centre
+Address: 1 Convention Centre Place, South Wharf
+Lat: -37.82538
+Lon: 144.95235
+Type: Other
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65168
+
+Id: ntm-65171
+Name: State Sports Centre - MSAC
+Address: 30 Aughtie Drive, Albert Park
+Lat: -37.84337
+Lon: 144.96136
+Type: Sporting facility
+Hours: Sun 7am-8pm, Sat 5:30am-8pm, Mon-Fri 5:30am-10pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65171
+
+Id: ntm-65173
+Name: State Netball and Hockey Centre
+Address: 10 Brens Drive, Parkville
+Lat: -37.78577
+Lon: 144.94781
+Type: Sporting facility
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65173
+
+Id: ntm-65217
+Name: Kensington Community Aquatic and Recreation Centre
+Address: 99 Altona Street, Kensington
+Lat: -37.79661
+Lon: 144.92430
+Type: Swimming pool
+Hours: Mon-Thu 6am-10pm, Fri 6am-8pm, Sat-Sun 8am-7pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65217
+
+Id: ntm-65322
+Name: North Melbourne Library
+Address: 66 Errol Street, North Melbourne
+Lat: -37.80360
+Lon: 144.94977
+Type: Community building
+Hours: Venue hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65322
+
+Id: ntm-65339
+Name: McDonald’s Fitzroy North
+Address: 199 Queens Pde, Fitzroy North
+Lat: -37.78725
+Lon: 144.99363
+Type: Food outlet
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65339
+
+Id: ntm-65367
+Name: Arden Station
+Address: 199 Laurens Street, North Melbourne
+Lat: -37.80112
+Lon: 144.94130
+Type: Train station
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65367
+
+Id: ntm-65368
+Name: Parkville Station
+Address: Parkville
+Lat: -37.79987
+Lon: 144.95954
+Type: Train station
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65368
+
+Id: ntm-65369
+Name: Town Hall Station
+Address: 19 Swanston Street, Melbourne
+Lat: -37.81700
+Lon: 144.96711
+Type: Train station
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65369
+
+Id: ntm-65370
+Name: State Library Station
+Address: 198A La Trobe Street, Melbourne
+Lat: -37.80948
+Lon: 144.96328
+Type: Train station
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65370
+
+Id: ntm-65387
+Name: Anzac Station
+Address: Melbourne
+Lat: -37.83344
+Lon: 144.97282
+Type: Train station
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65387
+
+Id: ntm-65418
+Name: Building 125 Unimelb
+Address: Queen's College - The University of Melbourne, Parkville
+Lat: -37.79620
+Lon: 144.95848
+Type: Community building
+Hours: Venue hours
+Accessible: yes
+DrinkingWater: yes
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65418
+
+Id: ntm-65441
+Name: KFC Richmond
+Address: 324 Swan St, Richmond
+Lat: -37.82626
+Lon: 145.00207
+Type: Food outlet
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65441
+
+Id: ntm-65912
+Name: City Square
+Address: 68 Swanston Street, Melbourne
+Lat: -37.81610
+Lon: 144.96712
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65912
+
+Id: ntm-65944
+Name: Midcity Arcade
+Address: Midcity Arcade, Melbourne
+Lat: -37.81270
+Lon: 144.96741
+Type: Shopping centre
+Hours: 11am-10pm
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65944
+
+Id: ntm-65945
+Name: PMI Prahran Mechanics Institute Library
+Address: 39 Saint Edmonds Road, Prahran
+Lat: -37.84978
+Lon: 144.99152
+Type: Community building
+Hours: Tue-Fri 10am-4pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65945
+
+Id: ntm-65946
+Name: Bunnings Collingwood
+Address: 179-201 Victoria Parade, Collingwood
+Lat: -37.80909
+Lon: 144.99001
+Type: Other
+Hours: Mon-Fri 6:30am-9pm, Sat-Sun 7am-7pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: yes
+Url: https://toiletmap.gov.au/facility/65946
+
+Id: ntm-65947
+Name: Bunnings Port Melbourne
+Address: 501 Williamstown Road, Port Melbourne
+Lat: -37.83139
+Lon: 144.93899
+Type: Other
+Hours: Mon-Fri 6am-9pm, Sat-Sun 7am-7pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65947
+
+Id: ntm-65958
+Name: Footscray Plaza
+Address: 18 Albert St, Footscray
+Lat: -37.80129
+Lon: 144.89779
+Type: Shopping centre
+Hours: 6am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/65958
+
+Id: ntm-66060
+Name: Brunswick Library
+Address: 233 Sydney Road, Brunswick
+Lat: -37.77178
+Lon: 144.96094
+Type: Community building
+Hours: Fri 9am-6pm, Sun 1pm-5pm, Sat 9am-4pm, Mon-Thu 9am-8pm
+Accessible: yes
+DrinkingWater: yes
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/66060
+
+Id: ntm-66116
+Name: Community Hub at The Dock
+Address: 912 Collins Street, Docklands
+Lat: -37.82018
+Lon: 144.93989
+Type: Other
+Hours: 24 hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/66116
+
+Id: ntm-66135
+Name: Footscray Wharf
+Address: 60 Maribyrnong Street, Footscray
+Lat: -37.80354
+Lon: 144.90790
+Type: Jetty
+Hours: Daylight hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/66135
+
+Id: ntm-66164
+Name: St Vincent Gardens
+Address: 33 Saint Vincent Place South, Albert Park
+Lat: -37.83949
+Lon: 144.95512
+Type: Park or reserve
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/66164
+
+Id: ntm-66401
+Name: Chapel off Chapel
+Address: 12 Little Chapel Street, Prahran
+Lat: -37.84758
+Lon: 144.99560
+Type: Other
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/66401
+
+Id: ntm-66460
+Name: Victorian Civil and Administrative Tribunal
+Address: 308 La Trobe Street, Melbourne
+Lat: -37.81016
+Lon: 144.96032
+Type: Other
+Hours: Mon-Fri 8:30am-4:30pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/66460
+
+Id: ntm-66508
+Name: Ascot Vale Neighbourhood House
+Address: 101-105 Union Road, Ascot Vale
+Lat: -37.77619
+Lon: 144.91526
+Type: Community building
+Hours: Variable hours
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: yes
+Url: https://toiletmap.gov.au/facility/66508
+
+Id: ntm-66510
+Name: Crown Street
+Address: 31 Coronet Street, Flemington
+Lat: -37.78592
+Lon: 144.92294
+Type: Other
+Hours: 8am-3pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/66510
+
+Id: ntm-66514
+Name: Djerring Flemington Hub
+Address: 25 Mount Alexander Road, Flemington
+Lat: -37.78632
+Lon: 144.93851
+Type: Community building
+Hours: Mon-Fri 9am-5pm
+Accessible: yes
+DrinkingWater: no
+BabyChange: yes
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/66514
+
+Id: ntm-66524
+Name: Bill Lawry Oval (Northcote Park)
+Address: Westgarth Street, Northcote
+Lat: -37.78280
+Lon: 145.00440
+Type: Sporting facility
+Hours: Daylight hours
+Accessible: no
+DrinkingWater: no
+BabyChange: no
+PaymentRequired: no
+KeyRequired: no
+Url: https://toiletmap.gov.au/facility/66524
