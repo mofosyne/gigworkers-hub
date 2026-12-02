@@ -83,7 +83,7 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 | `guide:<flow>` | sessionStorage | "Not sure" guide answers, used to write the Send message |
 | `dryPending` | sessionStorage | A dry run waiting to start (Urgent help glows) |
 | `saved` | localStorage | Starred items (`link:<id>`, `toilet:<id>`) |
-| `bike` | localStorage | My bike details (make, model, colour, serial, own code, notes) |
+| `bike` | localStorage | My bike details (make, model, colour, serial, own code, notes), plus `copiedAt`/`copiedHow` once the rider confirms a copy off the phone |
 | `me` | localStorage | My details: name, contact, language, platform (fills Send) |
 | `theme` | localStorage | Day/night choice |
 | `installHideUntil` | localStorage | When to show the install card again |
@@ -91,7 +91,13 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 Log entries are append-only: `{ t, text }` plus optional `check`, `step`, `done`/`undone`, `lat`/`lon`,
 `prepared`/`to` (message generated) and `sent` (rider confirmed; points at the `prepared` id).
 Urgent flows always log; non-urgent screens create a log only when the rider acts. A log with
-`flow: "general"` ("Messages sent") holds messages not tied to a flow.
+`flow: "general"` ("Messages sent") holds messages not tied to a flow. `flow: "prep"` ("Getting ready") holds
+preparation the rider confirms, such as "a copy of my bike details is kept off this phone (printed)". Neither
+shows a resume banner, and the prep log never becomes the active log.
+
+My details has a print card (`.printcard`, shown only under `@media print`) and "Send to myself". Neither marks
+a copy as made: the app can't see the printer or inbox, so the rider ticks "Got a copy?" (printed, sent, wrote
+it down), which sets `copiedAt` and logs it. Home nudges until then.
 Starting a real log calls `navigator.storage.persist()`.
 
 ## Offline and install

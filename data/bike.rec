@@ -47,3 +47,11 @@ Text: You can insure a bike against theft and damage under home or contents
 + insurance.
 Source: https://www.police.vic.gov.au/bike-theft
 Checked: 2026-12-02
+
+Id: offphone
+Order: 6
+Text: Don't keep these only on your phone: if the phone goes too, so do the
++ details. Print or write them down and keep a copy at home. Victoria
++ Police's bicycle security brochure has a record form you can fill in.
+Source: https://www.police.vic.gov.au/sites/default/files/2019-01/VP-Bicycle-Security-Brochure-2016_0.pdf
+Checked: 2026-12-02

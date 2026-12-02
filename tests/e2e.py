@@ -188,6 +188,34 @@ async def theft_report(c):
     await c.go("#/details")
     await c.pg.fill(".field:has-text('Make') input", "Fiido")
     await c.pg.fill(".field:has-text('Serial number') input", "FD11-1")
+    # home nudges for a copy off the phone until one is made
+    await c.go()
+    await c.pg.wait_for_selector("main a[href='#/details']")
+    assert "Print or send yourself a copy" in await c.pg.inner_text("main a[href='#/details']")
+    await c.go("#/details")
+    await c.pg.wait_for_selector(".offphone")
+    await c.pg.evaluate("window.print = () => { window.__printed = true; }")
+    await c.pg.click(".offphone >> text=Print or save as PDF")
+    assert await c.pg.evaluate("window.__printed === true"), "print not triggered"
+    card = await c.pg.inner_text(".printcard")
+    assert "FD11-1" in card and "131 444" in card, "print card missing details"
+    # printing alone isn't proof of a copy: still nudging until the rider confirms
+    await c.go()
+    await c.pg.wait_for_selector("main a[href='#/details']")
+    assert "Print or send yourself a copy" in await c.pg.inner_text("main a[href='#/details']"), "marked copied before confirming"
+    await c.go("#/details")
+    await c.pg.click(".gotcopy >> button:text-is('Yes, printed')")
+    await c.pg.wait_for_selector(".offphone >> text=Logged.")
+    prep = await c.pg.evaluate("JSON.parse(localStorage.getItem('logs')).filter(l => l.flow === 'prep')")
+    assert len(prep) == 1 and any("off this phone (printed)" in e["text"] and "FD11-1" in e["text"] for e in prep[0]["entries"]), prep
+    assert await c.pg.evaluate("sessionStorage.getItem('activeLog')") != prep[0]["id"], "prep log became active"
+    await c.go(f"#/log/{prep[0]['id']}")
+    await c.pg.wait_for_selector("main >> text=Getting ready")
+    await c.go("#/log")
+    await c.pg.wait_for_selector("main >> text=Getting ready")
+    await c.go()
+    await c.pg.wait_for_selector("main a[href='#/details']")
+    assert "Print or send" not in await c.pg.inner_text("main a[href='#/details']"), "still nudging after printing"
     await c.go("#/urgent/theft")
     await c.pg.click("button:text-is('Start')")
     await c.answer("No")

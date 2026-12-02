@@ -122,7 +122,9 @@ function home(d) {
     (() => {
       const meOk = Boolean(getMe().name || getMe().contact);
       const bikeOk = BIKE_FIELDS.some(([k]) => getBike()[k]);
-      const status = meOk && bikeOk ? "Your details and bike are saved."
+      const copied = Boolean(getBike().copiedAt);
+      const status = bikeOk && !copied ? "Bike saved on this phone only. Print or send yourself a copy."
+        : meOk && bikeOk ? "Your details and bike are saved, with a copy off your phone."
         : meOk ? "Saved: you. Add your bike, in case it's stolen."
         : bikeOk ? "Saved: your bike. Add your name and contact."
         : "Your contact and bike details, for messages and theft reports";
@@ -194,6 +196,15 @@ function markSent(logId, preparedId, to, ticks = []) {
   const extra = ticks.filter((id) => data.checks.some((c) => c.Id === id && c.Flow === log.flow)
     && !log.entries.some((e) => e.check === id)).map((id) => ({ t, text: data.checks.find((c) => c.Id === id).Text, check: id }));
   appendEntries(logId, [{ t, text: `Sent the message to ${to}`, sent: preparedId }, ...extra]);
+}
+
+// "Getting ready" log: preparation the rider confirms (e.g. a copy of the
+// bike details kept off the phone). Long-lived, and never becomes the
+// active log, so it can't pull a flow's entries away.
+function logPrep(text) {
+  let log = getLogs().find((l) => l.flow === "prep" && !l.practice && !l.closed);
+  if (!log) { const was = getActive(); log = createLog("prep", false); setActive(was ? was.id : null); }
+  appendEntries(log.id, [{ t: now(), text }]);
 }
 
 // The log for a flow if one is already open (no new log).
@@ -497,17 +508,21 @@ function afterItem(d, f, n) {
     el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
 }
 
+// Logs that aren't a flow: no resume banner, no countdown.
+const NOTE_LOGS = { general: "Messages sent", prep: "Getting ready" };
+const isNoteLog = (f) => f in NOTE_LOGS;
+
 // ---- Resume banner on every other screen while a log is open ----
 function openLog() {
   const a = getActive();
-  if (a && a.flow !== "general") return a;
-  return getLogs().find((l) => !l.practice && !l.closed && l.flow !== "general"
+  if (a && !isNoteLog(a.flow)) return a;
+  return getLogs().find((l) => !l.practice && !l.closed && !isNoteLog(l.flow)
     && Date.now() - Date.parse(l.started) < 30 * 864e5) || null;
 }
 
 function resumeBanner() {
   const log = openLog();
-  if (!log || log.flow === "general") return null; // no flow to resume
+  if (!log || isNoteLog(log.flow)) return null; // no flow to resume
   const f = flowById(log.flow);
   const to = log.at || (hasNow(log.flow) ? `#/urgent/${log.flow}` : `#/after/${log.flow}`);
   return el("a", { href: to, class: `resume${log.practice ? " practice" : ""}` },
@@ -734,7 +749,7 @@ function deleteLog(id, goTo = "#/log") {
 const fmtTime = (iso) => new Date(iso).toLocaleString("en-AU",
   { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const mapHref = (e) => `https://www.google.com/maps?q=${e.lat},${e.lon}`;
-const flowLabel = (f) => (f === "general" ? "Messages sent" : (FLOWS.find((x) => x.id === f) || {}).label || "Log");
+const flowLabel = (f) => (NOTE_LOGS[f] || (FLOWS.find((x) => x.id === f) || {}).label || "Log");
 
 function logAsText(log) {
   const rule = data.deadlines.find((x) => x.Flow === log.flow);
@@ -1221,10 +1236,74 @@ function detailsView(d) {
     el("h2", { id: "bike" }, "My bike"),
     ...bikeInputs,
     el("p", { class: "note" }, "Tip: also keep a photo of your bike in your camera roll."),
+    offPhoneSection(),
     el("h3", {}, "Be ready"),
     el("ul", { class: "tips" }, ...d.tips.sort((x, y) => x.Order - y.Order).map((t) => el("li", {}, t.Text))),
     el("p", { class: "note" }, "From ", el("a", { href: "https://www.police.vic.gov.au/bike-theft", rel: "noopener" }, "Victoria Police: bike theft"), ", checked 2 Dec 2026."),
     el("div", { class: "acts" }, clear)];
+}
+
+// Keep a copy of the bike details somewhere other than this phone: print a
+// card (or save as PDF), send them to yourself, or use the police form.
+const POLICE_FORM = "https://www.police.vic.gov.au/sites/default/files/2019-01/VP-Bicycle-Security-Brochure-2016_0.pdf";
+
+// Only the rider can say a copy exists (we can't see the printer or their
+// inbox), so it's marked, and logged, when they confirm.
+const COPY_HOW = { printed: "printed", sent: "sent to myself", written: "written down" };
+function markCopied(how) {
+  saveBike({ ...getBike(), copiedAt: new Date().toISOString(), copiedHow: how });
+  const b = getBike();
+  logPrep(`Confirmed a copy of my bike details is kept off this phone (${COPY_HOW[how]})`
+    + (b.serial ? `. Serial: ${b.serial}` : ""));
+}
+
+function printCard() {
+  const b = getBike();
+  const me = getMe();
+  const row = (label, v) => el("tr", {}, el("th", {}, label), el("td", {}, v || " "));
+  return el("div", { class: "printcard", "aria-hidden": "true" },
+    el("h2", {}, "My bike: keep this at home"),
+    el("table", {}, ...BIKE_FIELDS.map(([k, label]) => row(label, b[k])),
+      row("Owner", [me.name, me.contact].filter(Boolean).join(", "))),
+    el("p", {}, "If it's stolen, report it to police as soon as you can: Police Assistance Line 131 444, ",
+      "or online at police.vic.gov.au. In an emergency call 000. Tell them where and when it was parked, ",
+      "and its make, model, colour and serial number."),
+    el("p", { class: "small" }, `Printed from Gig Workers Help, ${fmtDay(localDate(new Date()))}. Attach a photo of the bike.`));
+}
+
+function offPhoneSection() {
+  const b = getBike();
+  const has = BIKE_FIELDS.some(([k]) => b[k]);
+  const print = el("button", { type: "button", class: "act" }, "Print or save as PDF");
+  print.addEventListener("click", () => {
+    document.querySelectorAll(".printcard").forEach((x) => x.remove());
+    document.body.append(printCard());
+    window.print();
+  });
+  const send = el("button", { type: "button", class: "act" }, "Send to myself");
+  send.addEventListener("click", async () => {
+    const text = `${bikeAsText(getBike()).replace("Stolen bicycle", "My bike")}\n\nIf stolen: Police Assistance Line 131 444, or report online. Emergency: 000.`;
+    try {
+      if (navigator.share) await navigator.share({ title: "My bike details", text });
+      else { await navigator.clipboard.writeText(text); toast("Copied. Paste it into an email to yourself."); }
+    } catch (e) {}
+  });
+  const confirm = (how, label) => {
+    const btn = el("button", { type: "button", class: "chip" }, label);
+    btn.addEventListener("click", () => { markCopied(how); render(data, { keepScroll: true }); toast("Logged. Keep that copy somewhere safe."); });
+    return btn;
+  };
+  const done = b.copiedAt
+    ? el("p", { class: "called" }, `✓ Copy ${COPY_HOW[b.copiedHow] || b.copiedHow} ${fmtTime(b.copiedAt)}. Logged.`)
+    : has ? el("div", { class: "gotcopy" }, el("p", {}, el("strong", {}, "Got a copy?"), " Tick when you have one:"),
+      el("div", { class: "acts" }, confirm("printed", "Yes, printed"), confirm("sent", "Yes, sent to myself"), confirm("written", "Yes, wrote it down")))
+    : null;
+  return el("section", { class: "offphone" },
+    el("h3", {}, "Keep a copy off your phone"),
+    el("p", {}, "If your phone is lost or stolen too, these details go with it. Print them or write them down, and keep a copy at home."),
+    has ? el("div", { class: "acts" }, print, send) : el("p", { class: "note" }, "Fill in your bike details above first."),
+    done,
+    el("p", { class: "note" }, "Prefer pen and paper? ", el("a", { href: POLICE_FORM, rel: "noopener" }, "Victoria Police's bicycle security brochure"), " has a record form to fill in."));
 }
 
 // On the theft report step: the saved details, ready to read out or copy.
