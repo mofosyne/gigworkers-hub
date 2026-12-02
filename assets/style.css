@@ -139,6 +139,38 @@ p.called { margin: 0 0 .6rem; text-align: center; }
 .choice small { display: block; margin-top: .15rem; color: var(--muted); font-size: .9rem; }
 .choice strong { font-weight: 500; }
 
+/* Urgent: one question per screen */
+h1.q { font-size: 2.1rem; margin: 1rem 0 1.5rem; }
+.answers { display: grid; gap: .75rem; }
+.answer { min-height: 4rem; font-size: 1.35rem; width: 100%; }
+.act.answer { display: block; border-width: 2px; }
+
+/* After: tick list + tree */
+.aftercard { display: flex; align-items: center; justify-content: space-between; margin: 0 0 1.25rem;
+             padding: .9rem 1rem; border: 1.5px solid var(--ink); border-radius: .75rem; color: var(--ink); text-decoration: none; }
+.aftercard strong { display: block; font-size: 1.15rem; font-weight: 500; }
+.aftercard small { display: block; color: var(--muted); }
+.aftercard .chev, .tree-link .chev { font-size: 1.4rem; color: var(--muted); }
+.progress { color: var(--muted); margin: 0 0 .5rem; }
+.tree-group h2 { margin-top: 1.25rem; }
+.tree { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.tree-item { display: flex; align-items: center; gap: .75rem; border-bottom: 1px solid var(--line); }
+.tick { flex: none; width: 2rem; height: 2rem; border: 2px solid var(--ink); border-radius: .4rem; background: var(--card);
+        color: #fff; font: 700 1.1rem/1 system-ui; cursor: pointer; }
+.tick.on { background: #15803d; border-color: #15803d; }
+.tree-link { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .9rem 0;
+             color: var(--ink); text-decoration: none; font-size: 1.05rem; }
+.tree-link.done { color: var(--muted); text-decoration: line-through; }
+.chip.on { border-color: #15803d; color: #15803d; }
+.capture { margin: .5rem 0 1rem; }
+
+/* Resume banner (shown on screens outside the flow) */
+.resume { display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; padding: .75rem .9rem; border-radius: .75rem;
+          background: var(--ink); color: var(--bg); text-decoration: none; }
+.resume.practice { background: var(--bg); color: var(--ink); border: 2px dashed var(--ink); }
+.resume .runtext { flex: 1; white-space: normal; }
+.resume-go { font-weight: 500; white-space: nowrap; }
+
 /* Logbook */
 .log-cta { margin: 0 0 .75rem; }
 .linkish { display: block; margin: .5rem auto 0; padding: .4rem; border: 0; background: none; color: var(--ink);
@@ -214,3 +246,7 @@ a.item strong::after { content: " ›"; color: var(--muted); }
 .note { color: var(--muted); font-size: .95rem; }
 .foot { margin-top: 2rem; text-align: center; font-size: .95rem; }
 .foot a { color: var(--muted); }
+
+/* Links styled as the main button */
+a.btn { display: flex; align-items: center; justify-content: center; min-height: 3.25rem;
+        text-decoration: none; color: var(--accent-fg); }

@@ -6,38 +6,131 @@
 # Check with:  node tools/validate.mjs
 
 %rec: Step
-%doc: One step in an urgent-help flow. Steps show in Order within a Flow.
+%doc: A node in an urgent-help flow.
+%doc: Phase "now" (at the scene) is a choose-your-own-adventure: a question
+%doc: node leads to Yes or No, an action node leads to Next, an end node
+%doc: hands over to the "after" phase.
+%doc: Phase "after" is a tree of tickable items: group nodes hold items
+%doc: (Parent = the group's Id); items open a detail screen and can be
+%doc: ticked done. Checks lists checklist items offered on the screen.
+%doc: Every action and item needs a Source and Checked date.
 %key: Id
-%mandatory: Id Flow Order Trigger Title Source Checked
-%allowed: Id Flow Order Trigger Title Text Phone PhoneLabel Confirm Url UrlLabel LogCheck Source Checked
-%doc: Trigger: the "what's happening" button that starts the log and opens this step.
-%doc: Confirm: yes asks "are you sure" in the page before dialling (emergency numbers).
-%doc: LogCheck: the Check that a tap on Phone ticks while a log is running.
+%mandatory: Id Flow Phase Kind Order Title
+%allowed: Id Flow Phase Kind Order Parent Title Text Yes No Next Phone PhoneLabel Confirm Url UrlLabel LogCheck Checks Source Checked
 %type: Flow enum hurt deactivated
+%type: Phase enum now after
+%type: Kind enum question action end group item
 %type: Order int
 %type: Confirm enum yes no
 %type: Checked date
+%doc: LogCheck: the Check a tap on Phone ticks. Confirm: yes asks before dialling.
 
-# ---- Hurt or in a crash ----
+# ======== Hurt or in a crash: at the scene (choose your own adventure) ========
+
+Id: q-danger
+Flow: hurt
+Phase: now
+Kind: question
+Order: 1
+Title: Is anyone badly hurt or in danger?
+Yes: hurt-000
+No: q-vehicle
 
 Id: hurt-000
 Flow: hurt
-Order: 1
-Trigger: Someone is badly hurt or in danger
-Title: Anyone badly hurt or in danger? Call 000.
+Phase: now
+Kind: action
+Order: 2
+Title: Call 000.
 Text: Ask for ambulance, police or fire.
 Phone: 000
 PhoneLabel: Call 000
 Confirm: yes
 LogCheck: hurt-called-000
+Next: q-vehicle
 Source: https://www.triplezero.gov.au/
 Checked: 2026-12-02
 
+Id: q-vehicle
+Flow: hurt
+Phase: now
+Kind: question
+Order: 3
+Title: Was a car or other vehicle involved?
+Yes: scene-details
+No: scene-end
+
+Id: scene-details
+Flow: hurt
+Phase: now
+Kind: action
+Order: 4
+Title: Swap details and write down what happened.
+Text: Drivers involved in a crash must stop, help anyone injured, and give
++ their name, address and vehicle registration. Write down theirs, the
++ time and place, and witnesses' names and phone numbers.
+Checks: hurt-driver
+Checks: hurt-rego
+Checks: hurt-witness
+Checks: hurt-photos
+Next: q-police
+Source: https://transport.vic.gov.au/road-and-active-transport/road-rules-and-safety/crash-responsibilities
+Checked: 2026-12-02
+
+Id: q-police
+Flow: hurt
+Phase: now
+Kind: question
+Order: 5
+Title: Did police come to the scene?
+Yes: scene-end
+No: scene-police
+
+Id: scene-police
+Flow: hurt
+Phase: now
+Kind: action
+Order: 6
+Title: Report it to police.
+Text: If anyone was injured and police didn't come, the crash must be
++ reported at the nearest police station. If the driver didn't stop or
++ wouldn't give details, or property was damaged, report it too. For
++ non-injury reports you can call the Police Assistance Line (not for
++ emergencies). Need an interpreter? Call TIS National on 131 450 and
++ ask for the Police Assistance Line.
+Phone: 131444
+PhoneLabel: Police Assistance Line 131 444
+Url: https://www.police.vic.gov.au/location
+UrlLabel: Find a police station
+Checks: hurt-police
+Next: scene-end
+Source: https://transport.vic.gov.au/road-and-active-transport/road-rules-and-safety/crash-responsibilities
+Checked: 2026-12-02
+
+Id: scene-end
+Flow: hurt
+Phase: now
+Kind: end
+Order: 7
+Title: When you're safe, here's what to do next.
+Text: Claims, insurance and help. Your log carries on.
+
+# ======== Hurt or in a crash: after (tick list + tree) ========
+
+Id: g-claim
+Flow: hurt
+Phase: after
+Kind: group
+Order: 10
+Title: Claim compensation
+
 Id: hurt-tac
 Flow: hurt
-Order: 2
-Trigger: A car, bus, tram or train was involved
-Title: Hit by a car, bus, tram or train? You can claim with the TAC.
+Phase: after
+Kind: item
+Parent: g-claim
+Order: 11
+Title: TAC claim (hit by a car, bus, tram or train)
 Text: This covers cyclists and e-bike riders hurt in accidents caused by
 + the driving of a vehicle in Victoria, including hitting a parked car.
 Phone: 1300654329
@@ -50,84 +143,147 @@ Checked: 2026-12-02
 
 Id: hurt-uber
 Flow: hurt
-Order: 3
-Trigger: I was delivering for Uber Eats
-Title: Uber Eats: report it in the app as soon as you can.
-Text: Uber has accident insurance for eligible delivery people, with
-+ Chubb. Chubb contacts you within 2 business days of a claim.
+Phase: after
+Kind: item
+Parent: g-claim
+Order: 12
+Title: Uber Eats accident insurance
+Text: Report it in the app as soon as you can. Uber has accident insurance
++ for eligible delivery people, with Chubb, who contact you within 2
++ business days of a claim.
 Url: https://www.uber.com/au/en/drive/insurance/injury-protection
 UrlLabel: Uber injury cover
+Checks: hurt-app
 Source: https://www.uber.com/en-AU/drive/resources/partner-support-package
 Checked: 2026-12-02
 
 Id: hurt-doordash
 Flow: hurt
-Order: 4
-Trigger: I was delivering for DoorDash
-Title: DoorDash: file a claim in the Dasher Portal.
-Text: For injuries during a DoorDash delivery from 1 October 2026.
+Phase: after
+Kind: item
+Parent: g-claim
+Order: 13
+Title: DoorDash accident insurance
+Text: For injuries during a DoorDash delivery from 1 October 2026, file a
++ claim in the Dasher Portal.
 Url: https://portal.beloy.com/doordash/au
 UrlLabel: Dasher Portal
+Checks: hurt-app
 Source: https://help.doordash.com/en-au/dashers/article/occupational-accident-policy-faq
 Checked: 2026-12-02
 
+Id: g-help
+Flow: hurt
+Phase: after
+Kind: group
+Order: 20
+Title: Get help
+
 Id: hurt-other
 Flow: hurt
-Order: 5
-Trigger: Another app, or I'm not sure
-Title: Other apps, or not sure what you're covered for?
+Phase: after
+Kind: item
+Parent: g-help
+Order: 21
+Title: Free legal help (other apps, or not sure what you're covered for)
 Text: Talk to the union or free legal help before you sign anything.
 Url: https://jobwatch.org.au/resources/gig-workers-resource-hub/
 UrlLabel: JobWatch
 Source: https://gigworkers.org.au/Resources
 Checked: 2026-12-02
 
-# ---- Deactivated or underpaid ----
-
-Id: deact-fwc
-Flow: deactivated
-Order: 1
-Trigger: I've been deactivated
-Title: Deactivated? You may be able to challenge it. You have 21 days.
-Text: Apply to the Fair Work Commission within 21 days of being
-+ deactivated, if you worked on the app regularly for at least 6 months.
-+ A fee applies; you can ask for it to be waived if it would cause
-+ serious financial hardship.
-Url: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
-UrlLabel: Unfair deactivation (Fair Work Commission)
-Source: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
-Checked: 2026-12-02
-
-Id: deact-minpay
-Flow: deactivated
-Order: 2
-Trigger: I think I was paid too little
-Title: Paid too little? Delivery workers now have minimum pay.
-Text: Since 17 August 2026, delivery workers on food, drinks and grocery
-+ apps have minimum pay rates based on at least $31.30 an hour.
-Url: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers
-UrlLabel: Minimum standards (Fair Work Ombudsman)
-Source: https://www.fairwork.gov.au/newsroom/media-releases/2026-media-releases/august-2026/20260817-minimum-standards-for-delivery-drivers-media-release
-Checked: 2026-12-02
-
-Id: deact-help
-Flow: deactivated
-Order: 3
-Trigger: I want the union's help
-Title: Get help from the union or free legal help.
-Text: Do it early: the 21-day limit is short.
+Id: hurt-union
+Flow: hurt
+Phase: after
+Kind: item
+Parent: g-help
+Order: 22
+Title: Contact the union
 Url: https://fooddelivery.twu.com.au/
 UrlLabel: Join the TWU
 Source: https://fooddelivery.twu.com.au/
 Checked: 2026-12-02
 
+# ======== Deactivated or underpaid: after (tick list + tree) ========
+
+Id: g-deact
+Flow: deactivated
+Phase: after
+Kind: group
+Order: 1
+Title: If you've been deactivated
+
+Id: deact-fwc
+Flow: deactivated
+Phase: after
+Kind: item
+Parent: g-deact
+Order: 2
+Title: Apply to the Fair Work Commission (21 days)
+Text: Apply within 21 days of being deactivated, if you worked on the app
++ regularly for at least 6 months. A fee applies; you can ask for it to
++ be waived if it would cause serious financial hardship.
+Url: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+UrlLabel: Unfair deactivation (Fair Work Commission)
+Checks: deact-reason
+Checks: deact-screenshots
+Checks: deact-review
+Source: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+Checked: 2026-12-02
+
+Id: g-pay
+Flow: deactivated
+Phase: after
+Kind: group
+Order: 10
+Title: If you were paid too little
+
+Id: deact-minpay
+Flow: deactivated
+Phase: after
+Kind: item
+Parent: g-pay
+Order: 11
+Title: Check the minimum pay rules
+Text: Since 17 August 2026, delivery workers on food, drinks and grocery
++ apps have minimum pay rates based on at least $31.30 an hour.
+Url: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers
+UrlLabel: Minimum standards (Fair Work Ombudsman)
+Checks: deact-screenshots
+Source: https://www.fairwork.gov.au/newsroom/media-releases/2026-media-releases/august-2026/20260817-minimum-standards-for-delivery-drivers-media-release
+Checked: 2026-12-02
+
+Id: g-dhelp
+Flow: deactivated
+Phase: after
+Kind: group
+Order: 20
+Title: Get help
+
+Id: deact-help
+Flow: deactivated
+Phase: after
+Kind: item
+Parent: g-dhelp
+Order: 21
+Title: Contact the union
+Text: Do it early: the 21-day limit is short.
+Url: https://fooddelivery.twu.com.au/
+UrlLabel: Join the TWU
+Checks: deact-union
+Source: https://fooddelivery.twu.com.au/
+Checked: 2026-12-02
+
 Id: deact-jobwatch
 Flow: deactivated
-Order: 4
-Trigger: I want free legal help
-Title: Free work-rights help in Victoria.
+Phase: after
+Kind: item
+Parent: g-dhelp
+Order: 22
+Title: Free work-rights help in Victoria (JobWatch)
 Url: https://jobwatch.org.au/resources/gig-workers-resource-hub/
 UrlLabel: JobWatch
+Checks: deact-legal
 Source: https://gigworkers.org.au/Resources
 Checked: 2026-12-02
 
