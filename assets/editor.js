@@ -147,6 +147,16 @@ export function editorView(app) {
     if (!queue.length && sorted.length) queue.push(sorted.find((n) => n.Kind !== "group")?.Id || sorted[0].Id);
     queue.forEach((id) => col.set(id, 0));
     for (let i = 0; i < queue.length; i++) for (const t of links(byId.get(queue[i]))) if (!col.has(t)) { col.set(t, col.get(queue[i]) + 1); queue.push(t); }
+    // Items and ends go to the right of everything that leads to them, so
+    // arrows into them point forward.
+    for (let pass = 0; pass < nodes.length; pass++) {
+      let moved = false;
+      for (const n of sorted) if (col.has(n.Id)) for (const t of links(n)) {
+        const k = byId.get(t).Kind;
+        if ((k === "item" || k === "end") && col.has(t) && col.get(t) <= col.get(n.Id)) { col.set(t, col.get(n.Id) + 1); moved = true; }
+      }
+      if (!moved) break;
+    }
     const qMax = Math.max(-1, ...sorted.filter((n) => col.has(n.Id) && n.Kind !== "item").map((n) => col.get(n.Id)));
     for (const n of sorted) if (!col.has(n.Id) && n.Kind !== "group") col.set(n.Id, qMax + 1);
     for (const n of sorted) if (n.Kind === "group") {
@@ -226,8 +236,26 @@ export function editorView(app) {
     const linksOf = (n) => (n.Kind === "question" ? ["Yes", "No", "Unsure"] : n.Kind === "action" ? ["Next"] : []);
     const portY = (n, k) => { const ls = linksOf(n); return 16 + ls.indexOf(k) * ((BOX.h - 24) / Math.max(1, ls.length - 1 || 1)); };
     const curve = (x1, y1, x2, y2) => {
-      if (x2 > x1 + 20) { const mx = (x1 + x2) / 2; return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; }
-      const dx = 60; return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+      const mx = (x1 + x2) / 2;
+      return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+    };
+    // Arrow from a box's right side to another box's left side. Forward: a
+    // curve. Back or same column: through the gaps (right, along the row gap
+    // below both boxes, then into the target from its left), not under boxes.
+    const route = (a, y1, b) => {
+      const x1 = a.x + BOX.w, x2 = b.x, y2 = b.y + BOX.h / 2;
+      const gap = x2 - x1;
+      // Next column over: a plain curve.
+      if (gap >= BOX.gx / 2 && gap <= BOX.gx * 1.5) return curve(x1, y1, x2, y2);
+      const r = 10, out = x1 + BOX.gx / 2, inn = x2 - BOX.gx / 2;
+      // Skipping columns: along the row gap just above the target. Going back:
+      // along the row gap below both boxes.
+      const lane = gap > 0 ? b.y - BOX.gy / 2 : Math.max(a.y, b.y) + BOX.h + BOX.gy / 2;
+      const turn = (fromY, toY) => (toY > fromY ? r : -r);
+      if (gap > 0) return `M${x1},${y1} H${out - r} Q${out},${y1} ${out},${y1 + turn(y1, lane)} V${lane - turn(y1, lane)} Q${out},${lane} ${out + r},${lane} `
+        + `H${inn - r} Q${inn},${lane} ${inn},${lane + turn(lane, y2)} V${y2 - turn(lane, y2)} Q${inn},${y2} ${inn + r},${y2} H${x2}`;
+      return `M${x1},${y1} H${out - r} Q${out},${y1} ${out},${y1 + r} V${lane - r} Q${out},${lane} ${out - r},${lane} `
+        + `H${inn + r} Q${inn},${lane} ${inn},${lane - r} V${y2 + r} Q${inn},${y2} ${inn + r},${y2} H${x2}`;
     };
     const drawEdges = () => {
       svg.querySelectorAll(".smap-edge, .smap-label").forEach((e) => e.remove());
@@ -236,13 +264,12 @@ export function editorView(app) {
         for (const k of linksOf(n)) {
           const b = n[k] && pos[n[k]];
           if (!b) continue;
-          const x1 = a.x + BOX.w, y1 = a.y + portY(n, k), x2 = b.x, y2 = b.y + BOX.h / 2;
-          svg.append(mk("path", { d: curve(x1, y1, x2, y2), class: `smap-edge e-${k}`, "marker-end": "url(#ed-arr)" }));
+          svg.append(mk("path", { d: route(a, a.y + portY(n, k), b), class: `smap-edge e-${k}`, "marker-end": "url(#ed-arr)" }));
         }
         if (n.Kind === "item" && n.Parent && pos[n.Parent]) {
           // "belongs to" line from the item to its group (no arrowhead)
           const g = pos[n.Parent];
-          svg.append(mk("path", { d: curve(a.x + BOX.w, a.y + BOX.h / 2, g.x, g.y + BOX.h / 2), class: "smap-edge e-Item" }));
+          svg.append(mk("path", { d: route(a, a.y + BOX.h / 2, g), class: "smap-edge e-Item" }));
         }
       }
     };

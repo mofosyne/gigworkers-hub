@@ -612,7 +612,27 @@ async def urgent_triage_bands_and_deactivated(c):
     await c.pg.evaluate("localStorage.removeItem('logs')")
 
 
-SCENARIOS = [home_loads, urgent_triage_bands_and_deactivated, editor_drag_link_edit_undo, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def editor_arrows_never_under_boxes(c):
+    # with the tidy layout, no arrow on any editor map runs underneath a box
+    await c.pg.set_viewport_size({"width": 1700, "height": 1000})
+    await c.go("#/edit")
+    await c.pg.wait_for_selector(".ed-pick")
+    keys = await c.pg.eval_on_selector_all(".ed-pick option", "os => os.map(o => o.value)")
+    for key in keys:
+        await c.pg.evaluate("localStorage.clear()")
+        await c.pg.select_option(".ed-pick", key)
+        await c.pg.wait_for_timeout(100)
+        bad = await c.pg.evaluate("""() => { const boxes=[...document.querySelectorAll('.ed-box')].map(b=>b.getBoundingClientRect());
+          const svg=document.querySelector('.ed-edges'); const sr=svg.getBoundingClientRect(); const out=[];
+          for (const p of svg.querySelectorAll('.smap-edge')) { const L=p.getTotalLength();
+            for (let d=20; d<L-20; d+=8) { const pt=p.getPointAtLength(d), x=pt.x+sr.left, y=pt.y+sr.top;
+              if (boxes.some(r=>x>r.left+4&&x<r.right-4&&y>r.top+4&&y<r.bottom-4)) { out.push(p.getAttribute('class')); break; } } }
+          return out; }""")
+        assert not bad, f"{key}: arrows under boxes {bad}"
+    await c.pg.set_viewport_size({"width": 390, "height": 844})
+
+
+SCENARIOS = [home_loads, editor_arrows_never_under_boxes, urgent_triage_bands_and_deactivated, editor_drag_link_edit_undo, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 
