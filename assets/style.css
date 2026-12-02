@@ -495,3 +495,5 @@ body[data-route="edit"] .bar-in { max-width: none; }
   .smap-panel:has(> p.note:only-child) { padding: .6rem .75rem; }
 }
 .ed-box > span:not(.ed-port) { -webkit-line-clamp: 4; }
+.ed-empty { position: absolute; left: 2rem; top: 2rem; max-width: 30rem; padding: 1rem 1.25rem; border: 1px dashed var(--muted); border-radius: .75rem; background: var(--card); }
+.ed-empty p { margin: .4rem 0 0; }

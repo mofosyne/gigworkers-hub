@@ -133,23 +133,48 @@ export function editorView(app) {
   const posKey = () => `editor:pos:${cv.key}`;
   const loadPos = () => { try { return JSON.parse(localStorage.getItem(posKey()) || "{}"); } catch (e) { return {}; } };
   const savePos = (p) => { try { localStorage.setItem(posKey(), JSON.stringify(p)); } catch (e) {} };
+  // Layered layout, left to right. Columns are the fewest steps from a start
+  // (compact, like the review maps). Items nobody links to sit just after the
+  // questions; each group sits to the right of its items. Within a column,
+  // boxes are ordered by their neighbours' rows to cut down crossing lines.
   function autoLayout(nodes) {
     const byId = new Map(nodes.map((n) => [n.Id, n]));
-    const out = (n) => [...LINK_FIELDS.map((k) => n[k]), ...nodes.filter((x) => x.Parent === n.Id).map((x) => x.Id)].filter((t) => t && byId.has(t));
-    const hasIn = new Set(nodes.flatMap(out));
+    const links = (n) => LINK_FIELDS.map((k) => n[k]).filter((t) => t && byId.has(t) && t !== n.Id);
     const sorted = [...nodes].sort((a, b) => Number(a.Order) - Number(b.Order));
-    const roots = sorted.filter((n) => !hasIn.has(n.Id));
+    const hasIn = new Set(nodes.flatMap(links));
     const col = new Map();
-    const queue = (roots.length ? roots : sorted.slice(0, 1)).map((n) => n.Id);
+    const queue = sorted.filter((n) => !hasIn.has(n.Id) && n.Kind !== "group" && n.Kind !== "item").map((n) => n.Id);
+    if (!queue.length && sorted.length) queue.push(sorted.find((n) => n.Kind !== "group")?.Id || sorted[0].Id);
     queue.forEach((id) => col.set(id, 0));
-    for (let i = 0; i < queue.length; i++) for (const t of out(byId.get(queue[i]))) if (!col.has(t)) { col.set(t, col.get(queue[i]) + 1); queue.push(t); }
-    const maxCol = Math.max(0, ...col.values());
-    for (const n of sorted) if (!col.has(n.Id)) col.set(n.Id, maxCol + 1); // not reachable: last column
-    const rows = {}, pos = {};
-    for (const n of sorted.sort((a, b) => col.get(a.Id) - col.get(b.Id) || Number(a.Order) - Number(b.Order))) {
-      const c = col.get(n.Id), r = (rows[c] = (rows[c] ?? -1) + 1);
-      pos[n.Id] = { x: BOX.pad + c * (BOX.w + BOX.gx), y: BOX.pad + r * (BOX.h + BOX.gy) };
+    for (let i = 0; i < queue.length; i++) for (const t of links(byId.get(queue[i]))) if (!col.has(t)) { col.set(t, col.get(queue[i]) + 1); queue.push(t); }
+    const qMax = Math.max(-1, ...sorted.filter((n) => col.has(n.Id) && n.Kind !== "item").map((n) => col.get(n.Id)));
+    for (const n of sorted) if (!col.has(n.Id) && n.Kind !== "group") col.set(n.Id, qMax + 1);
+    for (const n of sorted) if (n.Kind === "group") {
+      const kids = nodes.filter((x) => x.Parent === n.Id && col.has(x.Id)).map((x) => col.get(x.Id));
+      col.set(n.Id, (kids.length ? Math.max(...kids) : Math.max(0, ...col.values())) + 1);
     }
+    // Neighbours both ways (links, and item <-> group) for ordering rows.
+    const near = new Map(nodes.map((n) => [n.Id, []]));
+    for (const n of nodes) {
+      for (const t of links(n)) { near.get(n.Id).push(t); near.get(t).push(n.Id); }
+      if (n.Kind === "item" && byId.has(n.Parent)) { near.get(n.Id).push(n.Parent); near.get(n.Parent).push(n.Id); }
+    }
+    const cols = [];
+    for (const n of sorted) (cols[col.get(n.Id)] ||= []).push(n.Id);
+    const row = new Map();
+    cols.forEach((c) => (c || []).forEach((id, r) => row.set(id, r)));
+    for (let sweep = 0; sweep < 6; sweep++) {
+      const order = sweep % 2 === 0 ? cols : [...cols].reverse();
+      for (const c of order) {
+        if (!c) continue;
+        const score = (id) => { const ns = near.get(id).filter((x) => col.get(x) !== col.get(id)); return ns.length ? ns.reduce((a, x) => a + row.get(x), 0) / ns.length : row.get(id); };
+        const sc = new Map(c.map((id) => [id, score(id)]));
+        c.sort((a, b) => sc.get(a) - sc.get(b));
+        c.forEach((id, r) => row.set(id, r));
+      }
+    }
+    const pos = {};
+    cols.forEach((c, ci) => (c || []).forEach((id, r) => { pos[id] = { x: BOX.pad + ci * (BOX.w + BOX.gx), y: BOX.pad + r * (BOX.h + BOX.gy) }; }));
     return pos;
   }
 
@@ -171,7 +196,8 @@ export function editorView(app) {
     if (selected && !ids.has(selected)) selected = null;
 
     // Top bar
-    const pick = el("select", { class: "ed-pick", "aria-label": "Which map" }, ...canvases.map((c) => el("option", { value: c.key }, c.label)));
+    const pick = el("select", { class: "ed-pick", "aria-label": "Which map" },
+      ...canvases.map((c) => el("option", { value: c.key }, records(c).length ? c.label : `${c.label} (empty)`)));
     pick.value = cv.key;
     pick.addEventListener("change", () => { cv = canvases.find((c) => c.key === pick.value); sessionSet("editor:canvas", cv.key); selected = null; draw(); });
     const btn = (label, fn, cls = "act") => { const b = el("button", { type: "button", class: cls }, label); b.addEventListener("click", fn); return b; };
@@ -213,9 +239,10 @@ export function editorView(app) {
           const x1 = a.x + BOX.w, y1 = a.y + portY(n, k), x2 = b.x, y2 = b.y + BOX.h / 2;
           svg.append(mk("path", { d: curve(x1, y1, x2, y2), class: `smap-edge e-${k}`, "marker-end": "url(#ed-arr)" }));
         }
-        if (n.Parent && pos[n.Parent]) {
+        if (n.Kind === "item" && n.Parent && pos[n.Parent]) {
+          // "belongs to" line from the item to its group (no arrowhead)
           const g = pos[n.Parent];
-          svg.append(mk("path", { d: curve(g.x + BOX.w, g.y + BOX.h / 2, a.x, a.y + BOX.h / 2), class: "smap-edge e-Item", "marker-end": "url(#ed-arr)" }));
+          svg.append(mk("path", { d: curve(a.x + BOX.w, a.y + BOX.h / 2, g.x, g.y + BOX.h / 2), class: "smap-edge e-Item" }));
         }
       }
     };
@@ -274,6 +301,11 @@ export function editorView(app) {
       addEventListener("pointermove", move); addEventListener("pointerup", up);
     }
 
+    if (!nodes.length) canvas.append(el("div", { class: "ed-empty" },
+      el("strong", {}, "Nothing here yet."),
+      el("p", {}, cv.fixed.Phase === "now"
+        ? "This flow has no at-the-scene steps, so it isn't on Urgent help; riders start at its after list. Use + Add box if it needs some."
+        : "Use + Add box to start this map.")));
     const scroller = el("div", { class: "ed-scroll" }, canvas);
     // Drag the empty background to pan.
     scroller.addEventListener("pointerdown", (e) => {

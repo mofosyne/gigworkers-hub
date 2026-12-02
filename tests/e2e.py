@@ -539,6 +539,16 @@ async def editor_drag_link_edit_undo(c):
     await c.pg.click("a.ed-open")
     await c.pg.wait_for_selector(".ed-box[data-id='q-danger']")
     imported = lambda: c.pg.evaluate("sessionStorage.getItem('import:urgent.rec')")
+    # a map with no boxes says so, instead of showing a blank canvas
+    await c.pg.select_option(".ed-pick", "deactivated-now")
+    await c.pg.wait_for_selector(".ed-empty")
+    assert "(empty)" in await c.pg.inner_text(".ed-pick")
+    await c.pg.select_option(".ed-pick", "deactivated-after")
+    await c.pg.wait_for_selector(".ed-box[data-id='nq-deact']")
+    boxes = await c.pg.eval_on_selector_all(".ed-box", "bs => bs.map(b => b.getBoundingClientRect()).map(r => [r.left, r.top, r.right, r.bottom])")
+    assert not any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for i, a in enumerate(boxes) for b in boxes[i + 1:]), "boxes overlap"
+    await c.pg.select_option(".ed-pick", "hurt-now")
+    await c.pg.wait_for_selector(".ed-box[data-id='q-danger']")
     # move
     box = c.pg.locator(".ed-box[data-id='q-danger']")
     b = await box.bounding_box()
