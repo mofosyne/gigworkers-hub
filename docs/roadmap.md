@@ -34,6 +34,11 @@ to a rider standing next to their bike.
       "Prepared" when generated and "Sent" when the rider confirms (prompt on Send, or "I've sent this" in
       the log); sent ticks e.g. "Contacted the union".
 - [x] **My details** on home: Me (name, contact, language, platform) and My bike; fills Send and theft reports.
+- [x] **Review tools:** story map per flow (boxes and arrows, tap for details, dry run from any node);
+      download each data file or all as a zip; import edited files (or a zip) to preview them across the
+      app in that tab, with the CI checks shown as warnings.
+- [ ] (#15) Twine-style editor on the story map: edit text and links, add/remove nodes, warn (don't block)
+      on missing Source/Checked, download the edited files.
 - [x] **UX review fixes (2 Dec):** no Start screen (picking an urgent flow opens the first question and
       starts the log; False alarm deletes it); big gated "Call 000" at the top of Urgent help; every tap
       target at least 44px (tested); darker grey text and small text at least ~15px for outdoors.

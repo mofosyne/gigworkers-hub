@@ -57,7 +57,7 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 | `#/after`, `#/after/<flow>`, `#/after/<flow>/<item>` | After menu, tree, item screen |
 | `#/log`, `#/log/<id>` | Logbook, one log |
 | `#/send`, `#/send/log/<id>`, `#/send/topic/<id>`, `#/send/item/<flow>/<item>[/<log>]` | Send screen |
-| `#/review` | Reviewer page: every data file to download or edit on GitHub, then every flow node with its Id and file:line |
+| `#/review` | Reviewer page: data files (download each or all as a zip, edit on GitHub, import edited files to preview), then each flow as a story map plus a list, with Ids and file:line |
 | `#/dryrun` | Menu entry: arms a dry run and returns home (Urgent help glows) |
 | `#/faq` | Common questions (data/faq.rec), also shown at the top of each topic page |
 | `#/unsure`, `#/unsure/<id>` | Home "Not sure?" guide (data/triage.rec); nothing is logged |
@@ -126,3 +126,12 @@ reach riders straight away) and updates the cache; offline, it serves the cached
 - `tests/e2e.py`: Playwright scenarios at phone size (urgent crash → after, dry run never dials, false
   alarm, guide paths, theft report, order countdown, prepared/sent messages, recipients, offline). Fails
   on any console or page error. Runs in CI (`.github/workflows/e2e.yml`).
+
+## Review: import preview and zip
+
+`assets/zip.js` writes stored (uncompressed) zips and reads stored or deflated ones (via
+`DecompressionStream`), with no library. Importing on `#/review` keeps each known data file's text in
+sessionStorage (`import:<file>`); `dataText()` prefers that copy over `data/<file>`, so the whole app and the
+story maps show the edits, in that tab only, with a banner and "Stop preview". The same checks as CI
+(`validate`, `check-flows` links and sources) run on import as warnings; nothing is rejected. Workflow:
+reviewer edits, previews, downloads the zip, and sends it to the maintainer, who copies it into the repo.

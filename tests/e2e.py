@@ -306,12 +306,19 @@ async def review_page_lists_every_node(c):
     await c.pg.click("#menu-btn")
     await c.pg.click(".menu-list >> text=For reviewers: flows and data")
     assert await c.pg.evaluate("document.getElementById('menu-list').hidden"), "menu stayed open"
-    await c.pg.wait_for_selector(".rflow .rnode")
+    await c.pg.wait_for_selector(".rflow .smap-box")
     text = await c.pg.inner_text("main")
     for nid in ["q-danger", "hurt-000", "scene-police", "nq-deact", "deact-fwc", "order-dispute", "theft-report"]:
         assert nid in text, f"review page missing node {nid}"
     assert await c.pg.locator(".rnode.missing").count() == 0, "review page found a broken link"
     assert "urgent.rec:" in text, "no line numbers shown"
+    # story map: a box per node, arrows drawn, tapping shows details
+    assert await c.pg.locator(".smap-box").count() >= 20, "story map boxes missing"
+    assert await c.pg.locator(".smap-box.k-missing").count() == 0, "story map has a missing node"
+    assert await c.pg.locator(".smap-edge").count() >= 15, "story map arrows missing"
+    await c.pg.locator(".smap-box[data-id='hurt-000']").first.click()
+    panel = await c.pg.locator(".smap-panel").first.inner_text()
+    assert "hurt-000" in panel and "000" in panel and "urgent.rec:" in panel, panel
     assert await c.logs() == [], "review page created a log"
 
 
@@ -465,7 +472,44 @@ async def review_downloads_every_recfile(c):
     assert "%rec: Faq" in open(path, encoding="utf-8").read()
 
 
-SCENARIOS = [home_loads, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def review_zip_and_import_preview(c):
+    # Download all gives a zip of every data file; importing an edited file (or a
+    # deflated zip) previews it across the app with warnings; Stop preview undoes it
+    import glob, io, tempfile, zipfile
+    await c.go("#/review")
+    await c.pg.wait_for_selector(".rimport")
+    async with c.pg.expect_download() as dl:
+        await c.pg.click(".rimport button:text-is('Download all (.zip)')")
+    zpath = await (await dl.value).path()
+    with zipfile.ZipFile(zpath) as z:
+        names = sorted(z.namelist())
+        assert names == sorted("data/" + os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "data", "*.rec"))), names
+        assert z.read("data/faq.rec").decode() == open(os.path.join(ROOT, "data", "faq.rec"), encoding="utf-8").read()
+        urgent = z.read("data/urgent.rec").decode()
+    faq = open(os.path.join(ROOT, "data", "faq.rec"), encoding="utf-8").read().replace("Do I need an ABN?", "Do I need an ABN (edited)?")
+    broken = urgent.replace("Yes: hurt-000", "Yes: no-such-node", 1)
+    tmp = tempfile.mkdtemp()
+    buf = os.path.join(tmp, "edits.zip")
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("data/faq.rec", faq)
+        z.writestr("data/urgent.rec", broken)
+        z.writestr("notes.txt", "hello")
+    await c.pg.set_input_files(".importpick", buf)
+    await c.pg.wait_for_selector(".importbar")
+    await c.pg.wait_for_selector(".rreport")
+    report = await c.pg.inner_text(".rreport")
+    assert "no-such-node" in report and "notes.txt" in report, report
+    assert await c.pg.locator(".smap-box.k-missing").count() >= 1, "map should show the broken link"
+    await c.go("#/tax")
+    await c.pg.wait_for_selector(".importbar")
+    assert "Do I need an ABN (edited)?" in await c.pg.inner_text("main")
+    await c.pg.click(".importbar button:text-is('Stop preview')")
+    await c.pg.wait_for_selector(".faq summary")
+    assert await c.pg.locator(".importbar").count() == 0
+    assert "(edited)" not in await c.pg.inner_text("main")
+
+
+SCENARIOS = [home_loads, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 

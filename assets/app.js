@@ -1,7 +1,8 @@
 // Landing page. One-way flow: URL hash -> pick view -> render from data.
 // Location is used once, on the device, to sort toilets; it is never sent.
 
-import { parseRec, flatten } from "./recfile.js";
+import { parseRec, flatten, validate } from "./recfile.js";
+import { makeZip, readZip } from "./zip.js";
 
 // Simple stroke icons (24x24).
 const ICON = {
@@ -59,10 +60,22 @@ const isOut = (href) => /^https?:/.test(href);
 const item = (href, title, sub) =>
   el("li", {}, el("a", { href, class: `item${isOut(href) ? " out" : ""}`, rel: "noopener" }, el("strong", {}, title), sub ? el("span", {}, sub) : null));
 
+// Data file text. An imported copy (review page, this tab only) wins over
+// the published file, so reviewers can preview their edits.
+const imported = (file) => { try { return sessionStorage.getItem(`import:${file}`); } catch (e) { return null; } };
+const importedFiles = () => { try { return Object.keys(sessionStorage).filter((k) => k.startsWith("import:")).map((k) => k.slice(7)); } catch (e) { return []; } };
+const textCache = {};
+function dataText(file) {
+  const own = imported(file);
+  if (own !== null) return Promise.resolve(own);
+  return (textCache[file] ||= fetch(`data/${file}`).then((res) => {
+    if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
+    return res.text();
+  }));
+}
+
 async function load(file, type, multi = []) {
-  const res = await fetch(`data/${file}`);
-  if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
-  return (parseRec(await res.text()).types[type]?.records || []).map((r) => flatten(r, multi));
+  return (parseRec(await dataText(file)).types[type]?.records || []).map((r) => flatten(r, multi));
 }
 
 // ---- Saved list ("My list"): keys like "link:jobwatch-gig" or "toilet:123",
@@ -1414,15 +1427,213 @@ const DATA_FILES = [
   ["facilities.rec", "Universities, TAFEs and study spaces"],
 ];
 
+// ---- Story map: a flow drawn as boxes and arrows, left to right from its
+// first node. Columns are steps from the start (shortest path); arrows that
+// go back loop underneath. Tap a box for its details. Read only: the data
+// file is still the thing you edit. ----
+const MAP = { w: 168, h: 76, gx: 56, gy: 22, pad: 12 };
+const LINKS = [["Yes", "Yes"], ["No", "No"], ["Unsure", "Not sure"], ["Next", "Next"]];
+
+function storyMap(f, startId, loc) {
+  // Lay out: breadth-first from the start, one column per step.
+  const col = new Map([[startId, 0]]);
+  const order = [startId];
+  for (let i = 0; i < order.length; i++) {
+    const n = nodeById(order[i]);
+    for (const [k] of LINKS) if (n && n[k] && !col.has(n[k])) { col.set(n[k], col.get(order[i]) + 1); order.push(n[k]); }
+  }
+  const rows = new Map();
+  const pos = new Map();
+  for (const id of order) {
+    const c = col.get(id);
+    const r = rows.get(c) || 0;
+    rows.set(c, r + 1);
+    pos.set(id, { x: MAP.pad + c * (MAP.w + MAP.gx), y: MAP.pad + r * (MAP.h + MAP.gy) });
+  }
+  const cols = Math.max(...col.values()) + 1;
+  const maxRows = Math.max(...rows.values());
+  const loopRoom = 40;
+  const W = MAP.pad * 2 + cols * MAP.w + (cols - 1) * MAP.gx;
+  const H = MAP.pad * 2 + maxRows * MAP.h + (maxRows - 1) * MAP.gy + loopRoom;
+
+  // Arrows: forward ones as curves between columns, back ones loop below.
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("class", "smap-edges");
+  svg.setAttribute("aria-hidden", "true");
+  const mk = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+  const defs = mk("defs", {});
+  const marker = mk("marker", { id: `arr-${f.id}`, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
+  marker.append(mk("path", { d: "M0,0 L10,5 L0,10 z", class: "smap-head" }));
+  defs.append(marker); svg.append(defs);
+  for (const id of order) {
+    const n = nodeById(id);
+    const a = pos.get(id);
+    if (!n || !a) continue;
+    LINKS.forEach(([k, label]) => {
+      const b = pos.get(n[k]);
+      if (!b) return;
+      let d, lx, ly;
+      if (b.x > a.x) {
+        const x1 = a.x + MAP.w, y1 = a.y + MAP.h / 2, x2 = b.x, y2 = b.y + MAP.h / 2, mx = (x1 + x2) / 2;
+        d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+        lx = mx; ly = (y1 + y2) / 2 - 4;
+      } else if (b.x === a.x) {
+        // Same column: bulge out into the gap on the right.
+        const x = a.x + MAP.w, y1 = a.y + MAP.h * 0.7, y2 = b.y + MAP.h * 0.3, bx = x + MAP.gx * 0.8;
+        d = `M${x},${y1} C${bx},${y1} ${bx},${y2} ${x},${y2}`;
+        lx = x + MAP.gx * 0.6; ly = (y1 + y2) / 2;
+      } else {
+        const x1 = a.x + MAP.w / 2, y1 = a.y + MAP.h, x2 = b.x + MAP.w / 2, y2 = b.y + MAP.h, low = H - 10;
+        d = `M${x1},${y1} C${x1},${low} ${x2},${low} ${x2},${y2}`;
+        lx = (x1 + x2) / 2; ly = low - 4;
+      }
+      svg.append(mk("path", { d, class: `smap-edge e-${k}`, "marker-end": `url(#arr-${f.id})` }));
+      const t = mk("text", { x: lx, y: ly, class: "smap-label", "text-anchor": "middle" });
+      t.textContent = label;
+      svg.append(t);
+    });
+  }
+
+  // Details for the tapped box.
+  const panel = el("div", { class: "smap-panel", "aria-live": "polite" },
+    el("p", { class: "note" }, "Tap a box to see its details."));
+  const show = (n) => {
+    const dry = el("button", { type: "button", class: "act" }, "Dry run from here");
+    dry.addEventListener("click", () => { createLog(f.id, true); location.hash = `#/urgent/${f.id}/${n.Id}`; });
+    const out = LINKS.filter(([k]) => n[k]).map(([k, label]) => `${label} → ${n[k]}`).join(" · ");
+    const warn = (n.Kind === "action" || n.Kind === "item") && !(n.Source && n.Checked) ? "Missing Source or Checked" : null;
+    panel.replaceChildren(...[
+      el("div", { class: "rhead" }, el("code", {}, n.Id), el("span", { class: "rkind" }, n.Kind), loc(n.Id)),
+      el("strong", {}, n.Title),
+      n.Text ? el("p", {}, n.Text) : null,
+      n.Phone ? el("p", { class: "note" }, `Phone: ${n.Phone}${n.Confirm === "yes" ? " (asks first)" : ""}`) : null,
+      out ? el("p", { class: "note" }, out) : null,
+      n.Source ? el("p", { class: "note" }, el("a", { href: n.Source, rel: "noopener" }, "Source"), n.Checked ? ` · checked ${n.Checked}` : "") : null,
+      warn ? el("p", { class: "smap-warn" }, `⚠ ${warn}`) : null,
+      n.Phase === "now" ? dry : el("a", { href: `#/after/${f.id}/${n.Id}`, class: "act" }, "Open screen")].filter(Boolean));
+    boxes.forEach((b) => b.classList.toggle("on", b.dataset.id === n.Id));
+  };
+  const boxes = order.map((id) => {
+    const n = nodeById(id);
+    const p = pos.get(id);
+    const b = el("button", { type: "button", class: `smap-box k-${n ? n.Kind : "missing"}`, "data-id": id,
+      style: `left:${p.x}px;top:${p.y}px;width:${MAP.w}px;height:${MAP.h}px` },
+      el("small", {}, id), el("span", {}, n ? n.Title : `Missing: ${id}`));
+    if (n) b.addEventListener("click", () => show(n));
+    return b;
+  });
+  const canvas = el("div", { class: "smap-canvas", style: `width:${W}px;height:${H}px` }, svg, ...boxes);
+  return el("div", { class: "smap" },
+    el("div", { class: "smap-scroll", tabindex: "0", "aria-label": `Story map: ${f.label}` }, canvas),
+    el("p", { class: "smap-key" }, el("span", { class: "key k-question" }, "Question"), el("span", { class: "key k-action" }, "Action"),
+      el("span", { class: "key k-end" }, "End"), " Scroll sideways to see it all."),
+    panel);
+}
+
+// Download every data file in one zip (imported copies included, so an
+// edited set can be passed on as it is being previewed).
+async function downloadAll() {
+  const files = await Promise.all(DATA_FILES.map(async ([f]) => ({ name: `data/${f}`, text: await dataText(f) })));
+  const a = el("a", { href: URL.createObjectURL(makeZip(files)), download: `gigworkers-data-${localDate(new Date())}.zip` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+// Checks on an imported set: recfile schema (as CI's validate) and flow links
+// and sources (as CI's check-flows). Warnings only: the import still loads.
+function checkImport(texts) {
+  const warn = [];
+  const parsed = {};
+  for (const [f, text] of Object.entries(texts)) {
+    try { parsed[f] = parseRec(text); for (const e of validate(parsed[f])) warn.push(`${f}: ${e}`); }
+    catch (e) { warn.push(`${f}: ${e.message}`); }
+  }
+  if (parsed["urgent.rec"]) {
+    const steps = (parsed["urgent.rec"].types.Step?.records || []).map((r) => flatten(r, ["Checks"]));
+    const checks = new Set((parsed["urgent.rec"].types.Check?.records || []).map((r) => flatten(r).Id));
+    const ids = new Set(steps.map((x) => x.Id));
+    for (const x of steps) {
+      for (const k of ["Yes", "No", "Unsure", "Next", "Parent"]) if (x[k] && !ids.has(x[k])) warn.push(`urgent.rec ${x.Id}: ${k} points to missing ${x[k]}`);
+      for (const c of [x.LogCheck, ...(x.Checks || [])].filter(Boolean)) if (!checks.has(c)) warn.push(`urgent.rec ${x.Id}: check ${c} missing`);
+      if ((x.Kind === "action" || x.Kind === "item") && !(x.Source && x.Checked)) warn.push(`urgent.rec ${x.Id}: missing Source or Checked`);
+    }
+  }
+  if (parsed["triage.rec"]) {
+    const tri = (parsed["triage.rec"].types.Triage?.records || []).map((r) => flatten(r));
+    const ids = new Set(tri.map((x) => x.Id));
+    for (const x of tri) for (const k of ["Yes", "No", "Unsure"]) if (x[k] && !ids.has(x[k])) warn.push(`triage.rec ${x.Id}: ${k} points to missing ${x[k]}`);
+  }
+  if (parsed["faq.rec"]) for (const r of parsed["faq.rec"].types.Faq?.records || []) { const x = flatten(r, ["Source"]); if (!x.Source || !x.Checked) warn.push(`faq.rec ${x.Id}: missing Source or Checked`); }
+  return warn;
+}
+
+async function importFiles(fileList) {
+  const known = new Set(DATA_FILES.map(([f]) => f));
+  const texts = {}, skipped = [];
+  for (const file of fileList) {
+    const entries = /\.zip$/i.test(file.name) ? await readZip(await file.arrayBuffer()) : [{ name: file.name, text: await file.text() }];
+    for (const { name, text } of entries) {
+      const base = name.split("/").pop();
+      if (known.has(base)) texts[base] = text; else if (base) skipped.push(base);
+    }
+  }
+  if (!Object.keys(texts).length) { toast("No data files found. Pick .rec files or a zip of them."); return; }
+  try {
+    for (const [f, text] of Object.entries(texts)) sessionStorage.setItem(`import:${f}`, text);
+    sessionStorage.setItem("importReport", JSON.stringify({ files: Object.keys(texts), skipped, warn: checkImport(texts), at: new Date().toISOString() }));
+  } catch (e) { toast("Couldn't keep the files in this tab (too big?)."); return; }
+  location.reload(); // re-read everything with the imported copies
+}
+
+function stopImport() {
+  try { for (const f of importedFiles()) sessionStorage.removeItem(`import:${f}`); sessionStorage.removeItem("importReport"); } catch (e) {}
+  location.reload();
+}
+
+// Shown on every screen while imported data is being previewed.
+function importBanner() {
+  const files = importedFiles();
+  if (!files.length) return null;
+  const stop = el("button", { type: "button", class: "act" }, "Stop preview");
+  stop.addEventListener("click", stopImport);
+  return el("div", { class: "importbar", role: "status" },
+    el("span", {}, el("strong", {}, "Previewing imported data"), ` (${files.join(", ")}). Only in this tab; nothing is published. `,
+      el("a", { href: "#/review" }, "Review")), stop);
+}
+
+function importSection() {
+  const pick = el("input", { type: "file", accept: ".rec,.zip,text/plain,application/zip", multiple: "", class: "importpick" });
+  pick.addEventListener("change", () => pick.files.length && importFiles(pick.files).catch((e) => toast(`Import failed: ${e.message}`)));
+  const all = el("button", { type: "button", class: "act" }, "Download all (.zip)");
+  all.addEventListener("click", () => downloadAll().catch((e) => toast(`Download failed: ${e.message}`)));
+  let report = null;
+  try { report = JSON.parse(sessionStorage.getItem("importReport") || "null"); } catch (e) {}
+  const files = importedFiles();
+  return el("div", { class: "rimport" },
+    el("div", { class: "acts" }, all,
+      el("label", { class: "act" }, "Import edited files", pick)),
+    el("p", { class: "note" }, "Import loads .rec files (or a zip of them) into this tab so you can try your changes in the app and on the maps below. ",
+      "Nothing is uploaded. When it looks right, download the zip and send it to whoever maintains this site, to put in the repo."),
+    files.length && report ? el("div", { class: `rreport${report.warn.length ? " warn" : ""}` },
+      el("strong", {}, report.warn.length ? `${report.warn.length} thing${report.warn.length === 1 ? "" : "s"} to check` : "Imported files pass the checks"),
+      report.warn.length ? el("ul", {}, ...report.warn.slice(0, 50).map((w) => el("li", {}, w))) : null,
+      report.skipped.length ? el("p", { class: "note" }, `Ignored (not data files): ${report.skipped.join(", ")}`) : null,
+      (() => { const b = el("button", { type: "button", class: "act" }, "Stop preview"); b.addEventListener("click", stopImport); return b; })()) : null);
+}
+
 function dataFilesSection() {
   return el("section", { class: "rfiles" },
     el("h2", {}, "Data files"),
     el("p", {}, "Everything the app shows comes from these plain text files (GNU recfiles). Download one, edit it in any ",
       "text editor, and send it back to the Hub, or edit it on GitHub if you have access."),
+    importSection(),
     el("ul", { class: "list" }, ...DATA_FILES.map(([f, what]) => el("li", { class: "rfile" },
       el("div", {}, el("code", {}, f), el("span", {}, what)),
       el("div", { class: "acts" },
-        el("a", { href: `data/${f}`, download: f, class: "act" }, "Download"),
+        imported(f) !== null
+          ? el("span", { class: "sugg" }, "imported")
+          : el("a", { href: `data/${f}`, download: f, class: "act" }, "Download"),
         el("a", { href: `${REPO_EDIT}data/${f}`, rel: "noopener", class: "act" }, "Edit on GitHub ↗"))))),
     el("p", { class: "note" }, "How the files work: ", el("a", { href: `${REPO_FILE}data/README.md`, rel: "noopener" }, "data/README.md"),
       ". Check edits with ", el("code", {}, "node tools/validate.mjs"), " and ", el("code", {}, "node tools/check-flows.mjs"),
@@ -1431,7 +1642,7 @@ function dataFilesSection() {
 
 async function lineMap(file) {
   try {
-    const text = await (await fetch(`data/${file}`)).text();
+    const text = await dataText(file);
     const map = {};
     text.split("\n").forEach((line, i) => { const m = line.match(/^Id: (.+)$/); if (m) map[m[1].trim()] = i + 1; });
     return map;
@@ -1475,9 +1686,11 @@ function reviewView(d) {
       dry.addEventListener("click", () => { createLog(f.id, true); location.hash = `#/urgent/${f.id}/${firstNow.Id}`; });
       return el("section", { class: "rflow" },
         el("h2", {}, f.label, " ", el("code", {}, f.id)),
-        firstNow ? el("div", {}, el("h3", {}, "At the scene (one question per screen)"), firstNow ? dry : null,
-          walk(firstNow.Id, new Set(), null)) : null,
-        guide ? el("div", {}, el("h3", {}, "After: \"Not sure where to start?\""), walk(guide.Id, new Set(), null)) : null,
+        firstNow ? el("div", {}, el("h3", {}, "At the scene (one question per screen)"), dry,
+          storyMap(f, firstNow.Id, loc),
+          el("details", {}, el("summary", {}, "As a list"), walk(firstNow.Id, new Set(), null))) : null,
+        guide ? el("div", {}, el("h3", {}, "After: \"Not sure where to start?\""), storyMap(f, guide.Id, loc),
+          el("details", {}, el("summary", {}, "As a list"), walk(guide.Id, new Set(), null))) : null,
         groups.length ? el("div", {}, el("h3", {}, "After: tick list"),
           ...groups.map((g) => el("div", { class: "rbranch" }, card(g),
             el("div", { class: "rkids" }, ...nodes.filter((x) => x.Parent === g.Id).map((x) => card(x)))))) : null,
@@ -1551,7 +1764,7 @@ function render(d, { keepScroll = false } = {}) {
     : t ? topic(d, t)
     : home(d);
   if (!nodes.length) return; // screen redirected
-  view.replaceChildren(...(inFlow ? [] : [resumeBanner()]).filter(Boolean), ...nodes.filter(Boolean));
+  view.replaceChildren(importBanner() || "", ...(inFlow ? [] : [resumeBanner()]).filter(Boolean), ...nodes.filter(Boolean));
   if (keepScroll) return;
   if (id) view.focus();
   window.scrollTo(0, 0);
