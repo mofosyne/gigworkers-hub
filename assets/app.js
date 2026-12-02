@@ -230,10 +230,11 @@ const hasNow = (flowId) => data.steps.some((s) => s.Flow === flowId && s.Phase =
 function urgentMenu() {
   return [back(), el("h1", {}, "Urgent help"),
     dryPending() ? dryNote("Pick what you'd tap for real.") : null,
-    el("p", { class: "lead-sm" }, "Right now, at the scene."),
+    call000(),
+    el("p", { class: "note" }, "Police, ambulance or fire. You'll be asked to confirm."),
+    el("p", { class: "lead-sm" }, "Or pick what happened. We keep a log with times as you go."),
     el("ul", { class: "list" }, ...FLOWS.filter((f) => hasNow(f.id)).map((f) => item(`#/urgent/${f.id}`, f.label)),
-      item("#/after", "Not urgent? After an incident", "Claims, insurance, deactivation, pay")),
-    el("p", { class: "note" }, "In danger right now? Call ", el("a", { href: "tel:000" }, "000"), ".")];
+      item("#/after", "Not urgent? After an incident", "Claims, insurance, deactivation, pay"))];
 }
 
 function afterMenu() {
@@ -352,6 +353,15 @@ function callButton(s, log) {
   return b;
 }
 
+// Big "Call 000" on the Urgent menu: same confirm as in the flows. Not tied
+// to a log; with a dry run armed it never dials.
+function call000() {
+  if (!dryPending()) return callButton({ Phone: "000", PhoneLabel: "Call 000", Confirm: "yes" }, null);
+  const b = el("button", { type: "button", class: "btn call-big" }, "Call 000");
+  b.addEventListener("click", () => toast("Dry run: this would ask you to confirm, then call 000."));
+  return b;
+}
+
 // "Already called": logs a call made outside the app; then shows when.
 function alreadyCalled(s, log) {
   if (!s.Phone || !s.LogCheck) return null;
@@ -431,22 +441,16 @@ function nowScreen(d, f, node) {
 }
 
 // First screen of the "now" phase: offers a dry run before anything starts.
+// Picking an urgent flow is the choice that starts the log: no Start screen,
+// straight to the first question (a dry run if one was armed). "False alarm"
+// on the run bar deletes it. replace() so Back returns to the Urgent menu.
 function nowStart(d, f) {
   const first = d.steps.filter((s) => s.Flow === f.id && s.Phase === "now").sort((a, b) => a.Order - b.Order)[0];
-  const pending = dryPending();
-  const startBtn = el("button", { type: "button", class: "btn" }, pending ? "Start dry run" : "Start");
-  startBtn.addEventListener("click", () => {
-    if (pending) { setDryPending(false); createLog(f.id, true); } else openLogFor(f.id);
-    location.hash = `#/urgent/${f.id}/${first.Id}`;
-  });
-  const dry = el("button", { type: "button", class: "linkish" }, "Not now? Do a dry run");
-  dry.addEventListener("click", () => { createLog(f.id, true); location.hash = `#/urgent/${f.id}/${first.Id}`; });
   const active = getActive();
-  if (active && active.flow === f.id) { location.hash = active.at || `#/urgent/${f.id}/${first.Id}`; return []; }
-  return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"), el("h1", {}, f.label),
-    pending ? dryNote("Nothing here counts and calls won't dial.") : null,
-    el("p", { class: "lead-sm" }, "A few quick questions, one at a time. We keep a log with times as you go."),
-    startBtn, pending ? null : dry];
+  if (active && active.flow === f.id) { location.replace(active.at || `#/urgent/${f.id}/${first.Id}`); return []; }
+  if (dryPending()) { setDryPending(false); createLog(f.id, true); } else openLogFor(f.id);
+  location.replace(`#/urgent/${f.id}/${first.Id}`);
+  return [];
 }
 
 // ---- Phase "after": a tree of tickable items ----

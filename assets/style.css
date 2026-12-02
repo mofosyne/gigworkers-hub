@@ -1,18 +1,18 @@
 /* Matches gigworkers.org.au: light grey bar, black line logo, Roboto-style
    sans, large regular-weight headings, plain black on white. */
 :root {
-  --ink: #111; --muted: #555; --bg: #fff; --bar: #f4f4f4; --line: #dcdcdc;
+  --ink: #111; --muted: #3d3d3d; --bg: #fff; --bar: #f4f4f4; --line: #dcdcdc;
   --card: #fff; --press: #f4f4f4; --accent: #111; --accent-fg: #fff;
 }
 /* Dark: chosen with the toggle, or following the phone when no choice saved. */
 :root[data-theme="dark"] {
-  --ink: #eee; --muted: #aaa; --bg: #121212; --bar: #1c1c1c; --line: #333;
+  --ink: #eee; --muted: #c8c8c8; --bg: #121212; --bar: #1c1c1c; --line: #333;
   --card: #181818; --press: #222; --accent: #eee; --accent-fg: #111; color-scheme: dark;
 }
 :root[data-theme="dark"] .logo { filter: invert(1); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ink: #eee; --muted: #aaa; --bg: #121212; --bar: #1c1c1c; --line: #333;
+    --ink: #eee; --muted: #c8c8c8; --bg: #121212; --bar: #1c1c1c; --line: #333;
     --card: #181818; --press: #222; --accent: #eee; --accent-fg: #111; color-scheme: dark;
   }
   :root:not([data-theme="light"]) .logo { filter: invert(1); }
@@ -353,3 +353,16 @@ code { font: .85em ui-monospace, Menlo, Consolas, monospace; background: var(--b
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aftercard.hot { background: #2a1408; } :root:not([data-theme="light"]) .aftercard.hot small { color: #fdba74; } }
 [data-theme="dark"] .aftercard.hot { background: #2a1408; }
 [data-theme="dark"] .aftercard.hot small { color: #fdba74; }
+
+/* Readable outdoors: small text no smaller than ~15px */
+main small, .urgent small, .wa small, .radio small, .choice small, .aftercard small { font-size: .95rem; }
+.log time, .log a, .rref, .rlist, .rhead, .act.small, .menu-list a:last-child { font-size: .95rem; }
+
+/* Tap targets at least 44px (gloves, on a bike) */
+.back { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .5rem 0 0; }
+.tick { width: 2.75rem; height: 2.75rem; }
+.linkish { min-height: 2.75rem; }
+main p a, main li > a:not([class]), main .small a, .foot a { padding-block: .8rem; }
+
+/* hidden always wins over display rules (an empty button showed on Send) */
+[hidden] { display: none !important; }

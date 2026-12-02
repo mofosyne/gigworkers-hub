@@ -87,7 +87,6 @@ async def home_loads(c):
 
 async def crash_urgent_then_after(c):
     await c.go("#/urgent/hurt")
-    await c.pg.click("button:text-is('Start')")
     await c.pg.wait_for_selector("h1.q")
     await c.answer("Yes")
     await c.pg.click(".call-big")
@@ -132,7 +131,6 @@ async def dry_run_never_dials(c):
     assert await c.logs() == [], "dry run created a log before starting"
     await c.pg.click(".urgent")
     await c.pg.click("text=I'm hurt or in a crash")
-    await c.pg.click("button:text-is('Start dry run')")
     await c.answer("Yes")
     await c.pg.click(".call-big")
     await c.pg.click(".sheet >> text=Yes, call 000")
@@ -147,7 +145,6 @@ async def dry_run_never_dials(c):
     await c.go("#/dryrun")
     await c.pg.click(".urgent")
     await c.pg.click("text=I'm hurt or in a crash")
-    await c.pg.click("button:text-is('Start dry run')")
     await c.pg.click(".runbar >> text=Open log")
     await c.pg.click("text=End dry run and delete")
     await c.pg.wait_for_selector(".tile")
@@ -162,7 +159,6 @@ async def dry_run_never_dials(c):
 
 async def false_alarm_cancels_urgent(c):
     await c.go("#/urgent/hurt")
-    await c.pg.click("button:text-is('Start')")
     await c.answer("No")
     assert len(await c.logs()) == 1
     await c.pg.click(".runbar >> text=False alarm")
@@ -222,7 +218,6 @@ async def theft_report(c):
     await c.pg.wait_for_selector("main a[href='#/details']")
     assert "Print or send" not in await c.pg.inner_text("main a[href='#/details']"), "still nudging after printing"
     await c.go("#/urgent/theft")
-    await c.pg.click("button:text-is('Start')")
     await c.answer("No")
     await c.pg.wait_for_selector(".bikebox pre")
     box = await c.pg.inner_text(".bikebox pre")
@@ -233,7 +228,6 @@ async def theft_report(c):
 
 async def order_deadline_waits_for_date(c):
     await c.go("#/urgent/order")
-    await c.pg.click("button:text-is('Start')")
     await c.answer("No")
     lid = (await c.logs())[0]["id"]
     await c.go(f"#/log/{lid}")
@@ -286,7 +280,7 @@ async def works_offline_after_first_visit(c):
     await c.pg.context.set_offline(True)
     await c.pg.goto(BASE + "#/urgent/hurt")
     await c.pg.reload()
-    await c.pg.wait_for_selector("button:text-is('Start')")
+    await c.pg.wait_for_selector("h1.q")
     await c.pg.context.set_offline(False)
 
 
@@ -297,7 +291,6 @@ async def have_ready_and_tac_deadline(c):
     assert any("Police report number" in x for x in items), "TAC have-ready missing police report"
     # a crash log shows the TAC countdown in the log, but not on home until the last 60 days
     await c.go("#/urgent/hurt")
-    await c.pg.click("button:text-is('Start')")
     lid = (await c.logs())[0]["id"]
     await c.go(f"#/log/{lid}")
     await c.pg.wait_for_selector(".deadline")
@@ -400,7 +393,42 @@ async def after_card_highlight_window(c):
     await c.pg.evaluate("localStorage.removeItem('logs')")
 
 
-SCENARIOS = [home_loads, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def urgent_menu_000_and_no_start_screen(c):
+    # big Call 000 on the Urgent menu, gated; never dials in a dry run; flows open on the first question
+    await c.go("#/urgent")
+    btn = c.pg.locator("main .call-big:text-is('Call 000')")
+    assert (await btn.bounding_box())["height"] >= 44
+    await btn.click()
+    await c.pg.click(".sheet >> text=Cancel")
+    assert await c.dialled() == [] and await c.logs() == [], "Cancel dialled or logged"
+    await btn.click()
+    await c.pg.click(".sheet >> text=Yes, call 000")
+    assert await c.dialled() == ["tel:000"], await c.dialled()
+    await c.go("#/dryrun")
+    await c.pg.click(".urgent")
+    await c.pg.click("main .call-big:text-is('Call 000')")
+    await c.pg.wait_for_selector(".toast")
+    assert await c.dialled() == ["tel:000"], "dry run dialled"
+    await c.pg.click("text=I'm hurt or in a crash")
+    await c.pg.wait_for_selector("h1.q")
+    logs = await c.logs()
+    assert len(logs) == 1 and logs[0]["practice"], "picking a flow didn't start the dry run"
+    await c.pg.go_back()
+    await c.pg.wait_for_selector("h1:text-is('Urgent help')")
+
+
+async def tap_targets_44px(c):
+    # every link and button in the page body is at least 44px tall on the main screens
+    for h in ("", "#/urgent", "#/after", "#/after/hurt", "#/details", "#/rights", "#/tax", "#/send", "#/log", "#/about"):
+        await c.go(h)
+        await c.pg.wait_for_selector("main > *")
+        small = await c.pg.evaluate("""() => [...document.querySelectorAll('main a, main button, header a, header button')]
+          .filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5 && !e.closest('details:not([open])'))
+          .map(e => `${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 30)} ${Math.round(e.getBoundingClientRect().height)}`)""")
+        assert not small, f"{h or '#/'} small targets: {small}"
+
+
+SCENARIOS = [home_loads, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 
