@@ -8,8 +8,9 @@
 %rec: Step
 %doc: One step in an urgent-help flow. Steps show in Order within a Flow.
 %key: Id
-%mandatory: Id Flow Order Title Source Checked
-%allowed: Id Flow Order Title Text Phone PhoneLabel Confirm Url UrlLabel LogCheck Source Checked
+%mandatory: Id Flow Order Trigger Title Source Checked
+%allowed: Id Flow Order Trigger Title Text Phone PhoneLabel Confirm Url UrlLabel LogCheck Source Checked
+%doc: Trigger: the "what's happening" button that starts the log and opens this step.
 %doc: Confirm: yes asks "are you sure" in the page before dialling (emergency numbers).
 %doc: LogCheck: the Check that a tap on Phone ticks while a log is running.
 %type: Flow enum hurt deactivated
@@ -22,6 +23,7 @@
 Id: hurt-000
 Flow: hurt
 Order: 1
+Trigger: Someone is badly hurt or in danger
 Title: Anyone badly hurt or in danger? Call 000.
 Text: Ask for ambulance, police or fire.
 Phone: 000
@@ -34,6 +36,7 @@ Checked: 2026-12-02
 Id: hurt-tac
 Flow: hurt
 Order: 2
+Trigger: A car, bus, tram or train was involved
 Title: Hit by a car, bus, tram or train? You can claim with the TAC.
 Text: This covers cyclists and e-bike riders hurt in accidents caused by
 + the driving of a vehicle in Victoria, including hitting a parked car.
@@ -48,6 +51,7 @@ Checked: 2026-12-02
 Id: hurt-uber
 Flow: hurt
 Order: 3
+Trigger: I was delivering for Uber Eats
 Title: Uber Eats: report it in the app as soon as you can.
 Text: Uber has accident insurance for eligible delivery people, with
 + Chubb. Chubb contacts you within 2 business days of a claim.
@@ -59,6 +63,7 @@ Checked: 2026-12-02
 Id: hurt-doordash
 Flow: hurt
 Order: 4
+Trigger: I was delivering for DoorDash
 Title: DoorDash: file a claim in the Dasher Portal.
 Text: For injuries during a DoorDash delivery from 1 October 2026.
 Url: https://portal.beloy.com/doordash/au
@@ -69,6 +74,7 @@ Checked: 2026-12-02
 Id: hurt-other
 Flow: hurt
 Order: 5
+Trigger: Another app, or I'm not sure
 Title: Other apps, or not sure what you're covered for?
 Text: Talk to the union or free legal help before you sign anything.
 Url: https://jobwatch.org.au/resources/gig-workers-resource-hub/
@@ -81,6 +87,7 @@ Checked: 2026-12-02
 Id: deact-fwc
 Flow: deactivated
 Order: 1
+Trigger: I've been deactivated
 Title: Deactivated? You may be able to challenge it. You have 21 days.
 Text: Apply to the Fair Work Commission within 21 days of being
 + deactivated, if you worked on the app regularly for at least 6 months.
@@ -94,6 +101,7 @@ Checked: 2026-12-02
 Id: deact-minpay
 Flow: deactivated
 Order: 2
+Trigger: I think I was paid too little
 Title: Paid too little? Delivery workers now have minimum pay.
 Text: Since 17 August 2026, delivery workers on food, drinks and grocery
 + apps have minimum pay rates based on at least $31.30 an hour.
@@ -105,6 +113,7 @@ Checked: 2026-12-02
 Id: deact-help
 Flow: deactivated
 Order: 3
+Trigger: I want the union's help
 Title: Get help from the union or free legal help.
 Text: Do it early: the 21-day limit is short.
 Url: https://fooddelivery.twu.com.au/
@@ -115,6 +124,7 @@ Checked: 2026-12-02
 Id: deact-jobwatch
 Flow: deactivated
 Order: 4
+Trigger: I want free legal help
 Title: Free work-rights help in Victoria.
 Url: https://jobwatch.org.au/resources/gig-workers-resource-hub/
 UrlLabel: JobWatch

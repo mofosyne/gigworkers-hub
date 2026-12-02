@@ -158,16 +158,48 @@ function runBar(log) {
     open, end);
 }
 
+// Flow screen: "what's happening?" choices. Choosing one starts the log
+// (if none is running), records the choice, and opens that step's screen.
 function urgentFlow(d, f) {
   const steps = d.steps.filter((s) => s.Flow === f.id).sort((a, b) => a.Order - b.Order);
   const active = getActive();
   const running = active && active.flow === f.id ? active : null;
+  const chosen = new Set(running ? running.entries.map((e) => e.step).filter(Boolean) : []);
 
-  // Call button: dials for real; while a log runs it also ticks the step.
-  // In a practice run it doesn't dial, it just shows what would happen.
-  // What happens once a call is going ahead: tick it in a running log;
-  // in a practice run, don't dial and say what would have happened.
-  const afterCall = (s, ev) => {
+  const choose = (s) => {
+    let log = getActive();
+    if (!log || log.flow !== f.id) log = createLog(f.id, false);
+    if (!log.entries.some((e) => e.step === s.Id)) {
+      saveLogs(getLogs().map((l) => (l.id === log.id
+        ? { ...l, entries: [...l.entries, { t: new Date().toISOString(), text: s.Trigger, step: s.Id }] } : l)));
+    }
+    location.hash = `#/urgent/${f.id}/${s.Id}`;
+  };
+
+  const practice = el("button", { type: "button", class: "linkish" }, "Not now? Do a practice run");
+  practice.addEventListener("click", () => { createLog(f.id, true); render(data, { keepScroll: true }); });
+
+  return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"),
+    running ? runBar(running) : null,
+    el("h1", {}, f.label),
+    el("p", { class: "lead-sm" }, "Tap what's happening. We'll keep a log with times as you go."),
+    el("div", { class: "choices" }, ...steps.map((s) => {
+      const b = el("button", { type: "button", class: `choice${chosen.has(s.Id) ? " done" : ""}` },
+        el("span", {}, s.Trigger), el("span", { class: "chev", "aria-hidden": "true" }, chosen.has(s.Id) ? "✓" : "›"));
+      b.addEventListener("click", () => choose(s));
+      return b;
+    })),
+    running ? null : practice,
+    el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
+}
+
+// Step screen: the action for one choice, logged against the running log.
+function urgentStep(d, f, s) {
+  const running = getActive();
+  const others = d.steps.filter((x) => x.Flow === f.id && x.Id !== s.Id).sort((a, b) => a.Order - b.Order);
+
+  // Once a call goes ahead: tick it; in a practice run, don't dial.
+  const afterCall = (ev) => {
     const log = getActive();
     if (!log || log.flow !== f.id) return;
     const check = d.checks.find((c) => c.Id === s.LogCheck);
@@ -180,15 +212,14 @@ function urgentFlow(d, f) {
     if (check) addEntry(log.id, { t: new Date().toISOString(), text: check.Text, check: check.Id });
   };
 
-  // Call button. Emergency numbers (Confirm: yes) open an in-page
-  // confirmation first so a stray tap can't start a call.
-  const callButton = (s) => {
+  // Emergency numbers (Confirm: yes) ask in the page before dialling.
+  const callButton = () => {
     if (s.Confirm !== "yes") {
-      const a = el("a", { href: `tel:${s.Phone}`, class: "act call" }, s.PhoneLabel || s.Phone);
-      a.addEventListener("click", (ev) => afterCall(s, ev));
+      const a = el("a", { href: `tel:${s.Phone}`, class: "btn call-big" }, s.PhoneLabel || s.Phone);
+      a.addEventListener("click", afterCall);
       return a;
     }
-    const b = el("button", { type: "button", class: "act call" }, s.PhoneLabel || s.Phone);
+    const b = el("button", { type: "button", class: "btn call-big" }, s.PhoneLabel || s.Phone);
     b.addEventListener("click", () => {
       const yes = el("a", { href: `tel:${s.Phone}`, class: "btn call-yes" }, `Yes, call ${s.Phone}`);
       const no = el("button", { type: "button", class: "act" }, "Cancel");
@@ -197,7 +228,7 @@ function urgentFlow(d, f) {
           el("strong", {}, `Call ${s.Phone} now?`),
           el("p", {}, "For police, ambulance or fire in an emergency."), yes, no));
       const close = () => sheet.remove();
-      yes.addEventListener("click", (ev) => { afterCall(s, ev); close(); });
+      yes.addEventListener("click", (ev) => { afterCall(ev); close(); });
       no.addEventListener("click", close);
       sheet.addEventListener("click", (ev) => { if (ev.target === sheet) close(); });
       document.body.append(sheet);
@@ -206,33 +237,42 @@ function urgentFlow(d, f) {
     return b;
   };
 
-  // While a log runs: "Already called" ticks the step without dialling;
-  // once ticked, show when it was logged instead.
-  const calledState = (s) => {
-    if (!running || !s.LogCheck) return null;
+  // "Already called": for a call made outside the app.
+  let called = null;
+  if (s.Phone && s.LogCheck && running && running.flow === f.id) {
     const check = d.checks.find((c) => c.Id === s.LogCheck);
-    if (!check) return null;
-    const hit = running.entries.find((e) => e.check === check.Id);
-    if (hit) return el("span", { class: "called" }, `✓ Logged ${fmtTime(hit.t)}`);
-    const b = el("button", { type: "button", class: "act" }, "Already called");
-    b.addEventListener("click", () => {
-      addEntry(running.id, { t: new Date().toISOString(), text: `${check.Text} (logged after)`, check: check.Id });
-      toast(`Logged: ${check.Text}`);
-    });
-    return b;
-  };
+    const hit = check && running.entries.find((e) => e.check === check.Id);
+    if (hit) called = el("p", { class: "called" }, `✓ Logged ${fmtTime(hit.t)}`);
+    else if (check) {
+      called = el("button", { type: "button", class: "act wide" }, "Already called");
+      called.addEventListener("click", () => {
+        addEntry(running.id, { t: new Date().toISOString(), text: `${check.Text} (logged after)`, check: check.Id });
+        toast(`Logged: ${check.Text}`);
+      });
+    }
+  }
 
-  return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"),
-    running ? runBar(running) : null,
-    el("h1", {}, f.label),
-    running ? null : startLogButton(f.id),
-    el("ol", { class: "steps" }, ...steps.map((s) => el("li", {},
-      el("strong", {}, s.Title),
-      s.Text ? el("p", {}, s.Text) : null,
-      el("div", { class: "acts" },
-        s.Phone ? callButton(s) : null,
-        s.Phone ? calledState(s) : null,
-        s.Url ? el("a", { href: s.Url, class: "act", rel: "noopener" }, s.UrlLabel || "More") : null)))),
+  return [el("a", { href: `#/urgent/${f.id}`, class: "back" }, "‹ All steps"),
+    running && running.flow === f.id ? runBar(running) : null,
+    el("h1", {}, s.Title),
+    s.Text ? el("p", { class: "lead-sm" }, s.Text) : null,
+    s.Phone ? callButton() : null,
+    called,
+    s.Url ? el("a", { href: s.Url, class: "act wide", rel: "noopener" }, s.UrlLabel || "More") : null,
+    el("h2", {}, "Anything else?"),
+    el("div", { class: "choices" }, ...others.map((x) => {
+      const done = running && running.entries.some((e) => e.step === x.Id);
+      const b = el("button", { type: "button", class: `choice${done ? " done" : ""}` },
+        el("span", {}, x.Trigger), el("span", { class: "chev", "aria-hidden": "true" }, done ? "✓" : "›"));
+      b.addEventListener("click", () => {
+        let log = getActive();
+        if (!log || log.flow !== f.id) log = createLog(f.id, false);
+        if (!done) saveLogs(getLogs().map((l) => (l.id === log.id
+          ? { ...l, entries: [...l.entries, { t: new Date().toISOString(), text: x.Trigger, step: x.Id }] } : l)));
+        location.hash = `#/urgent/${f.id}/${x.Id}`;
+      });
+      return b;
+    })),
     el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
 }
 
@@ -373,14 +413,19 @@ function toast(text) {
 }
 
 function startLog(flow, practice = false, open = false) {
+  const log = createLog(flow, practice);
+  if (open) location.hash = `#/log/${log.id}`;
+  else render(data, { keepScroll: true });
+}
+
+function createLog(flow, practice = false) {
   const now = new Date().toISOString();
   const log = { id: String(Date.now()), flow, started: now, from: localDate(new Date()), practice,
     entries: [{ t: now, text: practice ? "Practice started" : "Log started" }] };
   saveLogs([log, ...getLogs()]);
   if (!practice) keepStorage();
   setActive(log.id);
-  if (open) location.hash = `#/log/${log.id}`;
-  else render(data, { keepScroll: true });
+  return log;
 }
 
 function addEntry(id, entry) {
@@ -439,14 +484,6 @@ function logAsText(log) {
   return [`${log.practice ? "PRACTICE ONLY, NOT A REAL RECORD. " : ""}${flowLabel(log.flow)} — log`, ...log.entries.map((e) =>
     `${fmtTime(e.t)}: ${e.text}${e.lat ? ` (location ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)} ${mapHref(e)})` : ""}`),
   ].join("\n");
-}
-
-function startLogButton(flow) {
-  const b = el("button", { type: "button", class: "btn log-start" }, icon("log"), "Start a log");
-  b.addEventListener("click", () => startLog(flow));
-  const p = el("button", { type: "button", class: "linkish" }, "Not now? Do a practice run");
-  p.addEventListener("click", () => startLog(flow, true));
-  return el("div", { class: "log-cta" }, b, p);
 }
 
 function logList() {
@@ -622,12 +659,16 @@ function render(d, { keepScroll = false } = {}) {
   const logId = id.startsWith("log/") ? id.slice(4) : null;
   const t = TOPICS.find((x) => x.id === id);
   const flow = FLOWS.find((f) => id === `urgent/${f.id}`);
+  const [, stepFlowId, stepId] = id.match(/^urgent\/([^/]+)\/(.+)$/) || [];
+  const stepFlow = FLOWS.find((f) => f.id === stepFlowId);
+  const step = stepFlow && d.steps.find((x) => x.Flow === stepFlow.id && x.Id === stepId);
   const nodes = id === "about" ? about(d)
     : id === "saved" ? saved(d)
     : id === "log" ? logList()
     : logId ? logView(getLogs().find((l) => l.id === logId))
     : id === "urgent" ? urgentMenu()
     : flow ? urgentFlow(d, flow)
+    : step ? urgentStep(d, stepFlow, step)
     : id === "busy" ? busy(d)
     : id === "toilets" ? toilets(d)
     : t ? topic(d, t)

@@ -18,6 +18,9 @@
   ticked items below; ticked by the entry the item adds.
 - **Practice run**: try a log without it counting; labelled "Practice", no home reminders,
   one-tap "End practice and delete" or "Start a real log".
+- **Choice-driven urgent flows**: each flow is a list of "what's happening?" choices (`Trigger` on
+  steps). Choosing one starts the log if none is running, records the choice, and opens a dedicated
+  step screen (call, links, "Already called", "Anything else?"). Logging can't be forgotten.
 - **Running log bar**: once a log starts you stay on the steps, with a sticky "● Logging · n" bar
   (Open log / Stop). Call buttons dial and also tick their checklist item (`LogCheck` on steps).
   In a practice run they don't dial; a card says "Practice: this would call 000. Ticked ✓".

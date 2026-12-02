@@ -104,6 +104,20 @@ button.act.call { border: 1.5px solid #c2410c; font: inherit; cursor: pointer; }
          padding: .75rem 1rem; border-radius: .75rem; background: var(--ink); color: var(--bg);
          box-shadow: 0 4px 16px rgba(0,0,0,.25); }
 
+/* Urgent choices */
+.lead-sm { font-size: 1.15rem; margin: 0 0 1rem; }
+.choices { display: grid; gap: .6rem; margin-bottom: 1rem; }
+.choice { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.75rem;
+          padding: .8rem 1rem; border: 1.5px solid var(--ink); border-radius: .75rem; background: var(--card);
+          color: var(--ink); font: inherit; font-size: 1.1rem; text-align: left; cursor: pointer; }
+.choice .chev { font-size: 1.4rem; color: var(--muted); }
+.choice.done { border-color: var(--line); color: var(--muted); }
+.choice.done .chev { color: #15803d; }
+.btn.call-big { display: flex; align-items: center; justify-content: center; min-height: 3.75rem; margin: 0 0 .6rem;
+                background: #c2410c; color: #fff; text-decoration: none; font-size: 1.25rem; }
+.act.wide { display: block; width: 100%; margin: 0 0 .6rem; text-align: center; }
+p.called { margin: 0 0 .6rem; text-align: center; }
+
 /* Logbook */
 .log-cta { margin: 0 0 .75rem; }
 .linkish { display: block; margin: .5rem auto 0; padding: .4rem; border: 0; background: none; color: var(--ink);
