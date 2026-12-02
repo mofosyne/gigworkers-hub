@@ -520,3 +520,9 @@ body[data-route="edit"] .bar-in { max-width: none; }
   font: 12px/1.5 ui-monospace, monospace; color: var(--ink); pointer-events: auto; }
 .linkish.inline { display: inline; min-height: 0; margin: 0; padding: 0; text-decoration: underline; }
 .ed-from { margin-top: -.25rem; }
+
+/* Editor: streams (a frame round a run of single-link steps) */
+.ed-stream { position: absolute; box-sizing: border-box; border: 2px dashed var(--muted); border-radius: .9rem; background: rgba(127,127,127,.06); cursor: move; }
+.ed-stream-label { position: absolute; right: .6rem; top: .3rem; text-align: right; font: 12px/1.4 ui-monospace, monospace; color: var(--muted); white-space: nowrap; overflow: hidden; max-width: calc(100% - 1rem); text-overflow: ellipsis; }
+.ed-stream-arrow { position: absolute; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+.ed-box.dragging { z-index: 5; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: grabbing; }

@@ -639,7 +639,51 @@ async def editor_arrows_never_under_boxes(c):
     await c.pg.set_viewport_size({"width": 390, "height": 844})
 
 
-SCENARIOS = [home_loads, editor_arrows_never_under_boxes, urgent_triage_bands_and_deactivated, editor_drag_link_edit_undo, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def editor_streams(c):
+    # a run of single-link steps shows as one framed stream; dragging a step
+    # reorders it (Next links and Orders rewritten, the flow starts at the new
+    # first step); insert-after and delete-and-join keep the chain linked
+    await c.pg.set_viewport_size({"width": 1700, "height": 1000})
+    await c.go("#/edit")
+    await c.pg.wait_for_selector(".ed-pick")
+    await c.pg.select_option(".ed-pick", "deactivated-now")
+    await c.pg.wait_for_selector(".ed-stream[data-head='deact-now-save']")
+    assert "3 steps" in await c.pg.inner_text(".ed-stream")
+    rec = lambda t, i: t[t.index(f"Id: {i}"):].split("\n\n")[0]
+    text = lambda: c.pg.evaluate("sessionStorage.getItem('import:urgent.rec')")
+    # drag deact-now-date above deact-now-save
+    b = await c.pg.locator(".ed-box[data-id='deact-now-date']").bounding_box()
+    await c.pg.mouse.move(b["x"] + 100, b["y"] + 50); await c.pg.mouse.down()
+    await c.pg.mouse.move(b["x"] + 100, b["y"] - 80, steps=8); await c.pg.mouse.up()
+    await c.pg.wait_for_selector(".ed-stream[data-head='deact-now-date']")
+    t = await text()
+    assert "Next: deact-now-save" in rec(t, "deact-now-date") and "Order: 1" in rec(t, "deact-now-date"), rec(t, "deact-now-date")
+    assert "Next: deact-now-end" in rec(t, "deact-now-save"), rec(t, "deact-now-save")
+    # the app's urgent flow now starts at the moved step
+    await c.go("#/urgent/deactivated")
+    await c.pg.wait_for_selector("h1:text-is('Your 21 days have started')")
+    await c.pg.evaluate("localStorage.removeItem('logs')")
+    await c.go("#/edit")
+    await c.pg.wait_for_selector(".ed-stream")
+    await c.pg.click(".ed-bar button:text-is('Undo')")
+    await c.pg.wait_for_selector(".ed-stream[data-head='deact-now-save']")
+    # insert a step after deact-now-save, then delete it and join up
+    await c.pg.locator(".ed-box[data-id='deact-now-save']").click()
+    await c.pg.click(".ed-panel button:text-is('+ Insert step after')")
+    await c.pg.wait_for_selector(".ed-box[data-id='deactivated-new-1']")
+    t = await text()
+    assert "Next: deactivated-new-1" in rec(t, "deact-now-save") and "Next: deact-now-date" in rec(t, "deactivated-new-1")
+    assert "4 steps" in await c.pg.inner_text(".ed-stream")
+    await c.pg.click(".ed-panel button:text-is('Delete and join up')")
+    await c.pg.click(".ed-panel button:text-is('Tap again: delete and join up')")
+    await c.pg.wait_for_selector(".ed-box[data-id='deactivated-new-1']", state="detached")
+    t = await text()
+    assert "Next: deact-now-date" in rec(t, "deact-now-save") and "deactivated-new-1" not in t
+    await c.pg.evaluate("Object.keys(sessionStorage).filter(k => k.startsWith('import:')).forEach(k => sessionStorage.removeItem(k))")
+    await c.pg.set_viewport_size({"width": 390, "height": 844})
+
+
+SCENARIOS = [home_loads, editor_streams, editor_arrows_never_under_boxes, urgent_triage_bands_and_deactivated, editor_drag_link_edit_undo, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 

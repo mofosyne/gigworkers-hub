@@ -157,3 +157,10 @@ Editor layout: the happy path (longest chain of links from the first start) runs
 next column are drawn as arrows; long jumps, links going back, and links into a box that three or more
 others reach are shown as named jump chips ("→ id") instead, and the target shows a "↩ n" badge and a
 "Comes from" list. Arrows that are drawn never run under a box (tested).
+
+Streams: a run of boxes where each leads to exactly one next box and nothing else links into the middle is
+drawn as one dashed frame with the steps stacked inside ("deact-now-save → deact-now-end · 3 steps"). It is
+worked out from the links; nothing is added to the data. The frame moves the stream; dragging a step inside
+reorders it (Next links rewritten, Orders kept in sequence, links into the old first step follow the new
+one; a question or end stays last). "+ Insert step after" and "Delete and join up" keep chains linked. Each
+of these is one edit for Undo, and the Undo history lasts for the tab.

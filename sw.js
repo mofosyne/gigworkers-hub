@@ -2,7 +2,7 @@
 // fetch fresh files (so fixes reach riders straight away) and update the
 // cache; when offline, serve the cached copy.
 // Bump VERSION when the file list changes.
-const VERSION = "v50";
+const VERSION = "v51";
 const FILES = [
   "./", "index.html", "manifest.webmanifest",
   "assets/app.js", "assets/recfile.js", "assets/zip.js", "assets/editor.js", "assets/style.css",

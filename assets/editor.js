@@ -78,6 +78,10 @@ function renameId(text, from, to) {
 
 // ---- The editor ----
 
+// Undo history lives for the whole tab, so leaving the editor to check a
+// screen and coming back keeps it.
+const history = [];
+
 export function editorView(app) {
   const { el, data, dataText, setImported, checkImport, downloadAll, toast, FLOWS } = app;
 
@@ -92,7 +96,6 @@ export function editorView(app) {
   let cv = canvases.find((c) => c.key === sessionGet("editor:canvas")) || canvases[0];
   let selected = null;
   const texts = {};
-  const history = [];
 
   const root = el("div", { class: "editor" }, el("p", {}, "Loading…"));
   Promise.all(["urgent.rec", "triage.rec"].map(async (f) => { texts[f] = await dataText(f); })).then(draw);
@@ -222,10 +225,60 @@ export function editorView(app) {
   function draw() {
     const nodes = records(cv);
     const ids = new Set(nodes.map((n) => n.Id));
+    const byId = new Map(nodes.map((n) => [n.Id, n]));
     const saved = loadPos();
-    const spine = happyPath(nodes);
-    const auto = autoLayout(nodes, spine);
-    const pos = Object.fromEntries(nodes.map((n) => [n.Id, saved[n.Id] || auto[n.Id]]));
+    const linksOf = (n) => (n.Kind === "question" ? ["Yes", "No", "Unsure"] : n.Kind === "action" ? ["Next"] : []);
+    const outs = (n) => linksOf(n).map((k) => n[k]).filter((t) => t && byId.has(t) && t !== n.Id);
+
+    // Streams: runs of boxes where each leads to exactly one next box and
+    // nothing else jumps into the middle. Worked out from the links; nothing
+    // extra in the data. Drawn as one frame with the steps stacked inside.
+    const indeg = new Map(nodes.map((n) => [n.Id, 0]));
+    for (const n of nodes) for (const t of outs(n)) indeg.set(t, indeg.get(t) + 1);
+    const succ = (n) => { const o = outs(n); return o.length === 1 && indeg.get(o[0]) === 1 ? o[0] : null; };
+    const isSucc = new Set(nodes.map(succ).filter(Boolean));
+    const streams = [];
+    for (const n of [...nodes].sort((a, b) => Number(a.Order) - Number(b.Order))) {
+      if (isSucc.has(n.Id)) continue; // inside someone else's run
+      const chain = [n.Id];
+      for (let t = succ(n); t && !chain.includes(t); t = succ(byId.get(t))) chain.push(t);
+      if (chain.length >= 2) streams.push(chain);
+    }
+    // A loop of single links has no head: leave those as plain boxes.
+    const streamOf = new Map();
+    streams.forEach((st) => st.forEach((id, i) => streamOf.set(id, { st, i })));
+    const unitOf = (id) => (streamOf.has(id) ? streamOf.get(id).st[0] : id);
+    const SG = 22, FR = 10, LBL = 26; // gap between steps, frame padding, label height
+    const unitH = (head) => { const st = streamOf.get(head)?.st; return st ? LBL + st.length * BOX.h + (st.length - 1) * SG + FR : BOX.h; };
+
+    // Lay out units (a stream counts as one box: its head's place, its tail's links).
+    const units = nodes.filter((n) => !streamOf.has(n.Id) || streamOf.get(n.Id).i === 0).map((n) => {
+      const st = streamOf.get(n.Id)?.st;
+      const tail = st ? byId.get(st[st.length - 1]) : n;
+      return { ...tail, Id: n.Id, Order: n.Order, Kind: tail.Kind === "action" && st ? "action" : tail.Kind };
+    });
+    const spineU = happyPath(units);
+    const autoU = autoLayout(units, spineU);
+    // Restack each column for the taller stream frames.
+    const byCol = new Map();
+    for (const u of units) { const p = autoU[u.Id]; (byCol.get(p.x) || byCol.set(p.x, []).get(p.x)).push(u.Id); }
+    for (const list of byCol.values()) {
+      list.sort((a, b) => autoU[a].y - autoU[b].y);
+      let y = BOX.pad;
+      for (const id of list) { autoU[id] = { x: autoU[id].x, y }; y += unitH(id) + BOX.gy; }
+    }
+    const upos = Object.fromEntries(units.map((u) => [u.Id, saved[u.Id] || autoU[u.Id]]));
+    // Where each step's box sits (inside its frame for streams).
+    const boxAt = (id) => {
+      const head = unitOf(id), u = upos[head];
+      if (!u) return null;
+      const s = streamOf.get(id);
+      const top = u.y, bottom = u.y + unitH(head);
+      return s ? { x: u.x + FR, y: u.y + LBL + s.i * (BOX.h + SG), ut: top, ub: bottom } : { x: u.x, y: u.y, ut: top, ub: bottom };
+    };
+    const pos = Object.fromEntries(nodes.map((n) => [n.Id, boxAt(n.Id)]));
+    // Happy path through units, as box-to-box links.
+    const spine = spineU.flatMap((h) => streamOf.get(h)?.st || [h]);
     const warn = warningsByNode();
     if (selected && !ids.has(selected)) selected = null;
 
@@ -249,15 +302,14 @@ export function editorView(app) {
       btn("Download all (.zip)", () => downloadAll().catch((e) => toast(e.message)), "act primary"));
 
     // Canvas: boxes, ports, arrows
-    const W = Math.max(900, ...Object.values(pos).map((p) => p.x + BOX.w + BOX.pad * 4));
-    const H = Math.max(500, ...Object.values(pos).map((p) => p.y + BOX.h + BOX.pad * 4));
+    const W = Math.max(900, ...Object.values(pos).map((p) => p.x + BOX.w + BOX.gx + BOX.pad * 2));
+    const H = Math.max(500, ...Object.values(pos).map((p) => p.ub + BOX.pad * 4));
     const ns = "http://www.w3.org/2000/svg";
     const mk = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
     const svg = mk("svg", { class: "ed-edges", width: W, height: H });
     const marker = mk("marker", { id: "ed-arr", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
     marker.append(mk("path", { d: "M0,0 L10,5 L0,10 z", class: "smap-head" }));
     const defs = mk("defs", {}); defs.append(marker); svg.append(defs);
-    const linksOf = (n) => (n.Kind === "question" ? ["Yes", "No", "Unsure"] : n.Kind === "action" ? ["Next"] : []);
     const portY = (n, k) => { const ls = linksOf(n); return 16 + ls.indexOf(k) * ((BOX.h - 24) / Math.max(1, ls.length - 1 || 1)); };
     const curve = (x1, y1, x2, y2) => {
       const mx = (x1 + x2) / 2;
@@ -274,7 +326,7 @@ export function editorView(app) {
       const r = 10, out = x1 + BOX.gx / 2, inn = x2 - BOX.gx / 2;
       // Skipping columns: along the row gap just above the target. Going back:
       // along the row gap below both boxes.
-      const lane = gap > 0 ? b.y - BOX.gy / 2 : Math.max(a.y, b.y) + BOX.h + BOX.gy / 2;
+      const lane = gap > 0 ? (b.ut ?? b.y) - BOX.gy / 2 : Math.max(a.ub ?? a.y + BOX.h, b.ub ?? b.y + BOX.h) + BOX.gy / 2;
       const turn = (fromY, toY) => (toY > fromY ? r : -r);
       if (gap > 0) return `M${x1},${y1} H${out - r} Q${out},${y1} ${out},${y1 + turn(y1, lane)} V${lane - turn(y1, lane)} Q${out},${lane} ${out + r},${lane} `
         + `H${inn - r} Q${inn},${lane} ${inn},${lane + turn(lane, y2)} V${y2 - turn(lane, y2)} Q${inn},${y2} ${inn + r},${y2} H${x2}`;
@@ -288,9 +340,10 @@ export function editorView(app) {
     const incoming = new Map(nodes.map((n) => [n.Id, []]));
     for (const n of nodes) for (const k of linksOf(n)) if (n[k] && incoming.has(n[k])) incoming.get(n[k]).push({ from: n.Id, k });
     const HUB = 3;
+    const inStream = (n, k) => { const s = streamOf.get(n.Id); return s && s.st[s.i + 1] === n[k]; };
     const isJump = (n, k) => {
       const t = n[k], a = pos[n.Id], b = pos[t];
-      if (!b) return false;
+      if (!b || inStream(n, k)) return false;
       if (spineNext.get(n.Id) === t) return false;
       if (incoming.get(t).length >= HUB) return true;
       const gap = b.x - (a.x + BOX.w);
@@ -304,7 +357,7 @@ export function editorView(app) {
         const a = pos[n.Id];
         for (const k of linksOf(n)) {
           const b = n[k] && pos[n[k]];
-          if (!b || isJump(n, k)) continue;
+          if (!b || isJump(n, k) || inStream(n, k)) continue;
           const main = spineNext.get(n.Id) === n[k];
           svg.append(mk("path", { d: route(a, a.y + portY(n, k), b), class: `smap-edge e-${k}${main ? " e-main" : ""}`, "marker-end": "url(#ed-arr)" }));
         }
@@ -319,6 +372,15 @@ export function editorView(app) {
     const temp = mk("path", { class: "ed-temp" }); svg.append(temp);
 
     const canvas = el("div", { class: "ed-canvas", style: `width:${W}px;height:${H}px` }, svg);
+    for (const st of streams) {
+      const u = upos[st[0]];
+      const frame = el("div", { class: "ed-stream", "data-head": st[0], title: "Drag the frame to move the stream; drag a step to reorder",
+        style: `left:${u.x}px;top:${u.y}px;width:${BOX.w + FR * 2}px;height:${unitH(st[0])}px` },
+        el("span", { class: "ed-stream-label" }, `${st[0]} → ${st[st.length - 1]} · ${st.length} steps`),
+        ...st.slice(1).map((_, i) => el("span", { class: "ed-stream-arrow", style: `top:${LBL + (i + 1) * (BOX.h + SG) - SG + 2}px` }, "↓")));
+      frame.addEventListener("pointerdown", (e) => { if (e.target === frame || e.target.closest(".ed-stream-label")) startMove(e, byId.get(st[0]), frame); });
+      canvas.append(frame);
+    }
     for (const n of nodes) {
       const p = pos[n.Id];
       const wn = warn.by[n.Id] || [];
@@ -342,7 +404,10 @@ export function editorView(app) {
         port.addEventListener("pointerdown", (e) => startLink(e, n, k));
         box.append(port);
       }
-      box.addEventListener("pointerdown", (e) => { if (!e.target.closest(".ed-port")) startMove(e, n, box); });
+      box.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".ed-port")) return;
+        if (streamOf.has(n.Id)) startReorder(e, n, box); else startMove(e, n, box);
+      });
       box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { selected = n.Id; draw(); } });
       canvas.append(box);
     }
@@ -354,21 +419,50 @@ export function editorView(app) {
       if (b) b.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
     }
 
-    function startMove(e, n, box) {
+    // Move a box, or a whole stream by its frame. Positions are per unit.
+    function startMove(e, n, el0) {
       e.preventDefault();
-      const x0 = e.clientX, y0 = e.clientY, p0 = { ...pos[n.Id] };
+      const head = unitOf(n.Id);
+      const members = streamOf.get(head)?.st || [head];
+      const x0 = e.clientX, y0 = e.clientY, u0 = { ...upos[head] };
+      const els = [el0, ...members.map((id) => canvas.querySelector(`.ed-box[data-id="${CSS.escape(id)}"]`))].filter(Boolean);
+      const start = els.map((x) => [parseFloat(x.style.left), parseFloat(x.style.top)]);
       let moved = false;
       const move = (ev) => {
-        const dx = ev.clientX - x0, dy = ev.clientY - y0;
+        const dx = Math.max(-u0.x, ev.clientX - x0), dy = Math.max(-u0.y, ev.clientY - y0);
         if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
-        pos[n.Id] = { x: Math.max(0, Math.round(p0.x + dx)), y: Math.max(0, Math.round(p0.y + dy)) };
-        box.style.left = `${pos[n.Id].x}px`; box.style.top = `${pos[n.Id].y}px`;
+        upos[head] = { x: Math.round(u0.x + dx), y: Math.round(u0.y + dy) };
+        els.forEach((x, i) => { if (i === 0 && x.classList.contains("ed-box") && members.length > 1) return; x.style.left = `${start[i][0] + dx}px`; x.style.top = `${start[i][1] + dy}px`; });
+        for (const id of members) pos[id] = boxAt(id);
         drawEdges();
       };
       const up = () => {
         removeEventListener("pointermove", move); removeEventListener("pointerup", up);
-        if (moved) savePos({ ...loadPos(), ...Object.fromEntries(nodes.map((x) => [x.Id, pos[x.Id]])) });
+        if (moved) savePos({ ...loadPos(), ...Object.fromEntries(units.map((u) => [u.Id, upos[u.Id]])) });
         else { selected = n.Id; draw(); }
+      };
+      addEventListener("pointermove", move); addEventListener("pointerup", up);
+    }
+
+    // Drag a step up or down inside its stream to reorder; a click selects.
+    function startReorder(e, n, box) {
+      e.preventDefault();
+      const { st, i } = streamOf.get(n.Id);
+      const y0 = e.clientY, top0 = parseFloat(box.style.top);
+      let moved = false;
+      box.classList.add("dragging");
+      const move = (ev) => {
+        const dy = ev.clientY - y0;
+        if (Math.abs(dy) > 4) moved = true;
+        box.style.top = `${top0 + dy}px`;
+      };
+      const up = (ev) => {
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up);
+        box.classList.remove("dragging");
+        if (!moved) { selected = n.Id; draw(); return; }
+        const to = Math.max(0, Math.min(st.length - 1, i + Math.round((ev.clientY - y0) / (BOX.h + SG))));
+        if (to === i) { draw(); return; }
+        reorderStream(st, i, to);
       };
       addEventListener("pointermove", move); addEventListener("pointerup", up);
     }
@@ -396,7 +490,7 @@ export function editorView(app) {
     const scroller = el("div", { class: "ed-scroll" }, canvas);
     // Drag the empty background to pan.
     scroller.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".ed-box") || e.button !== 0) return;
+      if (e.target.closest(".ed-box, .ed-stream") || e.button !== 0) return;
       const x0 = e.clientX, y0 = e.clientY, l0 = scroller.scrollLeft, t0 = scroller.scrollTop;
       const move = (ev) => { scroller.scrollLeft = l0 - (ev.clientX - x0); scroller.scrollTop = t0 - (ev.clientY - y0); };
       const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); };
@@ -405,8 +499,58 @@ export function editorView(app) {
     const prev = root.querySelector(".ed-scroll");
     const keep = prev ? [prev.scrollLeft, prev.scrollTop] : null;
 
-    root.replaceChildren(bar, el("div", { class: "ed-main" }, scroller, inspector(nodes, warn, incoming, goTo)));
+    root.replaceChildren(bar, el("div", { class: "ed-main" }, scroller, inspector(nodes, warn, incoming, goTo, streamOf)));
     if (keep) [scroller.scrollLeft, scroller.scrollTop] = keep;
+  }
+
+  // Apply changes to several records as one edit (one Undo).
+  function patchMany(changes, note, extra = (t) => t) {
+    const d = schema(cv.file, cv.type);
+    const order = words(d, "%allowed");
+    change(cv.file, (text) => {
+      const now = new Map((parseRec(text).types[cv.type]?.records || []).map((r) => { const f = flatten(r, MULTI[cv.file]); return [f.Id, f]; }));
+      let t = text;
+      for (const [id, ch] of changes) if (now.has(id)) t = updateRecord(t, id, { ...now.get(id), ...ch }, order);
+      return extra(t);
+    }, note);
+  }
+  const linkersTo = (id) => records(cv).flatMap((x) => LINK_FIELDS.filter((k) => x[k] === id).map((k) => [x.Id, k]));
+  const put = (m, id, ch) => m.set(id, { ...(m.get(id) || {}), ...ch });
+
+  // Reorder a stream: the steps keep their Orders (in sequence), Next links
+  // are rewritten, and anything that led into the old first step leads into
+  // the new one. Only steps (actions) move; a question or end stays last.
+  function reorderStream(st, from, to) {
+    const nodes = st.map((id) => records(cv).find((x) => x.Id === id));
+    const lastFixed = nodes[nodes.length - 1].Kind !== "action";
+    const maxIdx = lastFixed ? nodes.length - 2 : nodes.length - 1;
+    if (from > maxIdx || to > maxIdx) { toast("The last box ends the stream: only the steps before it can be reordered."); draw(); return; }
+    const L = [...nodes]; const [m] = L.splice(from, 1); L.splice(to, 0, m);
+    const ch = new Map();
+    const orders = nodes.map((x) => Number(x.Order)).sort((a, b) => a - b);
+    const exitNext = lastFixed ? null : nodes[nodes.length - 1].Next;
+    L.forEach((x, i) => put(ch, x.Id, { Order: String(orders[i]), ...(x.Kind === "action" ? { Next: i < L.length - 1 ? L[i + 1].Id : exitNext } : {}) }));
+    if (L[0].Id !== nodes[0].Id) for (const [id, k] of linkersTo(nodes[0].Id)) if (!st.includes(id)) put(ch, id, { [k]: L[0].Id });
+    patchMany(ch, `reorder ${st[0]} stream`);
+  }
+
+  function insertAfter(n) {
+    const d = schema(cv.file, cv.type);
+    const all = (parsed(cv.file).types[cv.type]?.records || []).map((r) => flatten(r));
+    const base = cv.fixed.Flow ? `${cv.fixed.Flow}-new` : "new";
+    let i = 1; while (all.some((r) => r.Id === `${base}-${i}`)) i++;
+    const id = `${base}-${i}`;
+    const order = Math.max(0, ...all.map((r) => Number(r.Order) || 0)) + 1;
+    const fields = { Id: id, ...cv.fixed, Kind: "action", Order: String(order), Title: "New step", Next: n.Next };
+    selected = id;
+    patchMany(new Map([[n.Id, { Next: id }]]), `insert step after ${n.Id}`, (t) => insertRecord(t, n.Id, fields, words(d, "%allowed")));
+  }
+
+  function deleteAndJoin(n) {
+    const ch = new Map();
+    for (const [id, k] of linkersTo(n.Id)) put(ch, id, { [k]: n.Next });
+    selected = n.Next || null;
+    patchMany(ch, `delete ${n.Id} and join up`, (t) => deleteRecord(t, n.Id));
   }
 
   function setFields(n, changes, note) {
@@ -432,7 +576,7 @@ export function editorView(app) {
   }
 
   // ---- Right panel: every field the schema allows, for the selected box ----
-  function inspector(nodes, warn, incoming = new Map(), goTo = () => {}) {
+  function inspector(nodes, warn, incoming = new Map(), goTo = () => {}, streamOf = new Map()) {
     const n = nodes.find((x) => x.Id === selected);
     if (!n) return el("aside", { class: "ed-panel" },
       el("h2", {}, "Editor"),
@@ -494,6 +638,14 @@ export function editorView(app) {
       change(cv.file, (t) => deleteRecord(t, n.Id), `delete ${n.Id}`);
     });
     const wn = warn.by[n.Id] || [];
+    const s = streamOf.get(n.Id);
+    const streamNote = s ? el("p", { class: "note" }, `Step ${s.i + 1} of ${s.st.length} in a stream. Drag it up or down in the frame to reorder.`) : null;
+    const ins = n.Kind === "action" ? (() => { const b = el("button", { type: "button", class: "act" }, "+ Insert step after"); b.addEventListener("click", () => insertAfter(n)); return b; })() : null;
+    const join = n.Kind === "action" && n.Next ? (() => {
+      const b = el("button", { type: "button", class: "act danger" }, "Delete and join up");
+      b.title = `Links into ${n.Id} will go to ${n.Next}`;
+      b.addEventListener("click", () => { if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again: delete and join up"; return; } deleteAndJoin(n); });
+      return b; })() : null;
     const from = incoming.get(n.Id) || [];
     const fromList = from.length ? el("p", { class: "note ed-from" }, "Comes from: ", ...from.flatMap((x, i) => {
       const b = el("button", { type: "button", class: "linkish inline" }, `${x.from} (${LINK_LABEL[x.k]})`);
@@ -502,6 +654,7 @@ export function editorView(app) {
     })) : null;
     return el("aside", { class: "ed-panel" },
       el("h2", {}, n.Title || n.Id),
+      streamNote,
       fromList,
       wn.length ? el("ul", { class: "ed-node-warn" }, ...wn.map((w) => el("li", {}, w.replace(/^\S+ \S+: /, "⚠ ")))) : null,
       el("label", { class: "field" }, el("span", {}, "Id (renaming updates links to it)"), idInput),
@@ -510,7 +663,7 @@ export function editorView(app) {
         n.Phase === "now" ? el("a", { href: `#/urgent/${n.Flow}/${n.Id}`, class: "act" }, "Open screen") : null,
         n.Phase === "after" ? el("a", { href: `#/after/${n.Flow}/${n.Id}`, class: "act" }, "Open screen") : null,
         cv.file === "triage.rec" ? el("a", { href: `#/unsure/${n.Id}`, class: "act" }, "Open screen") : null,
-        del));
+        ins, join, del));
   }
 
   addEventListener("keydown", function onKey(e) {
