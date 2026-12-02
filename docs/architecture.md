@@ -55,7 +55,7 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 | `#/after`, `#/after/<flow>`, `#/after/<flow>/<item>` | After menu, tree, item screen |
 | `#/log`, `#/log/<id>` | Logbook, one log |
 | `#/send`, `#/send/log/<id>`, `#/send/topic/<id>`, `#/send/item/<flow>/<item>[/<log>]` | Send screen |
-| `#/saved`, `#/about`, `#/bike` | Saved list, About, My bike |
+| `#/saved`, `#/about`, `#/details` (alias `#/bike`) | Saved list, About, My details (me + bike) |
 
 ## Flows (`data/urgent.rec`, `Step` records)
 
@@ -81,11 +81,14 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 | `dryPending` | sessionStorage | A dry run waiting to start (Urgent help glows) |
 | `saved` | localStorage | Starred items (`link:<id>`, `toilet:<id>`) |
 | `bike` | localStorage | My bike details (make, model, colour, serial, own code, notes) |
-| `me` | localStorage | Name/contact for the Send screen, only if the rider ticks "Remember" |
+| `me` | localStorage | My details: name, contact, language, platform (fills Send) |
 | `theme` | localStorage | Day/night choice |
 | `installHideUntil` | localStorage | When to show the install card again |
 
-Log entries are append-only: `{ t, text }` plus optional `check`, `step`, `done`/`undone`, `lat`/`lon`.
+Log entries are append-only: `{ t, text }` plus optional `check`, `step`, `done`/`undone`, `lat`/`lon`,
+`prepared`/`to` (message generated) and `sent` (rider confirmed; points at the `prepared` id).
+Urgent flows always log; non-urgent screens create a log only when the rider acts. A log with
+`flow: "general"` ("Messages sent") holds messages not tied to a flow.
 Starting a real log calls `navigator.storage.persist()`.
 
 ## Offline and install

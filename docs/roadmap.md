@@ -16,7 +16,7 @@ to a rider standing next to their bike.
 - [x] **Send**: structured message to the Hub (contact form) or TWU Vic/Tas (email), or any app; sends
       are logged.
 - [x] **Saved list**, offline, installable with an install prompt.
-- [x] **My bike**: details saved on the phone (make, model, colour, serial, own code) with Victoria
+- [x] **My bike** (now part of My details): details saved on the phone (make, model, colour, serial, own code) with Victoria
       Police tips; **"My bike was stolen"** flow: force or danger? → 000, else report (details ready to
       read out or copy, Police Assistance Line, online report, TIS); after: insurer, Hub or union.
 - [x] **"An order or item was stolen"**: danger? → don't chase, get safe, 000; tell the platform in
@@ -28,6 +28,10 @@ to a rider standing next to their bike.
       request from the guide answers ("My situation: …"), no log needed.
 - [x] **More recipients**: TAC (email), Fair Work Commission (email), Fair Work Ombudsman (online enquiry),
       each suggested first on the matching item, with "Or call".
+- [x] **Log model**: urgent always logs. Non-urgent logs only when the rider acts: a message is logged as
+      "Prepared" when generated and "Sent" when the rider confirms (prompt on Send, or "I've sent this" in
+      the log); sent ticks e.g. "Contacted the union".
+- [x] **My details** on home: Me (name, contact, language, platform) and My bike; fills Send and theft reports.
 - [x] **Dry run from home**: the real Urgent help button glows with "Press me".
 - [x] **Real cases** under each after list (`data/cases.rec`): FWC deactivation decisions (won, won
       despite reactivation, dismissed on the 6-month test), a TAC car-dooring case, the ABC's HungryPanda

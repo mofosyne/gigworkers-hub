@@ -281,3 +281,7 @@ a.btn { display: flex; align-items: center; justify-content: center; min-height:
 
 .sugg { margin-left: .5rem; padding: .05rem .45rem; border-radius: 1rem; background: #15803d; color: #fff;
         font-style: normal; font-size: .75rem; font-weight: 500; vertical-align: .1rem; }
+
+.sentcard { margin: .5rem 0 1rem; padding: .9rem 1rem; border: 2px solid var(--ink); border-radius: .75rem; }
+.sentcard strong { display: block; font-size: 1.1rem; font-weight: 500; }
+.act.small { margin-top: .35rem; padding: .35rem .7rem; font-size: .9rem; }

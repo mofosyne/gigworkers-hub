@@ -119,10 +119,17 @@ function home(d) {
     el("a", { href: "#/after", class: "aftercard" },
       el("span", {}, el("strong", {}, "After an incident"), el("small", {}, "Claims, insurance, deactivation, pay")),
       el("span", { class: "chev", "aria-hidden": "true" }, "›")),
-    el("a", { href: "#/bike", class: "aftercard" },
-      el("span", {}, el("strong", {}, "My bike"),
-        el("small", {}, BIKE_FIELDS.some(([k]) => getBike()[k]) ? "Details saved. Ready if it's stolen." : "Save its details now, in case it's stolen")),
-      el("span", { class: "chev", "aria-hidden": "true" }, "›")),
+    (() => {
+      const meOk = Boolean(getMe().name || getMe().contact);
+      const bikeOk = BIKE_FIELDS.some(([k]) => getBike()[k]);
+      const status = meOk && bikeOk ? "Your details and bike are saved."
+        : meOk ? "Saved: you. Add your bike, in case it's stolen."
+        : bikeOk ? "Saved: your bike. Add your name and contact."
+        : "Your contact and bike details, for messages and theft reports";
+      return el("a", { href: "#/details", class: "aftercard" },
+        el("span", {}, el("strong", {}, "My details"), el("small", {}, status)),
+        el("span", { class: "chev", "aria-hidden": "true" }, "›"));
+    })(),
     el("p", { class: "lead" }, "What do you need help with?"),
     el("nav", { class: "tiles", "aria-label": "Topics" },
       ...TOPICS.map((t) => el("a", { href: `#/${t.id}`, class: "tile" }, icon(t.id), t.label))),
@@ -176,6 +183,17 @@ function openLogFor(flowId) {
     && Date.now() - Date.parse(l.started) < 30 * 864e5);
   if (recent) { setActive(recent.id); return recent; }
   return createLog(flowId, false);
+}
+
+// Confirm a prepared message was sent: adds "Sent …" and ticks any
+// checklist items the organisation covers (e.g. TWU -> "Contacted the union").
+function markSent(logId, preparedId, to, ticks = []) {
+  const log = getLogs().find((l) => l.id === logId);
+  if (!log || log.entries.some((e) => e.sent === preparedId)) return;
+  const t = now();
+  const extra = ticks.filter((id) => data.checks.some((c) => c.Id === id && c.Flow === log.flow)
+    && !log.entries.some((e) => e.check === id)).map((id) => ({ t, text: data.checks.find((c) => c.Id === id).Text, check: id }));
+  appendEntries(logId, [{ t, text: `Sent the message to ${to}`, sent: preparedId }, ...extra]);
 }
 
 // The log for a flow if one is already open (no new log).
@@ -463,13 +481,14 @@ function afterItem(d, f, n) {
 // ---- Resume banner on every other screen while a log is open ----
 function openLog() {
   const a = getActive();
-  if (a) return a;
-  return getLogs().find((l) => !l.practice && !l.closed && Date.now() - Date.parse(l.started) < 30 * 864e5) || null;
+  if (a && a.flow !== "general") return a;
+  return getLogs().find((l) => !l.practice && !l.closed && l.flow !== "general"
+    && Date.now() - Date.parse(l.started) < 30 * 864e5) || null;
 }
 
 function resumeBanner() {
   const log = openLog();
-  if (!log) return null;
+  if (!log || log.flow === "general") return null; // no flow to resume
   const f = flowById(log.flow);
   const to = log.at || (hasNow(log.flow) ? `#/urgent/${log.flow}` : `#/after/${log.flow}`);
   return el("a", { href: to, class: `resume${log.practice ? " practice" : ""}` },
@@ -695,7 +714,7 @@ function deleteLog(id, goTo = "#/log") {
 const fmtTime = (iso) => new Date(iso).toLocaleString("en-AU",
   { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const mapHref = (e) => `https://www.google.com/maps?q=${e.lat},${e.lon}`;
-const flowLabel = (f) => (FLOWS.find((x) => x.id === f) || {}).label || "Log";
+const flowLabel = (f) => (f === "general" ? "Messages sent" : (FLOWS.find((x) => x.id === f) || {}).label || "Log");
 
 function logAsText(log) {
   const rule = data.deadlines.find((x) => x.Flow === log.flow);
@@ -857,6 +876,12 @@ function logView(log) {
     el("ol", { class: "log" }, ...log.entries.map((e) => el("li", {},
       el("time", { datetime: e.t }, fmtTime(e.t)),
       el("span", {}, e.text),
+      e.prepared && !log.entries.some((x) => x.sent === e.prepared) ? (() => {
+        const b = el("button", { type: "button", class: "act small" }, "I've sent this");
+        const r = data.recipients.find((x) => x.Name === e.to);
+        b.addEventListener("click", () => { markSent(log.id, e.prepared, e.to, (r && r.Ticks) || []); render(data, { keepScroll: true }); });
+        return b;
+      })() : null,
       e.lat ? el("a", { href: mapHref(e), rel: "noopener" }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`) : null))),
     el("p", { class: "note" }, "Tip: take photos with your camera too. This log is saved on this phone only; share it to keep a copy."),
     el("div", { class: "acts" }, del),
@@ -1012,8 +1037,8 @@ function sendView(ctx) {
     const r = recipient();
     preview.textContent = `Subject: ${subjectFor(ctx, r)}\n\n${buildMessage(ctx, f, r)}`;
     drawSend();
-    if (remember.checked) saveMe({ name: f.name, contact: f.contact, lang: f.lang, platform: f.platform });
-    else saveMe({});
+    // Ticked: keep My details in step with this form. Unticked: leave My details alone.
+    if (remember.checked) saveMe({ ...getMe(), name: f.name, contact: f.contact, lang: f.lang, platform: f.platform });
   };
   who.addEventListener("change", draw);
   for (const x of [name, contact, lang, platform, need, message, remember]) {
@@ -1035,24 +1060,52 @@ function sendView(ctx) {
   };
   // Sending from a log adds an entry (and ticks any checklist items the
   // organisation covers). We can't see the other app, so it says "opened".
-  const logSend = (what, r) => {
-    if (!ctx.log) return;
-    const log = getLogs().find((l) => l.id === ctx.log.id);
-    if (!log) return;
-    const now = new Date().toISOString();
-    const ticks = ((r && r.Ticks) || []).filter((id) => data.checks.some((c) => c.Id === id && c.Flow === log.flow)
-      && !log.entries.some((e) => e.check === id));
-    const entries = [{ t: now, text: what }, ...ticks.map((id) =>
-      ({ t: now, text: data.checks.find((c) => c.Id === id).Text, check: id }))];
-    saveLogs(getLogs().map((l) => (l.id === log.id ? { ...l, entries: [...l.entries, ...entries] } : l)));
+  // Two log moments. "Prepared": when the message is generated (Send, Copy,
+  // Share). "Sent": only when the rider confirms they sent it, because the
+  // other app can't be seen. With no log yet, preparing starts one (for the
+  // item's flow, or a "Messages sent" log) and records the situation first.
+  let lastPrepared = null; // { logId, id, to, ticks }
+  const sentCard = el("div", { class: "sentcard", hidden: "" });
+  const logSend = (how, r) => {
+    let log = ctx.log ? getLogs().find((l) => l.id === ctx.log.id) : null;
+    const t = new Date().toISOString();
+    const first = [];
+    if (!log) {
+      log = openLogFor(ctx.flow ? ctx.flow.id : "general");
+      if (ctx.item) first.push({ t, text: `Asking about: ${ctx.item.Title}`, step: ctx.item.Id });
+      if (ctx.topic) first.push({ t, text: `Question about: ${ctx.topic.label}` });
+      for (const x of ctx.answers || []) first.push({ t, text: `${x.q} ${x.a}` });
+      ctx.log = log; // later actions on this screen add to the same log
+    }
+    const to = r ? r.Name : "someone";
+    const id = `${t}-${Math.random().toString(36).slice(2, 6)}`;
+    appendEntries(log.id, [...first, { t, text: `Prepared a message for ${to} (${how})`, prepared: id, to }]);
+    lastPrepared = { logId: log.id, id, to, ticks: (r && r.Ticks) || [] };
+    drawSentCard();
+  };
+  const drawSentCard = () => {
+    if (!lastPrepared) return;
+    const yes = el("button", { type: "button", class: "btn" }, "Yes, I sent it");
+    const later = el("button", { type: "button", class: "act" }, "Not yet");
+    yes.addEventListener("click", () => {
+      markSent(lastPrepared.logId, lastPrepared.id, lastPrepared.to, lastPrepared.ticks);
+      sentCard.replaceChildren(el("p", { class: "called" }, `✓ Logged as sent to ${lastPrepared.to}`));
+    });
+    later.addEventListener("click", () => {
+      sentCard.replaceChildren(el("p", { class: "note" }, "OK. When you've sent it, tap \"I've sent this\" in your log."));
+    });
+    sentCard.hidden = false;
+    sentCard.replaceChildren(el("strong", {}, `Did you send it to ${lastPrepared.to}?`),
+      el("p", { class: "note" }, "We can't see the other app, so tell us once it's gone."),
+      el("div", { class: "acts" }, yes, later));
   };
 
   sendBtn.addEventListener("click", async () => {
     const r = recipient();
     const subject = subjectFor(ctx, r);
     const body = buildMessage(ctx, current(), r);
-    if (r) logSend(r.Kind === "email" ? `Opened email to ${r.Name}` : `Copied and opened the ${r.Name} contact form`, r);
-    else logSend("Shared the log");
+    if (r) logSend(r.Kind === "email" ? "opened your email app" : "copied, opened their contact form", r);
+    else logSend("shared", null);
     if (!r) {
       try { if (navigator.share) await navigator.share({ title: subject, text: `${subject}\n\n${body}` }); else toast((await copyText()) ? "Copied" : "Couldn't copy"); } catch (e) {}
     } else if (r.Kind === "email") {
@@ -1066,7 +1119,7 @@ function sendView(ctx) {
 
   const share = el("button", { type: "button", class: "act share" }, icon("share"), "Share…");
   share.addEventListener("click", async () => {
-    logSend("Shared the log");
+    logSend("shared", recipient());
     try {
       if (navigator.share) await navigator.share({ title: subjectFor(ctx, recipient()), text: preview.textContent });
       else toast((await copyText()) ? "Copied" : "Couldn't copy");
@@ -1075,7 +1128,7 @@ function sendView(ctx) {
   const copy = el("button", { type: "button", class: "act" }, "Copy");
   copy.addEventListener("click", async () => {
     const ok = await copyText();
-    if (ok) logSend("Copied the log to send");
+    if (ok) logSend("copied", recipient());
     toast(ok ? "Copied" : "Couldn't copy");
   });
 
@@ -1087,9 +1140,9 @@ function sendView(ctx) {
     who,
     field("First name", name), field("Best phone or WhatsApp", contact), field("Language you prefer", lang),
     field("Platform", platform), field("What you need", need), field("What happened, or your question", message),
-    el("label", { class: "check" }, remember, "Remember my name and contact on this phone"),
+    el("label", { class: "check" }, remember, "Save these to My details on this phone"),
     el("h2", {}, "Preview"), preview,
-    sendBtn, callLink,
+    sendBtn, callLink, sentCard,
     el("div", { class: "acts" }, share, copy),
     el("p", { class: "note" }, "Share sends it to any app: email, SMS, WhatsApp to one person. Don't post logs in group chats: they include personal details.")];
   draw();
@@ -1109,20 +1162,44 @@ function saveBike(b) {
 }
 const bikeAsText = (b) => ["Stolen bicycle", ...BIKE_FIELDS.filter(([k]) => b[k]).map(([k, label]) => `${label}: ${b[k]}`)].join("\n");
 
-function bikeView(d) {
+// My details: the rider (used to fill Send) and their bike (used to fill a
+// theft report). Saved on this phone as they type.
+function detailsView(d) {
+  const me = getMe();
+  const meField = (k, label, attrs = {}) => {
+    const inp = el("input", { type: "text", value: me[k] || "", ...attrs });
+    inp.addEventListener("input", () => saveMe({ ...getMe(), [k]: inp.value.trim() }));
+    return el("label", { class: "field" }, el("span", {}, label), inp);
+  };
+  const plat = el("select", {}, ...["", ...PLATFORMS].map((o) => el("option", { value: o }, o || "(choose)")));
+  plat.value = me.platform || "";
+  plat.addEventListener("change", () => saveMe({ ...getMe(), platform: plat.value }));
+
   const b = getBike();
-  const inputs = BIKE_FIELDS.map(([k, label]) => {
+  const bikeInputs = BIKE_FIELDS.map(([k, label]) => {
     const inp = el("input", { type: "text", value: b[k] || "" });
     inp.addEventListener("input", () => { saveBike({ ...getBike(), [k]: inp.value.trim() }); });
     return el("label", { class: "field" }, el("span", {}, label), inp);
   });
-  return [back(), el("h1", {}, "My bike"),
-    el("p", { class: "lead-sm" }, "Save these now, so a theft report takes a minute. Kept on this phone only."),
-    ...inputs,
-    el("p", { class: "note" }, "Saved as you type. Tip: also keep a photo of your bike in your camera roll."),
-    el("h2", {}, "Be ready"),
+  const clear = el("button", { type: "button", class: "act danger" }, "Clear my details");
+  clear.addEventListener("click", () => {
+    if (!clear.dataset.armed) { clear.dataset.armed = "1"; clear.textContent = "Tap again to clear"; return; }
+    saveMe({}); saveBike({}); render(data); toast("Cleared");
+  });
+  return [back(), el("h1", {}, "My details"),
+    el("p", { class: "lead-sm" }, "Fill these in once, so messages and reports take a minute. Kept on this phone only; saved as you type."),
+    el("h2", { id: "me" }, "Me"),
+    meField("name", "First name", { autocomplete: "given-name" }),
+    meField("contact", "Best phone or WhatsApp", { autocomplete: "tel", inputmode: "tel" }),
+    meField("lang", "Language you prefer", { placeholder: "e.g. English, 中文" }),
+    el("label", { class: "field" }, el("span", {}, "Main platform"), plat),
+    el("h2", { id: "bike" }, "My bike"),
+    ...bikeInputs,
+    el("p", { class: "note" }, "Tip: also keep a photo of your bike in your camera roll."),
+    el("h3", {}, "Be ready"),
     el("ul", { class: "tips" }, ...d.tips.sort((x, y) => x.Order - y.Order).map((t) => el("li", {}, t.Text))),
-    el("p", { class: "note" }, "From ", el("a", { href: "https://www.police.vic.gov.au/bike-theft", rel: "noopener" }, "Victoria Police: bike theft"), ", checked 2 Dec 2026.")];
+    el("p", { class: "note" }, "From ", el("a", { href: "https://www.police.vic.gov.au/bike-theft", rel: "noopener" }, "Victoria Police: bike theft"), ", checked 2 Dec 2026."),
+    el("div", { class: "acts" }, clear)];
 }
 
 // On the theft report step: the saved details, ready to read out or copy.
@@ -1132,7 +1209,7 @@ function bikeReportBlock(log) {
   if (!has) {
     return el("div", { class: "bikebox" }, el("strong", {}, "No bike details saved"),
       el("span", {}, "Add what you know now: make, model, colour, serial number."),
-      el("a", { href: "#/bike", class: "act" }, "Add bike details"));
+      el("a", { href: "#/details", class: "act" }, "Add bike details"));
   }
   const where = log && [...log.entries].reverse().find((e) => e.check === "theft-where");
   const text = bikeAsText(b) + (where ? `\n${where.text}` : "");
@@ -1142,7 +1219,7 @@ function bikeReportBlock(log) {
   });
   return el("div", { class: "bikebox" }, el("strong", {}, "Your bike"),
     el("pre", { class: "preview" }, text),
-    el("div", { class: "acts" }, copy, el("a", { href: "#/bike", class: "act" }, "Edit")));
+    el("div", { class: "acts" }, copy, el("a", { href: "#/details", class: "act" }, "Edit")));
 }
 
 // ---- Router ----
@@ -1172,7 +1249,7 @@ function render(d, { keepScroll = false } = {}) {
     : logId ? logView(getLogs().find((l) => l.id === logId))
     : id === "urgent" ? urgentMenu()
     : id === "after" ? afterMenu()
-    : id === "bike" ? bikeView(d)
+    : id === "details" || id === "bike" ? detailsView(d)
     : phase === "urgent" && f && node ? nowScreen(d, f, node)
     : phase === "urgent" && f ? nowStart(d, f)
     : phase === "after" && f && node && node.Kind === "question" ? afterQuestion(d, f, node)
