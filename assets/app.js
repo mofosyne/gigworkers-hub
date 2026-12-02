@@ -761,10 +761,26 @@ function sendView(ctx) {
     sendBtn.textContent = !r ? "Share…" : r.Kind === "email" ? `Email ${r.Name}` : `Copy and open ${r.Name} form`;
     sendBtn.hidden = false;
   };
+  // Sending from a log adds an entry (and ticks any checklist items the
+  // organisation covers). We can't see the other app, so it says "opened".
+  const logSend = (what, r) => {
+    if (!ctx.log) return;
+    const log = getLogs().find((l) => l.id === ctx.log.id);
+    if (!log) return;
+    const now = new Date().toISOString();
+    const ticks = ((r && r.Ticks) || []).filter((id) => data.checks.some((c) => c.Id === id && c.Flow === log.flow)
+      && !log.entries.some((e) => e.check === id));
+    const entries = [{ t: now, text: what }, ...ticks.map((id) =>
+      ({ t: now, text: data.checks.find((c) => c.Id === id).Text, check: id }))];
+    saveLogs(getLogs().map((l) => (l.id === log.id ? { ...l, entries: [...l.entries, ...entries] } : l)));
+  };
+
   sendBtn.addEventListener("click", async () => {
     const r = recipient();
     const subject = subjectFor(ctx, r);
     const body = buildMessage(ctx, current(), r);
+    if (r) logSend(r.Kind === "email" ? `Opened email to ${r.Name}` : `Copied and opened the ${r.Name} contact form`, r);
+    else logSend("Shared the log");
     if (!r) {
       try { if (navigator.share) await navigator.share({ title: subject, text: `${subject}\n\n${body}` }); else toast((await copyText()) ? "Copied" : "Couldn't copy"); } catch (e) {}
     } else if (r.Kind === "email") {
@@ -778,13 +794,18 @@ function sendView(ctx) {
 
   const share = el("button", { type: "button", class: "act share" }, icon("share"), "Share…");
   share.addEventListener("click", async () => {
+    logSend("Shared the log");
     try {
       if (navigator.share) await navigator.share({ title: subjectFor(ctx, recipient()), text: preview.textContent });
       else toast((await copyText()) ? "Copied" : "Couldn't copy");
     } catch (e) {}
   });
   const copy = el("button", { type: "button", class: "act" }, "Copy");
-  copy.addEventListener("click", async () => toast((await copyText()) ? "Copied" : "Couldn't copy"));
+  copy.addEventListener("click", async () => {
+    const ok = await copyText();
+    if (ok) logSend("Copied the log to send");
+    toast(ok ? "Copied" : "Couldn't copy");
+  });
 
   const title = ctx.log ? "Send this log" : ctx.topic ? `Ask about ${ctx.topic.label}` : "Send a message";
   const backTo = ctx.log ? `#/log/${ctx.log.id}` : ctx.topic ? `#/${ctx.topic.id}` : "#/";
@@ -844,7 +865,7 @@ async function main() {
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
       load("urgent.rec", "Step"), load("urgent.rec", "Deadline"), load("urgent.rec", "Check"),
-      load("recipients.rec", "Recipient"),
+      load("recipients.rec", "Recipient", ["Ticks"]),
     ]);
     const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients };
     data = d;

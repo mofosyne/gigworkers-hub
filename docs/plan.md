@@ -22,7 +22,8 @@
   steps). Choosing one starts the log if none is running, records the choice, and opens a dedicated
   step screen (call, links, "Already called", "Anything else?"). Logging can't be forgotten.
 - **Send screen** (`data/recipients.rec`): pick who it's for first; message opens with "To:" and that
-  org's greeting, subject starts with its tag, ends "Thanks, <name>". Structured for staff (subject with type and days
+  org's greeting, subject starts with its tag, ends "Thanks, <name>". Sending from a log is logged ("Opened email to TWU…", "Copied and opened the
+  Hub contact form", "Shared the log") and ticks items the org covers (`Ticks`, e.g. TWU → "Contacted the union"). Structured for staff (subject with type and days
   left, name, best contact, language, platform, what I need, deadline, message, full log). Send to the
   Hub (copies, opens its contact form), TWU Vic/Tas (opens email app), or Share/Copy to any app. The
   app never sends by itself. From a log, a topic screen, or "Send a message" on home. Name/contact

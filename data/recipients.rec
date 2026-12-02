@@ -11,7 +11,8 @@
 %doc: An organisation that can receive a message.
 %key: Id
 %mandatory: Id Name Kind Source Checked
-%allowed: Id Name Kind Url Email Phone Greeting Tag Note Source Checked
+%allowed: Id Name Kind Url Email Phone Greeting Tag Ticks Note Source Checked
+%doc: Ticks: checklist items (data/urgent.rec Check ids) ticked when a log is sent here. May repeat.
 %doc: Greeting opens the message; Tag goes at the start of the subject line.
 %type: Kind enum form email
 %type: Checked date
@@ -33,6 +34,7 @@ Kind: email
 Email: info@twu.asn.au
 Greeting: Hi TWU Victoria/Tasmania,
 Tag: Gig worker – food delivery
+Ticks: deact-union
 Phone: 1300727614
 Note: Union branch for Victoria and Tasmania. Opens your email app.
 Source: https://www.twu.com.au/contact/
