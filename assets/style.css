@@ -430,8 +430,8 @@ a.item.out strong::after { content: " ↗"; }
 
 /* Review page on desktop: full width, details panel beside each map */
 @media (min-width: 900px) {
-  body[data-route="review"] main { max-width: 96rem; padding: 1.5rem 2rem 3rem; }
-  body[data-route="review"] .bar-in { max-width: 96rem; }
+  body[data-route="review"] main { max-width: none; padding: 1.5rem 2rem 3rem; }
+  body[data-route="review"] .bar-in { max-width: none; }
   body[data-route="review"] .lead-sm { max-width: 46rem; }
   .smap { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem; align-items: start; }
   .smap-scroll { max-height: 80vh; }
@@ -485,3 +485,13 @@ body[data-route="edit"] .bar-in { max-width: none; }
 .ed-panel .act.small { margin-top: .3rem; }
 .ed-node-warn { margin: 0 0 .75rem; padding-left: 1.1rem; color: #b45309; font-size: .95rem; }
 .act.danger { border-color: #b91c1c; color: #b91c1c; }
+
+/* Desktop maps: room for the whole title, smaller side panel */
+@media (min-width: 900px) {
+  .smap { grid-template-columns: minmax(0, 1fr) 20rem; }
+  .smap-box { font-size: .95rem; padding: .5rem .65rem; }
+  .smap-box > span:not(.ed-port) { -webkit-line-clamp: 4; }
+  .smap-label { font-size: 12px; }
+  .smap-panel:has(> p.note:only-child) { padding: .6rem .75rem; }
+}
+.ed-box > span:not(.ed-port) { -webkit-line-clamp: 4; }

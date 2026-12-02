@@ -522,6 +522,8 @@ async def review_wide_on_desktop(c):
     m = await c.pg.locator(".smap-scroll").first.bounding_box()
     p = await c.pg.locator(".smap-panel").first.bounding_box()
     assert p["x"] > m["x"] + m["width"] - 1, "panel should be beside the map"
+    clipped = await c.pg.evaluate("[...document.querySelectorAll('.smap-box > span')].filter(s => s.scrollHeight > s.clientHeight + 1).map(s => s.parentElement.dataset.id)")
+    assert not clipped, f"box titles cut off on desktop: {clipped}"
     await c.go()
     await c.pg.wait_for_selector(".tile")
     assert (await c.pg.locator("main").bounding_box())["width"] < 600, "home should stay a narrow column"

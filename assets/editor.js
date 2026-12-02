@@ -11,7 +11,7 @@ const LINK_FIELDS = ["Yes", "No", "Unsure", "Next"];
 const LINK_LABEL = { Yes: "Yes", No: "No", Unsure: "Not sure", Next: "Next" };
 const PORT = { Yes: "Y", No: "N", Unsure: "?", Next: "→" };
 const MULTI = { "urgent.rec": ["Checks", "Ready"], "triage.rec": [] };
-const BOX = { w: 176, h: 80, gx: 64, gy: 26, pad: 24 };
+const BOX = { w: 232, h: 104, gx: 84, gy: 30, pad: 24 };
 
 // ---- Recfile text edits: find a record's block of lines and rewrite it ----
 

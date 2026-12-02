@@ -1435,7 +1435,10 @@ const DATA_FILES = [
 //   key: unique id for this map; roots: first ids; get(id) -> node;
 //   edges(n) -> [[targetId, label, cls]]; details(n) -> panel contents.
 //   tree: true puts each root beside its first child (group -> items). ----
-const MAP = { w: 168, h: 76, gx: 56, gy: 22, pad: 12 };
+// Bigger boxes on a computer screen, where there's room for the full text.
+const MAP = matchMedia("(min-width: 900px)").matches
+  ? { w: 232, h: 104, gx: 68, gy: 28, pad: 16 }
+  : { w: 168, h: 76, gx: 56, gy: 22, pad: 12 };
 const LINKS = [["Yes", "Yes"], ["No", "No"], ["Unsure", "Not sure"], ["Next", "Next"]];
 const linkEdges = (n) => LINKS.filter(([k]) => n[k]).map(([k, label]) => [n[k], label, `e-${k}`]);
 
@@ -1490,10 +1493,13 @@ function storyMap({ key, roots, get, edges, details, tree = false }) {
       let d, lx, ly;
       if (b.x > a.x) {
         const x1 = a.x + MAP.w, y1 = a.y + MAP.h / 2, x2 = b.x, y2 = b.y + MAP.h / 2, mx = (x1 + x2) / 2;
-        d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; lx = mx; ly = (y1 + y2) / 2 - 4;
+        d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+        const t = 0.3, u = 1 - t; // point on the curve near its start
+        lx = u * u * u * x1 + 3 * u * u * t * mx + 3 * u * t * t * mx + t * t * t * x2;
+        ly = u * u * u * y1 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y2 - 5;
       } else if (b.x === a.x) {
         const x = a.x + MAP.w, y1 = a.y + MAP.h * 0.7, y2 = b.y + MAP.h * 0.3, bx = x + MAP.gx * 0.8;
-        d = `M${x},${y1} C${bx},${y1} ${bx},${y2} ${x},${y2}`; lx = x + MAP.gx * 0.6; ly = (y1 + y2) / 2;
+        d = `M${x},${y1} C${bx},${y1} ${bx},${y2} ${x},${y2}`; lx = x + MAP.gx * 0.62; ly = (y1 + y2) / 2 + 4;
       } else {
         const x1 = a.x + MAP.w / 2, y1 = a.y + MAP.h, x2 = b.x + MAP.w / 2, y2 = b.y + MAP.h, low = H - 10;
         d = `M${x1},${y1} C${x1},${low} ${x2},${low} ${x2},${y2}`; lx = (x1 + x2) / 2; ly = low - 4;
