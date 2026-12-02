@@ -19,6 +19,12 @@ to a rider standing next to their bike.
 - [x] **My bike**: details saved on the phone (make, model, colour, serial, own code) with Victoria
       Police tips; **"My bike was stolen"** flow: force or danger? → 000, else report (details ready to
       read out or copy, Police Assistance Line, online report, TIS); after: insurer, Hub or union.
+- [x] **"An order or item was stolen"**: danger? → don't chase, get safe, 000; tell the platform in
+      writing (order number, screenshots); report to police; after: dispute withheld pay within 14 days
+      (countdown starts when the rider enters the date), union, JobWatch.
+- [x] **Real cases** under each after list (`data/cases.rec`): FWC deactivation decisions (won, won
+      despite reactivation, dismissed on the 6-month test), a TAC car-dooring case, the ABC's HungryPanda
+      deductions report. No names; source and date on each.
 - [x] Data in recfiles with sources; CI validation; GitHub Pages deploy.
 
 ## Stage 2: Pilot with the Hub
@@ -45,8 +51,7 @@ Needs answers from the Hub (questions below).
 
 ## Later
 
-- [ ] **Stolen orders** (food taken mid-delivery): no official guidance found yet. Add once the Hub
-      or an official source says what riders should do (see question 7).
+- [ ] A real case for bike theft (none found yet that's published and suitable).
 - [ ] More "near me": drinking fountains (City of Melbourne open data); rest spots from worker reports
       (`map.rec`, `Confidence: high` only); a small map view (list stays primary).
 - [ ] Logbook photos (on the phone, IndexedDB) and export as PDF.
@@ -67,8 +72,10 @@ Needs answers from the Hub (questions below).
    riders' messages and logs should go?
 6. **Menulog and HungryPanda.** Do riders know what injury cover those apps have now? We couldn't find an
    official page yet.
-7. **Stolen orders.** When food is stolen mid-delivery (e.g. the HungryPanda cases in the news), what
-   should riders do: report to police, to the platform, keep evidence? Is there advice the Hub trusts?
+7. **Stolen orders.** We've built a flow (don't chase; tell the platform in writing; report to police;
+   dispute withheld pay within 14 days). Does it match what the Hub tells riders? Anything to add?
+8. **A place to rest?** The ABC (10 Nov 2026) says the Hub offers rest and refreshments on Elizabeth
+   Street, but gigworkers.org.au says the physical Hub closed in July 2025. Which is current?
 
 ## Observations
 
@@ -81,4 +88,9 @@ Needs answers from the Hub (questions below).
   published email or phone.
 - **Police Assistance Line** isn't for emergencies or crashes where someone was injured (per Victoria
   Police); injury crashes without police attending must be reported at a police station.
+- **Conflicting reports on the Hub space**: the ABC (Nov 2026) mentions a rest space on Elizabeth St;
+  gigworkers.org.au says it closed in July 2025 (question 8).
+- **Withheld pay**: under the delivery minimum standards, platforms may withhold pay only for
+  fraudulent conduct and must state the amount; workers have 14 days to dispute (Fair Work Ombudsman).
+  The page doesn't directly address charging riders for stolen orders, so the app doesn't claim either way.
 - gigworkers.org.au disables pinch-zoom (`user-scalable=no`); this page deliberately doesn't.

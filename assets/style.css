@@ -258,3 +258,9 @@ a.btn { display: flex; align-items: center; justify-content: center; min-height:
 .bikebox strong { display: block; font-weight: 500; font-size: 1.1rem; margin-bottom: .3rem; }
 .bikebox > span { display: block; color: var(--muted); margin-bottom: .5rem; }
 .bikebox .preview { margin: .25rem 0 .5rem; }
+
+/* Real cases */
+.cases { margin-top: 1.5rem; }
+.case { border: 1px solid var(--line); border-radius: .6rem; padding: .7rem .9rem; margin-bottom: .5rem; }
+.case summary { font-weight: 500; cursor: pointer; }
+.case p { margin: .5rem 0 0; }

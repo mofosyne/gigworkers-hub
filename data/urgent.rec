@@ -19,7 +19,7 @@
 %allowed: Id Flow Phase Kind Order Parent Title Text Yes No Next Phone PhoneLabel Confirm Url UrlLabel LogCheck Checks Show Source Checked
 %doc: Show: bike puts the rider's saved bike details (My bike) on the screen, ready to read out or copy.
 %type: Show enum bike
-%type: Flow enum hurt deactivated theft
+%type: Flow enum hurt deactivated theft order
 %type: Phase enum now after
 %type: Kind enum question action end group item
 %type: Order int
@@ -383,14 +383,150 @@ UrlLabel: Join the TWU
 Source: https://fooddelivery.twu.com.au/
 Checked: 2026-12-02
 
+# ======== An order or item was stolen: right now ========
+
+Id: q-order-danger
+Flow: order
+Phase: now
+Kind: question
+Order: 1
+Title: Are you in danger, or is the person still there?
+Yes: order-safe
+No: order-platform
+
+Id: order-safe
+Flow: order
+Phase: now
+Kind: action
+Order: 2
+Title: Don't chase. Get safe, then call 000 if you need police now.
+Text: Your safety comes before any order. HungryPanda has said no rider
++ should put their safety at risk to protect orders, and riders won't be
++ penalised for not completing a delivery because of genuine safety
++ concerns.
+Phone: 000
+PhoneLabel: Call 000
+Confirm: yes
+LogCheck: order-called-000
+Next: order-platform
+Source: https://www.abc.net.au/news/2026-11-10/hungrypanda-workers-say-they-must-pay-for-stolen-food/107360956
+Checked: 2026-12-02
+
+Id: order-platform
+Flow: order
+Phase: now
+Kind: action
+Order: 3
+Title: Tell the platform, in writing, and keep a copy.
+Text: Report it through the app or support chat. Note the order number and
++ what happened, and screenshot the messages. If there's a dispute later,
++ it starts with the platform's own process, so a written record matters.
+Checks: order-number
+Checks: order-told-platform
+Checks: order-screenshots
+Next: order-police
+Source: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
+Checked: 2026-12-02
+
+Id: order-police
+Flow: order
+Phase: now
+Kind: action
+Order: 4
+Title: Report the theft to police.
+Text: Theft can be reported to the Police Assistance Line or online (not
++ for emergencies). Ask for a report number. Need an interpreter? Call TIS
++ National on 131 450 and ask for the Police Assistance Line.
+Phone: 131444
+PhoneLabel: Police Assistance Line 131 444
+LogCheck: order-reported-police
+Url: https://www.police.vic.gov.au/police-assistance-line-and-online-reporting
+UrlLabel: Report online
+Checks: order-report-no
+Next: order-end
+Source: https://www.police.vic.gov.au/victoria-police-launch-non-emergency-number-0
+Checked: 2026-12-02
+
+Id: order-end
+Flow: order
+Phase: now
+Kind: end
+Order: 5
+Title: Done for now. Here's what to do if your pay is affected.
+Text: Deductions, disputes and help. Your log carries on.
+
+# ======== An order or item was stolen: after ========
+
+Id: g-order-pay
+Flow: order
+Phase: after
+Kind: group
+Order: 10
+Title: If your pay is withheld or deducted
+
+Id: order-dispute
+Flow: order
+Phase: after
+Kind: item
+Parent: g-order-pay
+Order: 11
+Title: Dispute it within 14 days
+Text: Under the delivery minimum standards, a platform can withhold pay
++ only for fraudulent conduct, and must tell you the amount. You have 14
++ days after being told to dispute it: first through the platform's own
++ process, then the Fair Work Commission can help with mediation. Set the
++ date you were told in your log to see the countdown.
+Checks: order-deduction
+Checks: order-disputed
+Url: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
+UrlLabel: Rules in the delivery order (Fair Work Ombudsman)
+Source: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
+Checked: 2026-12-02
+
+Id: g-order-help
+Flow: order
+Phase: after
+Kind: group
+Order: 20
+Title: Get help
+
+Id: order-union
+Flow: order
+Phase: after
+Kind: item
+Parent: g-order-help
+Order: 21
+Title: Contact the union
+Text: Use Send below to give them your log, including the order number
++ and any deduction.
+Url: https://fooddelivery.twu.com.au/
+UrlLabel: Join the TWU
+Checks: order-told-union
+Source: https://fooddelivery.twu.com.au/
+Checked: 2026-12-02
+
+Id: order-legal
+Flow: order
+Phase: after
+Kind: item
+Parent: g-order-help
+Order: 22
+Title: Free work-rights help in Victoria (JobWatch)
+Url: https://jobwatch.org.au/resources/gig-workers-resource-hub/
+UrlLabel: JobWatch
+Source: https://gigworkers.org.au/Resources
+Checked: 2026-12-02
+
 # ---- Deadlines the logbook counts down ----
 
 %rec: Deadline
 %doc: A time limit that starts from a date the worker enters in a log.
 %key: Id
 %mandatory: Id Flow Days From Title Url Source Checked
-%allowed: Id Flow Days From Title Late Url Source Checked
-%type: Flow enum hurt deactivated
+%allowed: Id Flow Days From Start Title Late Url Source Checked
+%doc: Start: auto starts the countdown from the day the log begins; manual waits until the rider enters the date.
+%type: Start enum auto manual
+%type: Flow enum hurt deactivated theft order
 %type: Days int
 %type: Checked date
 
@@ -398,11 +534,24 @@ Id: fwc-deactivation
 Flow: deactivated
 Days: 21
 From: Date you were deactivated
+Start: auto
 Title: Apply to the Fair Work Commission
 Late: The 21-day limit has passed. Extensions are only granted in
 + exceptional circumstances, so get legal help now.
 Url: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
 Source: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+Checked: 2026-12-02
+
+Id: order-withheld-pay
+Flow: order
+Days: 14
+From: Date you were told pay would be withheld
+Start: manual
+Title: Dispute the withheld pay
+Late: The 14-day window has passed. Get help from the union or JobWatch
++ about what you can still do.
+Url: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
+Source: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
 Checked: 2026-12-02
 
 # ---- Logbook checklist ----
@@ -413,7 +562,7 @@ Checked: 2026-12-02
 %key: Id
 %mandatory: Id Flow Order Text
 %allowed: Id Flow Order Text Ask
-%type: Flow enum hurt deactivated theft
+%type: Flow enum hurt deactivated theft order
 %type: Order int
 %type: Ask enum yes no
 
@@ -530,3 +679,51 @@ Id: theft-told-insurer
 Flow: theft
 Order: 5
 Text: Told my insurer
+
+Id: order-called-000
+Flow: order
+Order: 1
+Text: Called 000
+
+Id: order-number
+Flow: order
+Order: 2
+Text: Order number:
+Ask: yes
+
+Id: order-told-platform
+Flow: order
+Order: 3
+Text: Told the platform in writing
+
+Id: order-screenshots
+Flow: order
+Order: 4
+Text: Screenshotted the messages
+
+Id: order-reported-police
+Flow: order
+Order: 5
+Text: Reported to police
+
+Id: order-report-no
+Flow: order
+Order: 6
+Text: Police report number:
+Ask: yes
+
+Id: order-deduction
+Flow: order
+Order: 7
+Text: Amount withheld or deducted:
+Ask: yes
+
+Id: order-disputed
+Flow: order
+Order: 8
+Text: Disputed it with the platform
+
+Id: order-told-union
+Flow: order
+Order: 9
+Text: Contacted the union

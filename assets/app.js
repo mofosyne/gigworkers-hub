@@ -112,7 +112,7 @@ function home(d) {
   return [
     deadlineReminders(),
     el("a", { href: "#/urgent", class: "urgent" }, icon("urgent"),
-      el("span", {}, "Urgent help", el("small", {}, "Hurt, in a crash, or bike stolen: right now"))),
+      el("span", {}, "Urgent help", el("small", {}, "Hurt, crash, stolen bike or order: right now"))),
     logbookCard(),
     el("a", { href: "#/after", class: "aftercard" },
       el("span", {}, el("strong", {}, "After an incident"), el("small", {}, "Claims, insurance, deactivation, pay")),
@@ -142,6 +142,7 @@ const FLOWS = [
   { id: "hurt", label: "I'm hurt or in a crash", after: "After a crash or injury" },
   { id: "deactivated", label: "I've been deactivated or underpaid", after: "I've been deactivated or underpaid" },
   { id: "theft", label: "My bike was stolen", after: "After a bike theft" },
+  { id: "order", label: "An order or item was stolen", after: "After a stolen order" },
 ];
 const flowById = (id) => FLOWS.find((f) => f.id === id);
 const nodeById = (id) => data.steps.find((s) => s.Id === id);
@@ -358,7 +359,21 @@ function afterTree(d, f) {
     ...nodes.filter((n) => n.Kind === "group").map((g) => el("section", { class: "tree-group" },
       el("h2", {}, g.Title),
       el("ul", { class: "tree" }, ...nodes.filter((n) => n.Parent === g.Id).map(row)))),
+    casesBlock(d, f.id),
     el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
+}
+
+// Published cases for this flow, folded away under "Real cases".
+function casesBlock(d, flowId) {
+  const cases = d.cases.filter((c) => c.Flow === flowId);
+  if (!cases.length) return null;
+  return el("section", { class: "cases" }, el("h2", {}, "Real cases"),
+    el("p", { class: "note" }, "Published cases, in our words. Every case turns on its own facts; this isn't legal advice."),
+    ...cases.map((c) => el("details", { class: "case" },
+      el("summary", {}, c.Title),
+      el("p", {}, c.Summary),
+      el("p", {}, el("strong", {}, "What it shows: "), c.Lesson),
+      el("p", { class: "note" }, el("a", { href: c.Source, rel: "noopener" }, "Source"), ` · ${c.Date}`))));
 }
 
 function afterItem(d, f, n) {
@@ -543,7 +558,10 @@ function startLog(flow, practice = false, open = false) {
 
 function createLog(flow, practice = false) {
   const now = new Date().toISOString();
-  const log = { id: String(Date.now()), flow, started: now, from: localDate(new Date()), practice,
+  // Countdown start: today for "auto" deadlines; left blank for "manual" ones until the rider enters it.
+  const rule = data.deadlines.find((x) => x.Flow === flow);
+  const from = rule && rule.Start === "manual" ? null : localDate(new Date());
+  const log = { id: String(Date.now()), flow, started: now, from, practice,
     entries: [{ t: now, text: practice ? "Dry run started" : "Log started" }] };
   saveLogs([log, ...getLogs()]);
   if (!practice) keepStorage();
@@ -718,6 +736,7 @@ function logView(log) {
     const inp = el("input", { type: "date", value: log.from || "", max: localDate(new Date()) });
     inp.addEventListener("change", () => inp.value && setFrom(log.id, inp.value));
     fromField = el("label", { class: "from" }, rule.From, inp);
+    if (!log.from) fromField = el("div", {}, fromField, el("p", { class: "note" }, `Only if it applies. Enter the date to start the ${rule.Days}-day countdown.`));
   }
 
   let practiceBar = null;
@@ -833,7 +852,7 @@ function subjectFor(ctx, r) {
 function baseSubject(ctx) {
   if (ctx.log) {
     const dl = deadlineFor(ctx.log);
-    const kind = ctx.log.flow === "hurt" ? "Urgent – hurt or crash" : ctx.log.flow === "theft" ? "Bike stolen" : "Deactivated or underpaid";
+    const kind = ctx.log.flow === "hurt" ? "Urgent – hurt or crash" : ctx.log.flow === "theft" ? "Bike stolen" : ctx.log.flow === "order" ? "Order stolen" : "Deactivated or underpaid";
     const due = dl && dl.left >= 0 ? ` – ${dl.left} days left` : "";
     return `${ctx.log.practice ? "[DRY RUN] " : ""}[${kind}${due}] Help needed`;
   }
@@ -1071,14 +1090,15 @@ async function main() {
   drawSavedCount();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
-    const [channels, times, links, toiletList, steps, deadlines, checks, recipients, tips] = await Promise.all([
+    const [channels, times, links, toiletList, steps, deadlines, checks, recipients, tips, cases] = await Promise.all([
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
       load("urgent.rec", "Step", ["Checks"]), load("urgent.rec", "Deadline"), load("urgent.rec", "Check"),
       load("recipients.rec", "Recipient", ["Ticks"]),
       load("bike.rec", "Tip"),
+      load("cases.rec", "Case"),
     ]);
-    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients, tips };
+    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients, tips, cases };
     data = d;
     addEventListener("hashchange", () => render(d));
     render(d);

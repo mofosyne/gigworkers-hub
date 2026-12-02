@@ -1,0 +1,84 @@
+# Real cases, shown under "Real cases" on each "after" screen.
+#
+# Hand-edited. Only published cases (tribunal decisions, court or news
+# reports), summarised in our own words. Leave out people's names: describe
+# the worker by role and place. Each case needs its Source, the date it was
+# decided or published, and a Checked date. Not legal advice: every case
+# turns on its own facts.
+# Check with:  node tools/validate.mjs
+
+%rec: Case
+%doc: A published case that shows how a flow can play out.
+%key: Id
+%mandatory: Id Flow Title Summary Lesson Source Date Checked
+%allowed: Id Flow Title Summary Lesson Source Date Checked
+%type: Flow enum hurt deactivated theft order
+%doc: Date: YYYY-MM-DD, or just YYYY when the source gives only the year.
+%type: Date regexp /^[0-9]{4}(-[0-9]{2}-[0-9]{2})?$/
+%type: Checked date
+
+Id: fwc-amazon-reactivated
+Flow: deactivated
+Title: Deactivation found unfair; reactivated with lost earnings
+Summary: An Amazon delivery contractor in Melbourne was deactivated over
++ alleged serious misconduct. The Fair Work Commission found the
++ deactivation didn't follow the Digital Labour Platform Deactivation Code
++ and ordered reactivation and lost earnings.
+Lesson: Platforms have to follow the Deactivation Code. It's worth
++ applying, and worth keeping a record of what happened.
+Source: https://www.fwc.gov.au/documents/decisionssigned/pdf/2025fwc3842.pdf
+Date: 2025-12-16
+Checked: 2026-12-02
+
+Id: fwc-uber-reactivation-no-bar
+Flow: deactivated
+Title: Being reactivated later didn't end the claim
+Summary: An Uber driver in South Australia applied for an unfair
++ deactivation remedy. Uber reactivated his account after he applied and
++ argued the case should end. A Full Bench of the Commission disagreed:
++ what matters is whether he was protected when deactivated, and lost pay
++ can still be ordered.
+Lesson: Apply within the 21 days even if you think the platform might
++ reactivate you.
+Source: https://www.fwc.gov.au/documents/decisionssigned/pdf/2025fwcfb214.pdf
+Date: 2025-09-23
+Checked: 2026-12-02
+
+Id: fwc-ubereats-six-months
+Flow: deactivated
+Title: Claim dismissed: not six months of regular work
+Summary: An Uber Eats delivery worker's unfair deactivation claim was
++ dismissed because he hadn't been working on the platform on a regular
++ basis for at least six months when he was deactivated.
+Lesson: The six-month regular-work test matters. Keep records of when
++ and how often you worked.
+Source: https://www.hcamag.com/au/specialisation/industrial-relations/fair-work-rejects-uber-eats-drivers-unfair-deactivation-claim/559327
+Date: 2025-12-02
+Checked: 2026-12-02
+
+Id: tac-dooring-rideshare
+Flow: hurt
+Title: Cyclist compensated after a car door was opened into the bike lane
+Summary: A cyclist was hurt when a rideshare passenger opened a door into
++ a bicycle lane. The cyclist was awarded TAC common law compensation after
++ the rideshare driver was found negligent.
+Lesson: Car-dooring can be covered by the TAC. Get the driver's details
++ and rego at the scene, and make a claim.
+Source: https://www.mondaq.com/australia/personal-injury/1286102/driver-held-liable-for-actions-of-his-passenger-which-led-to-cyclist-injury
+Date: 2022
+Checked: 2026-12-02
+
+Id: abc-hungrypanda-deductions
+Flow: order
+Title: Riders charged after reporting stolen food
+Summary: In November 2026 the ABC reported HungryPanda riders saying they
++ were charged for stolen or disputed orders, including a rider whose
++ food was stolen in a Melbourne high-rise and was told the loss would
++ come out of his next pay. HungryPanda denied having a policy that
++ automatically requires riders to pay, and said riders won't be penalised
++ for not completing deliveries for genuine safety reasons.
+Lesson: Report in writing, keep screenshots, and note any deduction. If
++ pay is withheld you have 14 days to dispute it.
+Source: https://www.abc.net.au/news/2026-11-10/hungrypanda-workers-say-they-must-pay-for-stolen-food/107360956
+Date: 2026-11-10
+Checked: 2026-12-02
