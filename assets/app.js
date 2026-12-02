@@ -1514,15 +1514,23 @@ function storyMap({ key, roots, get, edges, details, tree = false }) {
     });
     return b;
   });
-  return el("div", { class: "smap" },
-    el("div", { class: "smap-scroll", tabindex: "0", "aria-label": `Story map: ${key}` },
-      el("div", { class: "smap-canvas", style: `width:${W}px;height:${H}px` }, svg, ...boxes)),
-    panel);
+  const scroller = el("div", { class: "smap-scroll", tabindex: "0", "aria-label": `Story map: ${key}` },
+    el("div", { class: "smap-canvas", style: `width:${W}px;height:${H}px` }, svg, ...boxes));
+  // Desktop: drag the background to pan (touch already scrolls).
+  scroller.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.target.closest(".smap-box")) return;
+    const x0 = e.clientX, y0 = e.clientY, l0 = scroller.scrollLeft, t0 = scroller.scrollTop;
+    scroller.classList.add("panning");
+    const move = (ev) => { scroller.scrollLeft = l0 - (ev.clientX - x0); scroller.scrollTop = t0 - (ev.clientY - y0); };
+    const up = () => { scroller.classList.remove("panning"); removeEventListener("pointermove", move); removeEventListener("pointerup", up); };
+    addEventListener("pointermove", move); addEventListener("pointerup", up);
+  });
+  return el("div", { class: "smap" }, scroller, panel);
 }
 
 const mapKey = () => el("p", { class: "smap-key" },
   el("span", { class: "key k-question" }, "Question"), el("span", { class: "key k-action" }, "Action or item"),
-  el("span", { class: "key k-end" }, "End or group"), " Scroll sideways to see it all. Tap a box for details.");
+  el("span", { class: "key k-end" }, "End or group"), " Scroll sideways (or drag the background) to see it all. Tap a box for details.");
 
 // Panel contents shared by the maps.
 function nodeDetails(n, loc, extra = []) {
@@ -1766,6 +1774,7 @@ function render(d, { keepScroll = false } = {}) {
     : t ? topic(d, t)
     : home(d);
   if (!nodes.length) return; // screen redirected
+  document.body.dataset.route = id.split("/")[0] || "home"; // lets the review page go wide on desktop
   view.replaceChildren(importBanner() || "", ...(inFlow ? [] : [resumeBanner()]).filter(Boolean), ...nodes.filter(Boolean));
   if (keepScroll) return;
   if (id) view.focus();

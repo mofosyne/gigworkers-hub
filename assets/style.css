@@ -427,3 +427,20 @@ a.item.out strong::after { content: " ↗"; }
 .importbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 0 1rem;
   padding: .6rem .8rem; border: 2px dashed #b45309; border-radius: .75rem; background: #fffbeb; color: #111; }
 .importbar a { color: #111; }
+
+/* Review page on desktop: full width, details panel beside each map */
+@media (min-width: 900px) {
+  body[data-route="review"] main { max-width: 96rem; padding: 1.5rem 2rem 3rem; }
+  body[data-route="review"] .bar-in { max-width: 96rem; }
+  body[data-route="review"] .lead-sm { max-width: 46rem; }
+  .smap { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem; align-items: start; }
+  .smap-scroll { max-height: 80vh; }
+  .smap-panel { position: sticky; top: 1rem; margin-top: 0; max-height: 80vh; overflow: auto; }
+  .smap-box { font-size: .9rem; }
+  .smap-box:hover { border-color: var(--ink); }
+  .rflow { margin-top: 2rem; }
+  .rfiles .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); column-gap: 1.5rem; }
+  .rfiles > p, .rimport .note { max-width: 46rem; }
+  .rmore .rlist { columns: 2; column-gap: 2rem; }
+}
+@media (pointer: fine) { .smap-scroll { cursor: grab; } .smap-scroll.panning { cursor: grabbing; user-select: none; } }

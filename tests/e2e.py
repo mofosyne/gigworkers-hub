@@ -513,7 +513,22 @@ async def review_zip_and_import_preview(c):
     assert "(edited)" not in await c.pg.inner_text("main")
 
 
-SCENARIOS = [home_loads, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def review_wide_on_desktop(c):
+    # desktop: review page uses the width, details panel sits beside the map; other pages stay narrow
+    await c.pg.set_viewport_size({"width": 1440, "height": 900})
+    await c.go("#/review")
+    await c.pg.wait_for_selector(".smap-box")
+    assert (await c.pg.locator("main").bounding_box())["width"] > 1200, "review not wide on desktop"
+    m = await c.pg.locator(".smap-scroll").first.bounding_box()
+    p = await c.pg.locator(".smap-panel").first.bounding_box()
+    assert p["x"] > m["x"] + m["width"] - 1, "panel should be beside the map"
+    await c.go()
+    await c.pg.wait_for_selector(".tile")
+    assert (await c.pg.locator("main").bounding_box())["width"] < 600, "home should stay a narrow column"
+    await c.pg.set_viewport_size({"width": 390, "height": 844})
+
+
+SCENARIOS = [home_loads, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 
