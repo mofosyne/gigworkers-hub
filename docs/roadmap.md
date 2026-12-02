@@ -74,8 +74,6 @@ Needs answers from the Hub (questions below).
    official page yet.
 7. **Stolen orders.** We've built a flow (don't chase; tell the platform in writing; report to police;
    dispute withheld pay within 14 days). Does it match what the Hub tells riders? Anything to add?
-8. **A place to rest?** The ABC (10 Nov 2026) says the Hub offers rest and refreshments on Elizabeth
-   Street, but gigworkers.org.au says the physical Hub closed in July 2025. Which is current?
 
 ## Observations
 
@@ -88,8 +86,9 @@ Needs answers from the Hub (questions below).
   published email or phone.
 - **Police Assistance Line** isn't for emergencies or crashes where someone was injured (per Victoria
   Police); injury crashes without police attending must be reported at a police station.
-- **Conflicting reports on the Hub space**: the ABC (Nov 2026) mentions a rest space on Elizabeth St;
-  gigworkers.org.au says it closed in July 2025 (question 8).
+- **Hub space**: an ABC article (Nov 2026) mentions a rest space on Elizabeth St, but that's likely out
+  of date; gigworkers.org.au (closed July 2025) is treated as current. The app uses the ABC article only
+  for the riders' accounts of deductions, not for the Hub's details.
 - **Withheld pay**: under the delivery minimum standards, platforms may withhold pay only for
   fraudulent conduct and must state the amount; workers have 14 days to dispute (Fair Work Ombudsman).
   The page doesn't directly address charging riders for stolen orders, so the app doesn't claim either way.
