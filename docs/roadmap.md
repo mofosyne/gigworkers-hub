@@ -34,6 +34,9 @@ to a rider standing next to their bike.
       "Prepared" when generated and "Sent" when the rider confirms (prompt on Send, or "I've sent this" in
       the log); sent ticks e.g. "Contacted the union".
 - [x] **My details** on home: Me (name, contact, language, platform) and My bike; fills Send and theft reports.
+- [x] **Home tidy:** Logbook and Dry run moved to the ⋯ menu. "After an incident" sits under "What do you
+      need help with?" and is highlighted for 30 days after a real incident log starts (or while its time
+      limit runs), linking straight to that flow's next steps.
 - [x] **Common questions:** short sourced answers (ATO, Fair Work) on topic pages and in the ⋯ menu: ABN,
       GST, tax return, tax not withheld, minimum pay, deactivation. More to add with the Hub.
 - [x] **"Not sure?" on home:** yes/no/not sure questions (data/triage.rec) that point to Urgent help, After

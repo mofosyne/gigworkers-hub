@@ -75,8 +75,13 @@ class Ctx:
 async def home_loads(c):
     await c.go()
     await c.pg.wait_for_selector(".tile")
-    for sel in [".urgent", ".logcard", "a[href='#/after']", "a[href='#/details']"]:
+    for sel in [".urgent", "a[href='#/after']", "a[href='#/details']"]:
         assert await c.pg.locator(f"main {sel}").count() == 1, f"home missing {sel}"
+    assert await c.pg.locator("main .logcard").count() == 0, "logbook should be in the menu, not home"
+    assert await c.pg.locator("main .aftercard.hot").count() == 0, "After an incident highlighted with no incident"
+    # After an incident sits under "What do you need help with?"
+    assert await c.pg.evaluate("""() => { const lead = [...document.querySelectorAll('main .lead')].find(p => p.textContent.includes('What do you need help'));
+      return !!lead && !!(lead.compareDocumentPosition(document.querySelector("main a[href='#/after']")) & Node.DOCUMENT_POSITION_FOLLOWING); }"""), "After an incident not under the help heading"
     assert await c.logs() == [], "home created a log"
 
 
@@ -122,7 +127,7 @@ async def crash_urgent_then_after(c):
 
 async def dry_run_never_dials(c):
     await c.go()
-    await c.pg.click(".logcard button:text-is('Dry run')")
+    await c.go("#/dryrun")
     await c.pg.wait_for_selector(".urgent.glow")
     assert await c.logs() == [], "dry run created a log before starting"
     await c.pg.click(".urgent")
@@ -139,7 +144,7 @@ async def dry_run_never_dials(c):
     assert c.pg.url.endswith("/#/") or c.pg.url.endswith(f":{PORT}/"), f"end dry run didn't go home: {c.pg.url}"
     assert await c.logs() == [], "ending dry run left a log"
     # ending from inside the log also goes home
-    await c.pg.click(".logcard button:text-is('Dry run')")
+    await c.go("#/dryrun")
     await c.pg.click(".urgent")
     await c.pg.click("text=I'm hurt or in a crash")
     await c.pg.click("button:text-is('Start dry run')")
@@ -148,7 +153,7 @@ async def dry_run_never_dials(c):
     await c.pg.wait_for_selector(".tile")
     assert await c.logs() == [], "ending from the log left a log"
     # cancelling a dry run that hasn't started (from the urgent menu) goes home
-    await c.pg.click(".logcard button:text-is('Dry run')")
+    await c.go("#/dryrun")
     await c.pg.click(".urgent")
     await c.pg.click(".drynote >> text=Cancel")
     await c.pg.wait_for_selector(".tile")
@@ -371,7 +376,31 @@ async def faq_on_topic_and_list(c):
     assert "$75,000" in await c.pg.inner_text("#faq-gst")
 
 
-SCENARIOS = [home_loads, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def after_card_highlight_window(c):
+    # highlighted for 30 days after a real incident (or while a time limit runs), not for dry runs
+    async def seed(days_ago, flow="theft", practice=False, frm=None):
+        await c.go()
+        await c.pg.evaluate("""([d, flow, practice, frm]) => { const t = new Date(Date.now() - d * 864e5).toISOString();
+          localStorage.setItem('logs', JSON.stringify([{ id: '1', flow, started: t, from: frm, practice, entries: [{ t, text: 'Log started' }] }])); }""",
+          [days_ago, flow, practice, frm])
+        await c.go()
+        await c.pg.wait_for_selector("main a.aftercard")
+    await seed(4)
+    card = c.pg.locator("main a.aftercard.hot")
+    assert await card.count() == 1 and "day 5" in await card.inner_text(), await c.pg.inner_text("main a.aftercard")
+    assert await card.get_attribute("href") == "#/after/theft"
+    await seed(4, practice=True)
+    assert await c.pg.locator("main a.aftercard.hot").count() == 0, "dry run highlighted"
+    await seed(40)
+    assert await c.pg.locator("main a.aftercard.hot").count() == 0, "still highlighted after 30 days"
+    import datetime
+    frm = (datetime.date.today() - datetime.timedelta(days=40)).isoformat()
+    await seed(40, flow="hurt", frm=frm)  # TAC: 365 days, still running
+    assert await c.pg.locator("main a.aftercard.hot").count() == 1, "not highlighted while time limit runs"
+    await c.pg.evaluate("localStorage.removeItem('logs')")
+
+
+SCENARIOS = [home_loads, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 

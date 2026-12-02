@@ -105,6 +105,25 @@ const savable = (key, href, title, sub) =>
 
 const toiletHref = (t) => `https://www.google.com/maps/dir/?api=1&destination=${t.Lat},${t.Lon}`;
 
+// "After an incident" card on home: highlighted for AFTER_HOT_DAYS after a
+// real incident log starts, or while one of its time limits is still running.
+const AFTER_HOT_DAYS = 30;
+function recentIncident() {
+  const today = dayNum(localDate(new Date()));
+  return getLogs().filter((l) => !l.practice && !isNoteLog(l.flow))
+    .map((l) => ({ l, day: today - dayNum(localDate(new Date(l.started))) + 1, dl: deadlineFor(l) }))
+    .find((x) => x.day <= AFTER_HOT_DAYS || (x.dl && x.dl.left >= 0)) || null;
+}
+function afterCard() {
+  const hot = recentIncident();
+  const f = hot && flowById(hot.l.flow);
+  const sub = hot ? `${f ? f.after : "Your incident"}: day ${hot.day}. See what to do next.`
+    : "Claims, insurance, deactivation, pay";
+  return el("a", { href: hot && f ? `#/after/${f.id}` : "#/after", class: `aftercard${hot ? " hot" : ""}` },
+    el("span", {}, el("strong", {}, "After an incident"), el("small", {}, sub)),
+    el("span", { class: "chev", "aria-hidden": "true" }, "›"));
+}
+
 // ---- Views: each returns the nodes to show. ----
 
 function home(d) {
@@ -115,10 +134,6 @@ function home(d) {
     el("a", { href: "#/urgent", class: `urgent${dryPending() ? " glow" : ""}` }, icon("urgent"),
       el("span", {}, "Urgent help", el("small", {}, "Hurt, crash, stolen bike or order: right now")),
       dryPending() ? el("span", { class: "pressme" }, "Press me") : null),
-    logbookCard(),
-    el("a", { href: "#/after", class: "aftercard" },
-      el("span", {}, el("strong", {}, "After an incident"), el("small", {}, "Claims, insurance, deactivation, pay")),
-      el("span", { class: "chev", "aria-hidden": "true" }, "›")),
     (() => {
       const meOk = Boolean(getMe().name || getMe().contact);
       const bikeOk = BIKE_FIELDS.some(([k]) => getBike()[k]);
@@ -133,6 +148,7 @@ function home(d) {
         el("span", { class: "chev", "aria-hidden": "true" }, "›"));
     })(),
     el("p", { class: "lead" }, "What do you need help with?"),
+    afterCard(),
     el("a", { href: "#/unsure", class: "aftercard guide unsure" },
       el("span", {}, el("strong", {}, "Not sure?"), el("small", {}, "Answer a few yes/no questions and we'll show you where to go.")),
       el("span", { class: "chev", "aria-hidden": "true" }, "›")),
@@ -1490,6 +1506,7 @@ function render(d, { keepScroll = false } = {}) {
     : id === "after" ? afterMenu()
     : id === "review" ? reviewView(d)
     : id === "faq" ? faqView(d)
+    : id === "dryrun" ? (setDryPending(true), location.replace("#/"), [])
     : id === "unsure" || id.startsWith("unsure/") ? unsureView(d, id.slice(7))
     : id === "details" || id === "bike" ? detailsView(d)
     : phase === "urgent" && f && node ? nowScreen(d, f, node)

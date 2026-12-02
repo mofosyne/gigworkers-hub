@@ -346,3 +346,10 @@ code { font: .85em ui-monospace, Menlo, Consolas, monospace; background: var(--b
 .faq summary { padding: .9rem 1rem; font-size: 1.05rem; font-weight: 500; cursor: pointer; }
 .faq details[open] summary { border-bottom: 1px solid var(--line); }
 .faq details p { margin: .75rem 1rem; }
+
+/* After an incident: highlighted for a while after a real incident */
+.aftercard.hot { background: #fff4ed; border: 2px solid #c2410c; }
+.aftercard.hot small { color: #9a3412; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aftercard.hot { background: #2a1408; } :root:not([data-theme="light"]) .aftercard.hot small { color: #fdba74; } }
+[data-theme="dark"] .aftercard.hot { background: #2a1408; }
+[data-theme="dark"] .aftercard.hot small { color: #fdba74; }
