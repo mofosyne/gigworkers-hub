@@ -305,9 +305,9 @@ async def have_ready_and_tac_deadline(c):
 
 async def review_page_lists_every_node(c):
     await c.go()
-    await c.pg.click(".menu summary")
+    await c.pg.click("#menu-btn")
     await c.pg.click(".menu-list >> text=For reviewers: flows and data")
-    assert not await c.pg.evaluate("document.querySelector('.menu').open"), "menu stayed open"
+    assert await c.pg.evaluate("document.getElementById('menu-list').hidden"), "menu stayed open"
     await c.pg.wait_for_selector(".rflow .rnode")
     text = await c.pg.inner_text("main")
     for nid in ["q-danger", "hurt-000", "scene-police", "nq-deact", "deact-fwc", "order-dispute", "theft-report"]:
@@ -317,7 +317,27 @@ async def review_page_lists_every_node(c):
     assert await c.logs() == [], "review page created a log"
 
 
-SCENARIOS = [home_loads, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def menu_opens_everywhere(c):
+    # ⋯ menu taps open and closed on every main screen, also on a narrow phone
+    for w in (390, 320):
+        await c.pg.set_viewport_size({"width": w, "height": 740})
+        for h in ("", "#/details", "#/urgent/theft", "#/log", "#/send", "#/review"):
+            await c.go(h)
+            await c.pg.wait_for_selector("#menu-btn")
+            box = await c.pg.locator("#menu-btn").bounding_box()
+            assert box["x"] + box["width"] <= w + 1, f"menu button off screen at {w}px on {h or '#/'}"
+            await c.pg.tap("#menu-btn")
+            assert await c.pg.is_visible(".menu-list >> text=Logbook"), f"menu didn't open on {h or '#/'} at {w}px"
+            await c.pg.tap("#menu-btn")
+            assert not await c.pg.is_visible(".menu-list"), f"menu didn't close on {h or '#/'}"
+    await c.pg.tap("#menu-btn")
+    await c.pg.tap(".menu-list >> text=My details")
+    await c.pg.wait_for_selector(".offphone")
+    assert not await c.pg.is_visible(".menu-list"), "menu stayed open after link"
+    await c.pg.set_viewport_size({"width": 390, "height": 844})
+
+
+SCENARIOS = [home_loads, menu_opens_everywhere, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 
@@ -331,7 +351,7 @@ async def main():
             launch["executable_path"] = os.environ["CHROME_PATH"]
         browser = await p.chromium.launch(**launch)
         for scenario in SCENARIOS:
-            ctx = await browser.new_context(viewport={"width": 390, "height": 844}, locale="en-AU",
+            ctx = await browser.new_context(viewport={"width": 390, "height": 844}, locale="en-AU", has_touch=True, is_mobile=True,
                                             timezone_id="Australia/Melbourne",
                                             permissions=["geolocation", "clipboard-read", "clipboard-write"],
                                             geolocation={"latitude": -37.8136, "longitude": 144.9631})

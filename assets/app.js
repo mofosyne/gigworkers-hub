@@ -1398,10 +1398,16 @@ function reviewView(d) {
     box];
 }
 
-function closeMenu() {
-  const m = document.querySelector(".menu");
-  if (m) m.open = false;
+// The ⋯ menu: a plain button that shows/hides the list (no <details>, which
+// some phone browsers handle badly when styled as an icon button).
+function setMenu(open) {
+  const btn = document.getElementById("menu-btn");
+  const list = document.getElementById("menu-list");
+  if (!btn || !list) return;
+  list.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
 }
+const closeMenu = () => setMenu(false);
 
 // ---- Router ----
 
@@ -1464,10 +1470,12 @@ async function main() {
     const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients, tips, cases };
     data = d;
     addEventListener("hashchange", () => { closeMenu(); render(d); });
-    // Close the ⋯ menu when tapping outside it.
+    // ⋯ menu: the button toggles it; tapping a link or anywhere else closes it.
     document.addEventListener("click", (e) => {
-      if (!e.target.closest(".menu") || e.target.closest(".menu-list a")) closeMenu();
+      if (e.target.closest("#menu-btn")) setMenu(document.getElementById("menu-list").hidden);
+      else if (!e.target.closest(".menu") || e.target.closest(".menu-list a")) closeMenu();
     });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
     render(d);
   } catch (e) {
     view.replaceChildren(el("p", {}, "Couldn't load. Try ", el("a", { href: "https://gigworkers.org.au/" }, "gigworkers.org.au"), "."));
