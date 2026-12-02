@@ -16,7 +16,7 @@
 %doc: Every action and item needs a Source and Checked date.
 %key: Id
 %mandatory: Id Flow Phase Kind Order Title
-%allowed: Id Flow Phase Kind Order Parent Title Text Yes No Next Phone PhoneLabel Confirm Url UrlLabel LogCheck Checks Show Source Checked
+%allowed: Id Flow Phase Kind Order Parent Title Text Yes No Unsure Next Phone PhoneLabel Confirm Url UrlLabel LogCheck Checks Show Source Checked
 %doc: Show: bike puts the rider's saved bike details (My bike) on the screen, ready to read out or copy.
 %type: Show enum bike
 %type: Flow enum hurt deactivated theft order
@@ -25,6 +25,8 @@
 %type: Order int
 %type: Confirm enum yes no
 %type: Checked date
+%doc: Phase "after" question nodes form the "Not sure where to start?" guide: Yes/No/Unsure lead to
+%doc: another question or to an item. Unsure is optional (defaults to No).
 %doc: LogCheck: the Check a tap on Phone ticks. Confirm: yes asks before dialling.
 
 # ======== Hurt or in a crash: at the scene (choose your own adventure) ========
@@ -119,6 +121,39 @@ Text: Claims, insurance and help. Your log carries on.
 
 # ======== Hurt or in a crash: after (tick list + tree) ========
 
+Id: nq-hurt-vehicle
+Flow: hurt
+Phase: after
+Kind: question
+Order: 1
+Title: Was a car, bus, tram or train involved, or a parked car?
+Text: If a vehicle was involved, the TAC is usually the place to start.
+Yes: hurt-tac
+No: nq-hurt-uber
+Unsure: hurt-other
+
+Id: nq-hurt-uber
+Flow: hurt
+Phase: after
+Kind: question
+Order: 2
+Title: Were you delivering for Uber Eats when it happened?
+Text: Platform accident insurance usually covers you only while you're on
++ a delivery.
+Yes: hurt-uber
+No: nq-hurt-doordash
+Unsure: hurt-other
+
+Id: nq-hurt-doordash
+Flow: hurt
+Phase: after
+Kind: question
+Order: 3
+Title: Were you delivering for DoorDash?
+Yes: hurt-doordash
+No: hurt-other
+Unsure: hurt-other
+
 Id: g-claim
 Flow: hurt
 Phase: after
@@ -207,6 +242,40 @@ Source: https://fooddelivery.twu.com.au/
 Checked: 2026-12-02
 
 # ======== Deactivated or underpaid: after (tick list + tree) ========
+
+Id: nq-deact
+Flow: deactivated
+Phase: after
+Kind: question
+Order: 0
+Title: Has the app deactivated or suspended your account?
+Text: If so, time matters: there's a 21-day limit to apply to the Fair
++ Work Commission.
+Yes: nq-deact-months
+No: nq-pay
+Unsure: deact-jobwatch
+
+Id: nq-deact-months
+Flow: deactivated
+Phase: after
+Kind: question
+Order: 0
+Title: Had you worked on that app regularly for at least 6 months?
+Text: That's one of the tests for an unfair deactivation claim. If you're
++ not sure, check before the 21 days run out.
+Yes: deact-fwc
+No: deact-jobwatch
+Unsure: deact-help
+
+Id: nq-pay
+Flow: deactivated
+Phase: after
+Kind: question
+Order: 0
+Title: Do you think you were paid less than you should have been?
+Yes: deact-minpay
+No: deact-jobwatch
+Unsure: deact-minpay
 
 Id: g-deact
 Flow: deactivated
@@ -347,6 +416,18 @@ Text: Insurance and help. Your log carries on.
 
 # ======== My bike was stolen: after ========
 
+Id: nq-theft-insured
+Flow: theft
+Phase: after
+Kind: question
+Order: 1
+Title: Is your bike insured, for example under home or contents insurance?
+Text: Bikes can be covered under home or contents insurance. If you're not
++ sure, check your policy.
+Yes: theft-insurer
+No: theft-help
+Unsure: theft-insurer
+
 Id: g-theft
 Flow: theft
 Phase: after
@@ -456,6 +537,17 @@ Title: Done for now. Here's what to do if your pay is affected.
 Text: Deductions, disputes and help. Your log carries on.
 
 # ======== An order or item was stolen: after ========
+
+Id: nq-order-pay
+Flow: order
+Phase: after
+Kind: question
+Order: 1
+Title: Has the platform withheld or deducted pay because of it?
+Text: If so, you have 14 days after being told to dispute it.
+Yes: order-dispute
+No: order-union
+Unsure: order-union
 
 Id: g-order-pay
 Flow: order

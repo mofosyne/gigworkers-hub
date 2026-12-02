@@ -111,7 +111,7 @@ function home(d) {
   const wa = d.channels.find((c) => c.Id === "whatsapp");
   return [
     deadlineReminders(),
-    dryPending() ? dryNote("Dry run: press the orange button, just like you would for real. Calls won't dial.") : null,
+    dryPending() ? dryNote("Press the orange button, just like you would for real. Calls won't dial.") : null,
     el("a", { href: "#/urgent", class: `urgent${dryPending() ? " glow" : ""}` }, icon("urgent"),
       el("span", {}, "Urgent help", el("small", {}, "Hurt, crash, stolen bike or order: right now")),
       dryPending() ? el("span", { class: "pressme" }, "Press me") : null),
@@ -152,7 +152,7 @@ const hasNow = (flowId) => data.steps.some((s) => s.Flow === flowId && s.Phase =
 
 function urgentMenu() {
   return [back(), el("h1", {}, "Urgent help"),
-    dryPending() ? dryNote("Dry run: pick what you'd tap for real.") : null,
+    dryPending() ? dryNote("Pick what you'd tap for real.") : null,
     el("p", { class: "lead-sm" }, "Right now, at the scene."),
     el("ul", { class: "list" }, ...FLOWS.filter((f) => hasNow(f.id)).map((f) => item(`#/urgent/${f.id}`, f.label)),
       item("#/after", "Not urgent? After an incident", "Claims, insurance, deactivation, pay")),
@@ -176,6 +176,14 @@ function openLogFor(flowId) {
     && Date.now() - Date.parse(l.started) < 30 * 864e5);
   if (recent) { setActive(recent.id); return recent; }
   return createLog(flowId, false);
+}
+
+// The log for a flow if one is already open (no new log).
+function existingLogFor(flowId) {
+  const a = getActive();
+  if (a && a.flow === flowId) return a;
+  return getLogs().find((l) => !l.practice && !l.closed && l.flow === flowId
+    && Date.now() - Date.parse(l.started) < 30 * 864e5) || null;
 }
 
 function appendEntries(logId, entries) {
@@ -211,9 +219,10 @@ function runBar(log) {
 function callButton(s, log) {
   const afterCall = (ev) => {
     const check = data.checks.find((c) => c.Id === s.LogCheck);
-    if (log && log.practice) { ev && ev.preventDefault(); toast(`Dry run: this would ${(s.PhoneLabel || "call").toLowerCase()}. Ticked ✓`); }
-    else toast(`Logged: ${check ? check.Text : s.PhoneLabel}`);
-    if (log && check) addEntry(log.id, { t: now(), text: check.Text, check: check.Id });
+    const L = log || (check ? openLogFor(s.Flow) : null);
+    if (L && L.practice) { ev && ev.preventDefault(); toast(`Dry run: this would ${(s.PhoneLabel || "call").toLowerCase()}. Ticked ✓`); }
+    else if (check) toast(`Logged: ${check.Text}`);
+    if (L && check) addEntry(L.id, { t: now(), text: check.Text, check: check.Id });
   };
   if (s.Confirm !== "yes") {
     const a = el("a", { href: `tel:${s.Phone}`, class: "btn call-big" }, s.PhoneLabel || s.Phone);
@@ -239,14 +248,15 @@ function callButton(s, log) {
 
 // "Already called": logs a call made outside the app; then shows when.
 function alreadyCalled(s, log) {
-  if (!s.Phone || !s.LogCheck || !log) return null;
+  if (!s.Phone || !s.LogCheck) return null;
   const check = data.checks.find((c) => c.Id === s.LogCheck);
   if (!check) return null;
-  const hit = log.entries.find((e) => e.check === check.Id);
+  const hit = log && log.entries.find((e) => e.check === check.Id);
   if (hit) return el("p", { class: "called" }, `✓ Logged ${fmtTime(hit.t)}`);
   const b = el("button", { type: "button", class: "act wide" }, "Already called");
   b.addEventListener("click", () => {
-    addEntry(log.id, { t: now(), text: `${check.Text} (logged after)`, check: check.Id });
+    const L = log || openLogFor(s.Flow);
+    addEntry(L.id, { t: now(), text: `${check.Text} (logged after)`, check: check.Id });
     toast(`Logged: ${check.Text}`);
   });
   return b;
@@ -255,8 +265,9 @@ function alreadyCalled(s, log) {
 // Quick-capture chips for the node's Checks (rego, witness, photos…).
 function captureChips(s, log) {
   const ids = s.Checks || [];
-  if (!ids.length || !log) return null;
-  const done = new Set(log.entries.map((e) => e.check).filter(Boolean));
+  if (!ids.length) return null;
+  const done = new Set(log ? log.entries.map((e) => e.check).filter(Boolean) : []);
+  const L = () => log || openLogFor(s.Flow);
   const box = el("textarea", { rows: "2", hidden: "", "aria-label": "Details" });
   const save = el("button", { type: "button", class: "act", hidden: "" }, "Save");
   let pending = null;
@@ -265,13 +276,13 @@ function captureChips(s, log) {
     const b = el("button", { type: "button", class: `chip${done.has(c.Id) ? " on" : ""}` }, done.has(c.Id) ? `✓ ${label}` : label);
     b.addEventListener("click", () => {
       if (c.Ask === "yes") { box.hidden = false; save.hidden = false; box.value = `${c.Text} `; pending = c.Id; box.focus(); }
-      else addEntry(log.id, { t: now(), text: c.Text, check: c.Id });
+      else addEntry(L().id, { t: now(), text: c.Text, check: c.Id });
     });
     return b;
   });
   save.addEventListener("click", () => {
     const text = box.value.trim();
-    if (text) addEntry(log.id, { t: now(), text, check: pending });
+    if (text) addEntry(L().id, { t: now(), text, check: pending });
   });
   return el("div", { class: "capture" }, el("h2", {}, "Note it down"), el("div", { class: "chips" }, ...chips), box, save);
 }
@@ -327,7 +338,7 @@ function nowStart(d, f) {
   const active = getActive();
   if (active && active.flow === f.id) { location.hash = active.at || `#/urgent/${f.id}/${first.Id}`; return []; }
   return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"), el("h1", {}, f.label),
-    pending ? dryNote("Dry run: nothing here counts and calls won't dial.") : null,
+    pending ? dryNote("Nothing here counts and calls won't dial.") : null,
     el("p", { class: "lead-sm" }, "A few quick questions, one at a time. We keep a log with times as you go."),
     startBtn, pending ? null : dry];
 }
@@ -340,8 +351,7 @@ function isDone(log, id) {
 }
 
 function afterTree(d, f) {
-  const log = getActive() && getActive().flow === f.id ? getActive()
-    : getLogs().find((l) => !l.practice && !l.closed && l.flow === f.id && Date.now() - Date.parse(l.started) < 30 * 864e5) || null;
+  const log = existingLogFor(f.id);
   if (log) { setActive(log.id); setAt(log.id, `#/after/${f.id}`); }
   const nodes = d.steps.filter((s) => s.Flow === f.id && s.Phase === "after").sort((a, b) => a.Order - b.Order);
   const items = nodes.filter((n) => n.Kind === "item");
@@ -365,11 +375,42 @@ function afterTree(d, f) {
     el("h1", {}, f.after),
     deadlineReminders(f.id),
     el("p", { class: "progress" }, `${doneCount} of ${items.length} done`),
+    firstGuideQuestion(d, f.id) ? el("a", { href: `#/after/${f.id}/${firstGuideQuestion(d, f.id).Id}`, class: "aftercard guide" },
+      el("span", {}, el("strong", {}, "Not sure where to start?"), el("small", {}, "Answer a few questions and we'll point you to the next step.")),
+      el("span", { class: "chev", "aria-hidden": "true" }, "›")) : null,
     ...nodes.filter((n) => n.Kind === "group").map((g) => el("section", { class: "tree-group" },
       el("h2", {}, g.Title),
       el("ul", { class: "tree" }, ...nodes.filter((n) => n.Parent === g.Id).map(row)))),
     casesBlock(d, f.id),
     el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
+}
+
+// "Not sure where to start?": a few yes/no/not-sure questions that end at
+// the one item to do next. Answers go in the log only if one is open.
+function afterQuestion(d, f, q) {
+  const active = getActive();
+  const log = active && active.flow === f.id ? active : null;
+  const go = (target, answer) => {
+    if (log) appendEntries(log.id, [{ t: now(), text: `${q.Title} ${answer}`, step: q.Id }]);
+    location.hash = `#/after/${f.id}/${target}`;
+  };
+  const yes = el("button", { type: "button", class: "btn answer" }, "Yes");
+  const no = el("button", { type: "button", class: "act answer" }, "No");
+  const unsure = el("button", { type: "button", class: "act answer" }, "Not sure");
+  yes.addEventListener("click", () => go(q.Yes, "Yes"));
+  no.addEventListener("click", () => go(q.No, "No"));
+  unsure.addEventListener("click", () => go(q.Unsure || q.No, "Not sure"));
+  return [el("a", { href: `#/after/${f.id}`, class: "back" }, "‹ All items"),
+    log ? runBar(log) : null,
+    el("p", { class: "note" }, "Not sure where to start?"),
+    el("h1", { class: "q" }, q.Title),
+    q.Text ? el("p", { class: "lead-sm" }, q.Text) : null,
+    el("div", { class: "answers" }, yes, no, unsure)];
+}
+
+function firstGuideQuestion(d, flowId) {
+  return d.steps.filter((s) => s.Flow === flowId && s.Phase === "after" && s.Kind === "question")
+    .sort((a, b) => a.Order - b.Order)[0] || null;
 }
 
 // Published cases for this flow, folded away under "Real cases".
@@ -386,14 +427,15 @@ function casesBlock(d, flowId) {
 }
 
 function afterItem(d, f, n) {
-  const log = openLogFor(f.id);
-  setAt(log.id, `#/after/${f.id}/${n.Id}`);
+  // Reading doesn't start a log; doing something here does.
+  const log = existingLogFor(f.id);
+  if (log) { setActive(log.id); setAt(log.id, `#/after/${f.id}/${n.Id}`); }
   const done = isDone(log, n.Id);
   const mark = el("button", { type: "button", class: done ? "act wide" : "btn" }, done ? "✓ Done (tap to undo)" : "Mark as done");
-  mark.addEventListener("click", () => addEntry(log.id, done
+  mark.addEventListener("click", () => addEntry(openLogFor(f.id).id, done
     ? { t: now(), text: `Not done yet: ${n.Title}`, undone: n.Id } : { t: now(), text: `Done: ${n.Title}`, done: n.Id }));
   return [el("a", { href: `#/after/${f.id}`, class: "back" }, "‹ All items"),
-    runBar(log),
+    log ? runBar(log) : null,
     el("h1", {}, n.Title),
     n.Text ? el("p", { class: "lead-sm" }, n.Text) : null,
     n.Phone ? callButton(n, log) : null,
@@ -401,7 +443,8 @@ function afterItem(d, f, n) {
     n.Url ? el("a", { href: n.Url, class: "act wide", rel: "noopener" }, n.UrlLabel || "More") : null,
     captureChips(n, log),
     mark,
-    el("a", { href: `#/send/log/${log.id}`, class: "act wide" }, "Send to Hub or union"),
+    log ? el("a", { href: `#/send/log/${log.id}`, class: "act wide" }, "Send to Hub or union")
+      : el("a", { href: "#/send", class: "act wide" }, "Send a message to the Hub or union"),
     el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
 }
 
@@ -1101,6 +1144,7 @@ function render(d, { keepScroll = false } = {}) {
     : id === "bike" ? bikeView(d)
     : phase === "urgent" && f && node ? nowScreen(d, f, node)
     : phase === "urgent" && f ? nowStart(d, f)
+    : phase === "after" && f && node && node.Kind === "question" ? afterQuestion(d, f, node)
     : phase === "after" && f && node ? afterItem(d, f, node)
     : phase === "after" && f ? afterTree(d, f)
     : id === "busy" ? busy(d)

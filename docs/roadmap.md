@@ -22,6 +22,9 @@ to a rider standing next to their bike.
 - [x] **"An order or item was stolen"**: danger? → don't chase, get safe, 000; tell the platform in
       writing (order number, screenshots); report to police; after: dispute withheld pay within 14 days
       (countdown starts when the rider enters the date), union, JobWatch.
+- [x] **"Not sure where to start?"** guide on every after list: yes / no / not sure questions that end
+      at the one item to do next. Reading or answering doesn't create a log; doing something does.
+- [x] **Dry run from home**: the real Urgent help button glows with "Press me".
 - [x] **Real cases** under each after list (`data/cases.rec`): FWC deactivation decisions (won, won
       despite reactivation, dismissed on the 6-month test), a TAC car-dooring case, the ABC's HungryPanda
       deductions report. No names; source and date on each.

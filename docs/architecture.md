@@ -62,7 +62,8 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 - **Phase `now`** (at the scene): `question` nodes have `Yes`/`No` targets; `action` nodes have `Next`;
   an `end` node hands over to the after phase.
 - **Phase `after`**: `group` nodes contain `item` nodes (`Parent`). Items open a screen and can be
-  ticked done.
+  ticked done. After-phase `question` nodes (`Yes`/`No`/`Unsure`) form the "Not sure where to start?"
+  guide, ending at an item. Viewing never creates a log; an action (tick, note, call) does.
 - `Show: bike` puts the saved My bike details on the screen (theft report).
 - `Checks` lists checklist items offered as quick-capture chips; `LogCheck` is ticked when the call
   button is used; `Confirm: yes` asks before dialling.

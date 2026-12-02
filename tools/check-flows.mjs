@@ -9,7 +9,7 @@ const checks = new Set(rec.types.Check.records.map((r) => flatten(r).Id));
 const ids = new Set(steps.map((s) => s.Id));
 const errors = [];
 for (const s of steps) {
-  for (const k of ["Yes", "No", "Next", "Parent"]) if (s[k] && !ids.has(s[k])) errors.push(`${s.Id}: ${k} -> missing ${s[k]}`);
+  for (const k of ["Yes", "No", "Unsure", "Next", "Parent"]) if (s[k] && !ids.has(s[k])) errors.push(`${s.Id}: ${k} -> missing ${s[k]}`);
   for (const c of [s.LogCheck, ...(s.Checks || [])].filter(Boolean)) if (!checks.has(c)) errors.push(`${s.Id}: check ${c} missing`);
   if (s.Kind === "question" && !(s.Yes && s.No)) errors.push(`${s.Id}: question needs Yes and No`);
   if ((s.Kind === "action" || s.Kind === "item") && !(s.Source && s.Checked)) errors.push(`${s.Id}: needs Source and Checked`);

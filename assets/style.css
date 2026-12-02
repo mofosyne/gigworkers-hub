@@ -276,3 +276,5 @@ a.btn { display: flex; align-items: center; justify-content: center; min-height:
 .pressme { position: absolute; top: -.7rem; right: .8rem; padding: .15rem .6rem; border-radius: 1rem;
            background: #fff; color: #c2410c; border: 2px solid #c2410c; font-size: .85rem; font-weight: 700; }
 .drynote { margin-bottom: 1rem; }
+
+.aftercard.guide { margin: .5rem 0 0; background: var(--bar); }
