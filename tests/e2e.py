@@ -697,7 +697,38 @@ async def editor_streams(c):
     await c.pg.set_viewport_size({"width": 390, "height": 844})
 
 
-SCENARIOS = [home_loads, editor_streams, editor_arrows_never_under_boxes, urgent_triage_bands_and_deactivated, editor_drag_link_edit_undo, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def editor_link_menu(c):
+    # click an arrow: show it as a jump (display only, data unchanged), back as
+    # an arrow from the chip, then delete the link (data changes, Undo restores)
+    await c.pg.set_viewport_size({"width": 1700, "height": 1000})
+    await c.go("#/edit")
+    await c.pg.wait_for_selector(".ed-pick")
+    await c.pg.select_option(".ed-pick", "theft-now")
+    await c.pg.wait_for_selector(".ed-hit[data-from='q-theft-danger'][data-k='Yes']", state="attached")
+    await c.pg.locator(".ed-hit[data-from='q-theft-danger'][data-k='Yes']").click(force=True)
+    await c.pg.click(".ed-menu button:text-is('Show as jump')")
+    await c.pg.wait_for_selector(".ed-box[data-id='q-theft-danger'] .ed-jump.j-Yes")
+    assert await c.pg.evaluate("sessionStorage.getItem('import:urgent.rec')") is None, "display choice changed the data"
+    await c.pg.locator(".ed-box[data-id='q-theft-danger'] .ed-jump.j-Yes").click(button="right")
+    await c.pg.click(".ed-menu button:text-is('Show as arrow')")
+    await c.pg.wait_for_selector(".ed-hit[data-from='q-theft-danger'][data-k='Yes']", state="attached")
+    await c.pg.locator(".ed-hit[data-from='q-theft-danger'][data-k='Yes']").click(force=True)
+    await c.pg.click(".ed-menu button:text-is('Delete link')")
+    await c.pg.wait_for_selector(".ed-hit[data-from='q-theft-danger'][data-k='Yes']", state="detached")
+    t = await c.pg.evaluate("sessionStorage.getItem('import:urgent.rec')")
+    rec = t[t.index("Id: q-theft-danger"):].split("\n\n")[0]
+    assert "Yes:" not in rec, rec
+    await c.pg.click(".ed-bar button:text-is('Undo')")
+    t = await c.pg.evaluate("sessionStorage.getItem('import:urgent.rec')")
+    assert "Yes: theft-000" in t[t.index("Id: q-theft-danger"):].split("\n\n")[0]
+    # side panel: remove from there too
+    await c.pg.locator(".ed-box[data-id='q-theft-danger']").click()
+    assert await c.pg.locator(".ed-panel button:text-is('✕ Remove')").count() >= 2
+    await c.pg.evaluate("Object.keys(sessionStorage).filter(k => k.startsWith('import:')).forEach(k => sessionStorage.removeItem(k))")
+    await c.pg.set_viewport_size({"width": 390, "height": 844})
+
+
+SCENARIOS = [home_loads, editor_link_menu, editor_streams, editor_arrows_never_under_boxes, urgent_triage_bands_and_deactivated, editor_drag_link_edit_undo, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 

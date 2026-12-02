@@ -137,6 +137,10 @@ export function editorView(app) {
 
   // Positions: saved per canvas in this browser; auto layout fills the gaps.
   const posKey = () => `editor:pos:${cv.key}`;
+  // Arrow or jump, per link: a display choice kept in this browser, like positions.
+  const styleKey = () => `editor:style:${cv.key}`;
+  const loadStyle = () => { try { return JSON.parse(localStorage.getItem(styleKey()) || "{}"); } catch (e) { return {}; } };
+  const setStyle = (id, k, v) => { const st = loadStyle(); if (v) st[`${id}:${k}`] = v; else delete st[`${id}:${k}`]; try { localStorage.setItem(styleKey(), JSON.stringify(st)); } catch (e) {} };
   const loadPos = () => { try { return JSON.parse(localStorage.getItem(posKey()) || "{}"); } catch (e) { return {}; } };
   const savePos = (p) => { try { localStorage.setItem(posKey(), JSON.stringify(p)); } catch (e) {} };
   // Layered layout, left to right. Columns are the fewest steps from a start
@@ -355,9 +359,12 @@ export function editorView(app) {
     for (const n of nodes) for (const k of linksOf(n)) if (n[k] && incoming.has(n[k])) incoming.get(n[k]).push({ from: n.Id, k });
     const HUB = 3;
     const inStream = (n, k) => { const s = streamOf.get(n.Id); return s && s.st[s.i + 1] === n[k]; };
+    const styles = loadStyle();
     const isJump = (n, k) => {
       const t = n[k], a = pos[n.Id], b = pos[t];
       if (!b || inStream(n, k)) return false;
+      const forced = styles[`${n.Id}:${k}`];
+      if (forced) return forced === "jump";
       if (spineNext.get(n.Id) === t) return false;
       if (incoming.get(t).length >= HUB) return true;
       const gap = b.x - (a.x + BOX.w);
@@ -374,8 +381,14 @@ export function editorView(app) {
           const b = n[k] && pos[n[k]];
           if (!b || isJump(n, k) || inStream(n, k)) continue;
           const main = spineNext.get(n.Id) === n[k];
-          svg.insertBefore(mk("path", { d: route(a, a.y + portY(n, k), b), class: `smap-edge e-${k}${main ? " e-main" : ""}`,
+          const d = route(a, a.y + portY(n, k), b);
+          svg.insertBefore(mk("path", { d, class: `smap-edge e-${k}${main ? " e-main" : ""}`,
             "data-from": n.Id, "data-k": k, "marker-end": `url(#ed-arr${k})` }), keep);
+          const hit = mk("path", { d, class: "smap-edge ed-hit", "data-from": n.Id, "data-k": k });
+          hit.addEventListener("mouseenter", () => lightLinks(n, [k]));
+          hit.addEventListener("mouseleave", unhl);
+          hit.addEventListener("click", (e) => linkMenu(e, n, k, false));
+          svg.insertBefore(hit, keep);
         }
         if (n.Kind === "item" && n.Parent && pos[n.Parent]) {
           // "belongs to" line from the item to its group (no arrowhead)
@@ -416,6 +429,7 @@ export function editorView(app) {
           temp.classList.add("hover");
         });
         chip.addEventListener("mouseleave", unhl);
+        chip.addEventListener("contextmenu", (e) => { e.preventDefault(); linkMenu(e, n, k, true); });
         chip.addEventListener("click", (e) => { e.stopPropagation(); goTo(n[k]); });
         box.append(chip);
       }
@@ -445,6 +459,23 @@ export function editorView(app) {
       box.addEventListener("mouseenter", (e) => { if (!e.buttons) lightLinks(n, linksOf(n)); });
       box.addEventListener("mouseleave", unhl);
       canvas.append(box);
+    }
+
+    // Small menu for one link: show it as a jump or an arrow, or delete it.
+    function linkMenu(e, n, k, jump) {
+      e.stopPropagation();
+      canvas.querySelector(".ed-menu")?.remove();
+      const rect = canvas.getBoundingClientRect();
+      const close = () => { menu.remove(); removeEventListener("pointerdown", outside, true); };
+      const outside = (ev) => { if (!menu.contains(ev.target)) close(); };
+      const item = (label, fn, cls = "") => { const b = el("button", { type: "button", class: cls }, label); b.addEventListener("click", () => { close(); fn(); }); return b; };
+      const menu = el("div", { class: "ed-menu", role: "menu", style: `left:${e.clientX - rect.left + 6}px;top:${e.clientY - rect.top + 6}px` },
+        el("strong", {}, `${n.Id} · ${LINK_LABEL[k]} → ${n[k]}`),
+        item(jump ? "Show as arrow" : "Show as jump", () => { setStyle(n.Id, k, jump ? "line" : "jump"); draw(); }),
+        styles[`${n.Id}:${k}`] ? item("Back to automatic", () => { setStyle(n.Id, k, null); draw(); }) : null,
+        item("Delete link", () => setFields(n, { [k]: "" }, `${n.Id} ${LINK_LABEL[k]}: removed`), "danger"));
+      canvas.append(menu);
+      setTimeout(() => addEventListener("pointerdown", outside, true));
     }
 
     // Light up a box's outgoing links (arrows or chips) and where they go.
@@ -551,7 +582,9 @@ export function editorView(app) {
     const prev = root.querySelector(".ed-scroll");
     const keep = prev ? [prev.scrollLeft, prev.scrollTop] : null;
 
-    root.replaceChildren(bar, el("div", { class: "ed-main" }, scroller, inspector(nodes, warn, incoming, goTo, streamOf)));
+    const linkTools = { isJump: (n, k) => isJump(n, k), styled: (n, k) => styles[`${n.Id}:${k}`],
+      setStyle: (n, k, v) => { setStyle(n.Id, k, v); draw(); } };
+    root.replaceChildren(bar, el("div", { class: "ed-main" }, scroller, inspector(nodes, warn, incoming, goTo, streamOf, linkTools)));
     if (keep) [scroller.scrollLeft, scroller.scrollTop] = keep;
   }
 
@@ -628,7 +661,7 @@ export function editorView(app) {
   }
 
   // ---- Right panel: every field the schema allows, for the selected box ----
-  function inspector(nodes, warn, incoming = new Map(), goTo = () => {}, streamOf = new Map()) {
+  function inspector(nodes, warn, incoming = new Map(), goTo = () => {}, streamOf = new Map(), linkTools = null) {
     const n = nodes.find((x) => x.Id === selected);
     if (!n) return el("aside", { class: "ed-panel" },
       el("h2", {}, "Editor"),
@@ -671,7 +704,16 @@ export function editorView(app) {
       const today = dates.includes(f) ? (() => { const b = el("button", { type: "button", class: "act small" }, "Today");
         b.addEventListener("click", () => setFields(n, { [f]: new Date().toISOString().slice(0, 10) }, `${n.Id} ${f}`)); return b; })() : null;
       const need = words(d, "%mandatory").includes(f);
-      return el("label", { class: "field" }, el("span", {}, f, need ? " *" : ""), input, today);
+      // Links: arrow/jump toggle and remove, beside the picker.
+      const tools = LINK_FIELDS.includes(f) && val && linkTools ? (() => {
+        const jump = linkTools.isJump(n, f);
+        const tog = el("button", { type: "button", class: "act small" }, jump ? "Show as arrow" : "Show as jump");
+        tog.addEventListener("click", (e) => { e.preventDefault(); linkTools.setStyle(n, f, jump ? "line" : "jump"); });
+        const rm = el("button", { type: "button", class: "act small danger", title: `Remove the ${LINK_LABEL[f]} link` }, "✕ Remove");
+        rm.addEventListener("click", (e) => { e.preventDefault(); setFields(n, { [f]: "" }, `${n.Id} ${LINK_LABEL[f]}: removed`); });
+        return el("span", { class: "ed-linktools" }, tog, rm);
+      })() : null;
+      return el("label", { class: "field" }, el("span", {}, LINK_FIELDS.includes(f) ? LINK_LABEL[f] : f, need ? " *" : ""), input, tools, today);
     });
     const idInput = el("input", { type: "text", value: n.Id });
     idInput.addEventListener("change", () => {

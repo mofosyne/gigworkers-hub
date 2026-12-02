@@ -542,3 +542,13 @@ body[data-route="edit"] .bar-in { max-width: none; }
 .ed-edges .smap-edge.hl { stroke-width: 4; filter: drop-shadow(0 0 4px #f59e0b); }
 .ed-edges .smap-edge.e-Yes.hl { stroke: #22c55e; } .ed-edges .smap-edge.e-No.hl { stroke: #ef4444; }
 .ed-edges .smap-edge.e-Next.hl, .ed-edges .smap-edge.e-Unsure.hl { stroke: #f59e0b; }
+
+/* Editor: click an arrow (or right-click a chip) for its menu */
+.ed-edges .ed-hit { stroke: transparent; stroke-width: 14; fill: none; pointer-events: stroke; cursor: pointer; }
+.ed-menu { position: absolute; z-index: 8; display: flex; flex-direction: column; min-width: 13rem; padding: .4rem; border: 1px solid var(--line);
+  border-radius: .6rem; background: var(--card); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.ed-menu strong { padding: .3rem .5rem; font: 12px/1.4 ui-monospace, monospace; color: var(--muted); }
+.ed-menu button { min-height: 2.5rem; padding: 0 .6rem; border: 0; border-radius: .4rem; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ed-menu button:hover { background: var(--bar); }
+.ed-menu button.danger { color: #ef4444; }
+.ed-linktools { display: flex; gap: .4rem; margin-top: .3rem; }

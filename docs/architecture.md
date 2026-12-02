@@ -164,3 +164,7 @@ worked out from the links; nothing is added to the data. The frame moves the str
 reorders it (Next links rewritten, Orders kept in sequence, links into the old first step follow the new
 one; a question or end stays last). "+ Insert step after" and "Delete and join up" keep chains linked. Each
 of these is one edit for Undo, and the Undo history lasts for the tab.
+
+Links in the editor: click an arrow (or right-click a jump chip) for a menu: show as jump / show as arrow /
+back to automatic, or delete the link. The side panel has the same per link. Arrow-or-jump is a display
+choice kept in localStorage per map (`editor:style:<map>`), like positions; deleting a link edits the data.
