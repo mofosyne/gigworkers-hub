@@ -2,10 +2,10 @@
 // fetch fresh files (so fixes reach riders straight away) and update the
 // cache; when offline, serve the cached copy.
 // Bump VERSION when the file list changes.
-const VERSION = "v42";
+const VERSION = "v44";
 const FILES = [
   "./", "index.html", "manifest.webmanifest",
-  "assets/app.js", "assets/recfile.js", "assets/zip.js", "assets/style.css",
+  "assets/app.js", "assets/recfile.js", "assets/zip.js", "assets/editor.js", "assets/style.css",
   "assets/logo.png", "assets/icon.png", "assets/icon-192.png", "assets/icon-512.png", "assets/apple-touch-icon.png",
   "data/hub.rec", "data/links.rec", "data/urgent.rec", "data/recipients.rec", "data/bike.rec", "data/cases.rec", "data/triage.rec", "data/faq.rec", "data/toilets.rec", "data/map.rec", "data/facilities.rec",
 ];

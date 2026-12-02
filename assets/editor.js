@@ -1,0 +1,399 @@
+// Story map editor (#/edit). Desktop first. Edits go straight into the
+// recfile text (comments and record order kept) and are stored as an
+// imported copy in this tab, so the whole app previews them. Warnings never
+// block; "Download all (.zip)" gives the files to send to the maintainer.
+//
+// One-way: text -> parse -> draw. Every action changes the text, then redraws.
+
+import { parseRec, flatten } from "./recfile.js";
+
+const LINK_FIELDS = ["Yes", "No", "Unsure", "Next"];
+const LINK_LABEL = { Yes: "Yes", No: "No", Unsure: "Not sure", Next: "Next" };
+const PORT = { Yes: "Y", No: "N", Unsure: "?", Next: "→" };
+const MULTI = { "urgent.rec": ["Checks", "Ready"], "triage.rec": [] };
+const BOX = { w: 176, h: 80, gx: 64, gy: 26, pad: 24 };
+
+// ---- Recfile text edits: find a record's block of lines and rewrite it ----
+
+const splitLines = (text) => text.replace(/\r\n?/g, "\n").split("\n");
+
+function recordBlock(lines, id) {
+  const i = lines.findIndex((l) => l === `Id: ${id}`);
+  if (i < 0) return null;
+  let start = i, end = i;
+  while (start > 0 && lines[start - 1].trim() !== "") start--;
+  while (end < lines.length - 1 && lines[end + 1].trim() !== "") end++;
+  return [start, end + 1];
+}
+
+function fieldLines(name, value) {
+  return String(value).split("\n").map((v, i) => (i ? `+ ${v}` : `${name}: ${v}`).replace(/ +$/, ""));
+}
+
+// fields: { Name: string | string[] }. Keeps the record's comment lines and
+// field order; new fields go in `order` (the schema's %allowed) order.
+function serialise(oldLines, fields, order) {
+  const comments = oldLines.filter((l) => l.startsWith("#"));
+  const seen = [];
+  for (const l of oldLines) { const m = /^([A-Za-z][A-Za-z0-9_]*):/.exec(l); if (m && !seen.includes(m[1])) seen.push(m[1]); }
+  const names = [...seen, ...order.filter((n) => !seen.includes(n))].filter((n) => n in fields);
+  const out = [...comments];
+  for (const n of names) {
+    const vals = (Array.isArray(fields[n]) ? fields[n] : [fields[n]]).filter((v) => v !== undefined && v !== null && String(v).trim() !== "");
+    for (const v of vals) out.push(...fieldLines(n, v));
+  }
+  return out;
+}
+
+function updateRecord(text, id, fields, order) {
+  const lines = splitLines(text);
+  const b = recordBlock(lines, id);
+  if (!b) return text;
+  lines.splice(b[0], b[1] - b[0], ...serialise(lines.slice(b[0], b[1]), fields, order));
+  return lines.join("\n");
+}
+
+function insertRecord(text, afterId, fields, order) {
+  const lines = splitLines(text);
+  const b = afterId && recordBlock(lines, afterId);
+  const at = b ? b[1] : lines.length;
+  lines.splice(at, 0, "", ...serialise([], fields, order));
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+function deleteRecord(text, id) {
+  const lines = splitLines(text);
+  const b = recordBlock(lines, id);
+  if (!b) return text;
+  const extra = lines[b[1]] !== undefined && lines[b[1]].trim() === "" ? 1 : 0;
+  lines.splice(b[0], b[1] - b[0] + extra);
+  return lines.join("\n");
+}
+
+// Rename an Id and every link to it in the same file.
+function renameId(text, from, to) {
+  const esc = from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.replace(new RegExp(`^(Id|Yes|No|Unsure|Next|Parent): ${esc}$`, "gm"), `$1: ${to}`);
+}
+
+// ---- The editor ----
+
+export function editorView(app) {
+  const { el, data, dataText, setImported, checkImport, downloadAll, toast, FLOWS } = app;
+
+  // Canvases: each flow's scene and after phases, plus the home guide.
+  const canvases = [
+    ...FLOWS.flatMap((f) => [
+      { key: `${f.id}-now`, file: "urgent.rec", type: "Step", label: `${f.label}: at the scene`, fixed: { Flow: f.id, Phase: "now" }, kinds: ["question", "action", "end"] },
+      { key: `${f.id}-after`, file: "urgent.rec", type: "Step", label: `${f.label}: after`, fixed: { Flow: f.id, Phase: "after" }, kinds: ["question", "group", "item"] },
+    ]),
+    { key: "triage", file: "triage.rec", type: "Triage", label: "Home: \"Not sure?\"", fixed: {}, kinds: ["question", "end"] },
+  ];
+  let cv = canvases.find((c) => c.key === sessionGet("editor:canvas")) || canvases[0];
+  let selected = null;
+  const texts = {};
+  const history = [];
+
+  const root = el("div", { class: "editor" }, el("p", {}, "Loading…"));
+  Promise.all(["urgent.rec", "triage.rec"].map(async (f) => { texts[f] = await dataText(f); })).then(draw);
+
+  function sessionGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function sessionSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+
+  // Parsed view of the current canvas's file.
+  const parsed = (file) => parseRec(texts[file]);
+  const schema = (file, type) => parsed(file).types[type].descriptor;
+  const words = (d, k) => (d[k] || []).join(" ").split(/\s+/).filter(Boolean);
+  const enums = (d) => Object.fromEntries((d["%type"] || []).map((t) => t.trim().split(/\s+/)).filter((t) => t[1] === "enum").flatMap(([names, , ...vals]) => names.split(",").map((n) => [n, vals])));
+  const dateFields = (d) => (d["%type"] || []).map((t) => t.trim().split(/\s+/)).filter((t) => t[1] === "date").flatMap(([n]) => n.split(","));
+  const records = (c) => (parsed(c.file).types[c.type]?.records || []).map((r) => flatten(r, MULTI[c.file]))
+    .filter((r) => Object.entries(c.fixed).every(([k, v]) => r[k] === v));
+
+  // Every change: save the old text for Undo, write, store as imported, redraw.
+  function change(file, fn, note) {
+    const before = texts[file];
+    const after = fn(before);
+    if (after === before) return;
+    history.push({ file, text: before, note });
+    if (history.length > 100) history.shift();
+    texts[file] = after;
+    setImported(file, after);
+    draw();
+  }
+  function undo() {
+    const h = history.pop();
+    if (!h) return toast("Nothing to undo.");
+    texts[h.file] = h.text;
+    setImported(h.file, h.text);
+    toast(`Undid: ${h.note}`);
+    draw();
+  }
+
+  // Positions: saved per canvas in this browser; auto layout fills the gaps.
+  const posKey = () => `editor:pos:${cv.key}`;
+  const loadPos = () => { try { return JSON.parse(localStorage.getItem(posKey()) || "{}"); } catch (e) { return {}; } };
+  const savePos = (p) => { try { localStorage.setItem(posKey(), JSON.stringify(p)); } catch (e) {} };
+  function autoLayout(nodes) {
+    const byId = new Map(nodes.map((n) => [n.Id, n]));
+    const out = (n) => [...LINK_FIELDS.map((k) => n[k]), ...nodes.filter((x) => x.Parent === n.Id).map((x) => x.Id)].filter((t) => t && byId.has(t));
+    const hasIn = new Set(nodes.flatMap(out));
+    const sorted = [...nodes].sort((a, b) => Number(a.Order) - Number(b.Order));
+    const roots = sorted.filter((n) => !hasIn.has(n.Id));
+    const col = new Map();
+    const queue = (roots.length ? roots : sorted.slice(0, 1)).map((n) => n.Id);
+    queue.forEach((id) => col.set(id, 0));
+    for (let i = 0; i < queue.length; i++) for (const t of out(byId.get(queue[i]))) if (!col.has(t)) { col.set(t, col.get(queue[i]) + 1); queue.push(t); }
+    const maxCol = Math.max(0, ...col.values());
+    for (const n of sorted) if (!col.has(n.Id)) col.set(n.Id, maxCol + 1); // not reachable: last column
+    const rows = {}, pos = {};
+    for (const n of sorted.sort((a, b) => col.get(a.Id) - col.get(b.Id) || Number(a.Order) - Number(b.Order))) {
+      const c = col.get(n.Id), r = (rows[c] = (rows[c] ?? -1) + 1);
+      pos[n.Id] = { x: BOX.pad + c * (BOX.w + BOX.gx), y: BOX.pad + r * (BOX.h + BOX.gy) };
+    }
+    return pos;
+  }
+
+  function warningsByNode() {
+    const list = checkImport({ [cv.file]: texts[cv.file] });
+    const by = {};
+    for (const w of list) { const m = / ([A-Za-z0-9_-]+): /.exec(w); if (m) (by[m[1]] ||= []).push(w); }
+    return { list, by };
+  }
+
+  // ---- Draw everything ----
+  function draw() {
+    const nodes = records(cv);
+    const ids = new Set(nodes.map((n) => n.Id));
+    const saved = loadPos();
+    const auto = autoLayout(nodes);
+    const pos = Object.fromEntries(nodes.map((n) => [n.Id, saved[n.Id] || auto[n.Id]]));
+    const warn = warningsByNode();
+    if (selected && !ids.has(selected)) selected = null;
+
+    // Top bar
+    const pick = el("select", { class: "ed-pick", "aria-label": "Which map" }, ...canvases.map((c) => el("option", { value: c.key }, c.label)));
+    pick.value = cv.key;
+    pick.addEventListener("change", () => { cv = canvases.find((c) => c.key === pick.value); sessionSet("editor:canvas", cv.key); selected = null; draw(); });
+    const btn = (label, fn, cls = "act") => { const b = el("button", { type: "button", class: cls }, label); b.addEventListener("click", fn); return b; };
+    const addMenu = el("select", { class: "ed-add", "aria-label": "Add a box" }, el("option", { value: "" }, "+ Add box…"), ...cv.kinds.map((k) => el("option", { value: k }, k)));
+    addMenu.addEventListener("change", () => { if (addMenu.value) addNode(addMenu.value, nodes, pos); addMenu.value = ""; });
+    const warnBox = el("details", { class: `ed-warn${warn.list.length ? " has" : ""}` },
+      el("summary", {}, warn.list.length ? `⚠ ${warn.list.length} to check` : "✓ No warnings"),
+      warn.list.length ? el("ul", {}, ...warn.list.map((w) => el("li", {}, w))) : null);
+    const bar = el("div", { class: "ed-bar" },
+      el("a", { href: "#/review", class: "back" }, "‹ Review"), pick, addMenu,
+      btn("Tidy layout", () => { savePos({}); draw(); }),
+      btn("Undo", undo),
+      warnBox,
+      el("span", { class: "ed-spacer" }),
+      btn("Download all (.zip)", () => downloadAll().catch((e) => toast(e.message)), "act primary"));
+
+    // Canvas: boxes, ports, arrows
+    const W = Math.max(900, ...Object.values(pos).map((p) => p.x + BOX.w + BOX.pad * 4));
+    const H = Math.max(500, ...Object.values(pos).map((p) => p.y + BOX.h + BOX.pad * 4));
+    const ns = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+    const svg = mk("svg", { class: "ed-edges", width: W, height: H });
+    const marker = mk("marker", { id: "ed-arr", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
+    marker.append(mk("path", { d: "M0,0 L10,5 L0,10 z", class: "smap-head" }));
+    const defs = mk("defs", {}); defs.append(marker); svg.append(defs);
+    const linksOf = (n) => (n.Kind === "question" ? ["Yes", "No", "Unsure"] : n.Kind === "action" ? ["Next"] : []);
+    const portY = (n, k) => { const ls = linksOf(n); return 16 + ls.indexOf(k) * ((BOX.h - 24) / Math.max(1, ls.length - 1 || 1)); };
+    const curve = (x1, y1, x2, y2) => {
+      if (x2 > x1 + 20) { const mx = (x1 + x2) / 2; return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; }
+      const dx = 60; return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+    };
+    const drawEdges = () => {
+      svg.querySelectorAll(".smap-edge, .smap-label").forEach((e) => e.remove());
+      for (const n of nodes) {
+        const a = pos[n.Id];
+        for (const k of linksOf(n)) {
+          const b = n[k] && pos[n[k]];
+          if (!b) continue;
+          const x1 = a.x + BOX.w, y1 = a.y + portY(n, k), x2 = b.x, y2 = b.y + BOX.h / 2;
+          svg.append(mk("path", { d: curve(x1, y1, x2, y2), class: `smap-edge e-${k}`, "marker-end": "url(#ed-arr)" }));
+        }
+        if (n.Parent && pos[n.Parent]) {
+          const g = pos[n.Parent];
+          svg.append(mk("path", { d: curve(g.x + BOX.w, g.y + BOX.h / 2, a.x, a.y + BOX.h / 2), class: "smap-edge e-Item", "marker-end": "url(#ed-arr)" }));
+        }
+      }
+    };
+    drawEdges();
+    const temp = mk("path", { class: "ed-temp" }); svg.append(temp);
+
+    const canvas = el("div", { class: "ed-canvas", style: `width:${W}px;height:${H}px` }, svg);
+    for (const n of nodes) {
+      const p = pos[n.Id];
+      const wn = warn.by[n.Id] || [];
+      const box = el("div", { class: `smap-box ed-box k-${n.Kind}${selected === n.Id ? " on" : ""}${wn.length ? " warn" : ""}`, "data-id": n.Id,
+        style: `left:${p.x}px;top:${p.y}px;width:${BOX.w}px;height:${BOX.h}px`, tabindex: "0", role: "button", "aria-label": `${n.Id}: ${n.Title}` },
+        el("small", {}, n.Id, wn.length ? ` ⚠${wn.length}` : ""), el("span", {}, n.Title || "(no title)"));
+      // Ports: drag onto another box to link.
+      for (const k of linksOf(n)) {
+        const port = el("span", { class: `ed-port p-${k}${n[k] ? " set" : ""}`, title: `${LINK_LABEL[k]}: drag to a box`, style: `top:${portY(n, k) - 9}px` }, PORT[k]);
+        port.addEventListener("pointerdown", (e) => startLink(e, n, k));
+        box.append(port);
+      }
+      box.addEventListener("pointerdown", (e) => { if (!e.target.closest(".ed-port")) startMove(e, n, box); });
+      box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { selected = n.Id; draw(); } });
+      canvas.append(box);
+    }
+
+    function startMove(e, n, box) {
+      e.preventDefault();
+      const x0 = e.clientX, y0 = e.clientY, p0 = { ...pos[n.Id] };
+      let moved = false;
+      const move = (ev) => {
+        const dx = ev.clientX - x0, dy = ev.clientY - y0;
+        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+        pos[n.Id] = { x: Math.max(0, Math.round(p0.x + dx)), y: Math.max(0, Math.round(p0.y + dy)) };
+        box.style.left = `${pos[n.Id].x}px`; box.style.top = `${pos[n.Id].y}px`;
+        drawEdges();
+      };
+      const up = () => {
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up);
+        if (moved) savePos({ ...loadPos(), ...Object.fromEntries(nodes.map((x) => [x.Id, pos[x.Id]])) });
+        else { selected = n.Id; draw(); }
+      };
+      addEventListener("pointermove", move); addEventListener("pointerup", up);
+    }
+
+    function startLink(e, n, k) {
+      e.preventDefault(); e.stopPropagation();
+      const rect = canvas.getBoundingClientRect();
+      const x1 = pos[n.Id].x + BOX.w, y1 = pos[n.Id].y + portY(n, k);
+      const move = (ev) => temp.setAttribute("d", curve(x1, y1, ev.clientX - rect.left, ev.clientY - rect.top));
+      const up = (ev) => {
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up);
+        temp.setAttribute("d", "");
+        const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".ed-box");
+        const to = target && target.dataset.id;
+        if (to && to !== n.Id) setFields(n, { [k]: to }, `${n.Id} ${LINK_LABEL[k]} → ${to}`);
+      };
+      addEventListener("pointermove", move); addEventListener("pointerup", up);
+    }
+
+    const scroller = el("div", { class: "ed-scroll" }, canvas);
+    // Drag the empty background to pan.
+    scroller.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".ed-box") || e.button !== 0) return;
+      const x0 = e.clientX, y0 = e.clientY, l0 = scroller.scrollLeft, t0 = scroller.scrollTop;
+      const move = (ev) => { scroller.scrollLeft = l0 - (ev.clientX - x0); scroller.scrollTop = t0 - (ev.clientY - y0); };
+      const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); };
+      addEventListener("pointermove", move); addEventListener("pointerup", up);
+    });
+    const prev = root.querySelector(".ed-scroll");
+    const keep = prev ? [prev.scrollLeft, prev.scrollTop] : null;
+
+    root.replaceChildren(bar, el("div", { class: "ed-main" }, scroller, inspector(nodes, warn)));
+    if (keep) [scroller.scrollLeft, scroller.scrollTop] = keep;
+  }
+
+  function setFields(n, changes, note) {
+    const d = schema(cv.file, cv.type);
+    const fields = { ...n, ...changes };
+    change(cv.file, (t) => updateRecord(t, n.Id, fields, words(d, "%allowed")), note);
+  }
+
+  function addNode(kind, nodes, pos) {
+    const d = schema(cv.file, cv.type);
+    const all = (parsed(cv.file).types[cv.type]?.records || []).map((r) => flatten(r));
+    const base = cv.fixed.Flow ? `${cv.fixed.Flow}-new` : "new";
+    let i = 1; while (all.some((r) => r.Id === `${base}-${i}`)) i++;
+    const id = `${base}-${i}`;
+    const order = Math.max(0, ...all.map((r) => Number(r.Order) || 0)) + 1;
+    const fields = { Id: id, ...cv.fixed, Kind: kind, Order: String(order), Title: `New ${kind}` };
+    const last = [...nodes].sort((a, b) => Number(a.Order) - Number(b.Order)).pop();
+    const scroller = root.querySelector(".ed-scroll");
+    const at = scroller ? { x: scroller.scrollLeft + 40, y: scroller.scrollTop + 40 } : { x: 40, y: 40 };
+    savePos({ ...loadPos(), ...pos, [id]: at });
+    selected = id;
+    change(cv.file, (t) => insertRecord(t, last && last.Id, fields, words(d, "%allowed")), `add ${id}`);
+  }
+
+  // ---- Right panel: every field the schema allows, for the selected box ----
+  function inspector(nodes, warn) {
+    const n = nodes.find((x) => x.Id === selected);
+    if (!n) return el("aside", { class: "ed-panel" },
+      el("h2", {}, "Editor"),
+      el("p", {}, "Drag boxes to move them. Drag from a box's Y / N / ? / → handle onto another box to link it. Click a box to edit it here."),
+      el("p", { class: "note" }, "Changes go into this tab only and show across the app (yellow banner). When you're done, Download all (.zip) and send it to whoever maintains this site."),
+      el("p", { class: "note" }, "Warnings never stop you; they're the same checks GitHub runs."));
+    const d = schema(cv.file, cv.type);
+    // Links only where the kind uses them (unless one is already set).
+    const usesLink = { Yes: "question", No: "question", Unsure: "question", Next: "action", Parent: "item" };
+    const allowed = words(d, "%allowed").filter((f) => !(f in cv.fixed) && f !== "Id")
+      .filter((f) => !usesLink[f] || n.Kind === usesLink[f] || n[f]);
+    const en = enums(d), dates = dateFields(d), multi = MULTI[cv.file];
+    const others = nodes.filter((x) => x.Id !== n.Id).map((x) => x.Id);
+    const groups = nodes.filter((x) => x.Kind === "group").map((x) => x.Id);
+    const rows = allowed.map((f) => {
+      let input;
+      const val = n[f];
+      if (LINK_FIELDS.includes(f) || f === "Parent") {
+        const opts = f === "Parent" ? groups : others;
+        input = el("select", {}, el("option", { value: "" }, "(none)"), ...opts.map((o) => el("option", { value: o }, o)));
+        if (val && !opts.includes(val)) input.append(el("option", { value: val }, `${val} (missing)`));
+        input.value = val || "";
+      } else if (en[f]) {
+        input = el("select", {}, el("option", { value: "" }, "(none)"), ...en[f].map((o) => el("option", { value: o }, o)));
+        input.value = val || "";
+      } else if (multi.includes(f)) {
+        input = el("textarea", { rows: "3", placeholder: "One per line" });
+        input.value = (val || []).join("\n");
+      } else if (f === "Text" || f === "Answer") {
+        input = el("textarea", { rows: "5" });
+        input.value = val || "";
+      } else {
+        input = el("input", { type: "text" });
+        input.value = val || "";
+      }
+      input.addEventListener("change", () => {
+        const v = multi.includes(f) ? input.value.split("\n").map((s) => s.trim()).filter(Boolean) : input.value.replace(/\s+$/, "");
+        setFields(n, { [f]: v }, `${n.Id} ${f}`);
+      });
+      const today = dates.includes(f) ? (() => { const b = el("button", { type: "button", class: "act small" }, "Today");
+        b.addEventListener("click", () => setFields(n, { [f]: new Date().toISOString().slice(0, 10) }, `${n.Id} ${f}`)); return b; })() : null;
+      const need = words(d, "%mandatory").includes(f);
+      return el("label", { class: "field" }, el("span", {}, f, need ? " *" : ""), input, today);
+    });
+    const idInput = el("input", { type: "text", value: n.Id });
+    idInput.addEventListener("change", () => {
+      const to = idInput.value.trim();
+      if (!to || to === n.Id) return;
+      if (!/^[A-Za-z0-9_-]+$/.test(to)) { toast("Ids use letters, numbers, - and _ only."); idInput.value = n.Id; return; }
+      if (nodes.some((x) => x.Id === to) || (parsed(cv.file).types[cv.type]?.records || []).some((r) => r.fields.Id?.[0] === to)) { toast(`${to} is already used.`); idInput.value = n.Id; return; }
+      const p = loadPos(); if (p[n.Id]) { p[to] = p[n.Id]; delete p[n.Id]; savePos(p); }
+      selected = to;
+      change(cv.file, (t) => renameId(t, n.Id, to), `rename ${n.Id} → ${to}`);
+    });
+    const del = el("button", { type: "button", class: "act danger" }, "Delete this box");
+    del.addEventListener("click", () => {
+      if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "Tap again to delete"; return; }
+      selected = null;
+      change(cv.file, (t) => deleteRecord(t, n.Id), `delete ${n.Id}`);
+    });
+    const wn = warn.by[n.Id] || [];
+    return el("aside", { class: "ed-panel" },
+      el("h2", {}, n.Title || n.Id),
+      wn.length ? el("ul", { class: "ed-node-warn" }, ...wn.map((w) => el("li", {}, w.replace(/^\S+ \S+: /, "⚠ ")))) : null,
+      el("label", { class: "field" }, el("span", {}, "Id (renaming updates links to it)"), idInput),
+      ...rows,
+      el("div", { class: "acts" },
+        n.Phase === "now" ? el("a", { href: `#/urgent/${n.Flow}/${n.Id}`, class: "act" }, "Open screen") : null,
+        n.Phase === "after" ? el("a", { href: `#/after/${n.Flow}/${n.Id}`, class: "act" }, "Open screen") : null,
+        cv.file === "triage.rec" ? el("a", { href: `#/unsure/${n.Id}`, class: "act" }, "Open screen") : null,
+        del));
+  }
+
+  addEventListener("keydown", function onKey(e) {
+    if (!root.isConnected) return removeEventListener("keydown", onKey);
+    if ((e.ctrlKey || e.metaKey) && e.key === "z" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) { e.preventDefault(); undo(); }
+  });
+
+  return root;
+}
+
+// Exposed for tests and tools.
+export const _text = { updateRecord, insertRecord, deleteRecord, renameId, recordBlock };

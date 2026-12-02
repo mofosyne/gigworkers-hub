@@ -402,7 +402,7 @@ a.item.out strong::after { content: " ↗"; }
   border: 1px solid var(--line); border-left-width: 5px; border-radius: .5rem; background: var(--card); color: var(--ink);
   font: inherit; font-size: .85rem; line-height: 1.2; text-align: left; cursor: pointer; }
 .smap-box small { font-family: ui-monospace, monospace; font-size: .7rem; color: var(--muted); }
-.smap-box span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.smap-box > span:not(.ed-port) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .smap-box.on { outline: 3px solid #c2410c; outline-offset: 1px; }
 .smap-box.k-question, .key.k-question { border-left-color: var(--ink); }
 .smap-box.k-action, .key.k-action { border-left-color: #c2410c; }
@@ -444,3 +444,44 @@ a.item.out strong::after { content: " ↗"; }
   .rmore .rlist { columns: 2; column-gap: 2rem; }
 }
 @media (pointer: fine) { .smap-scroll { cursor: grab; } .smap-scroll.panning { cursor: grabbing; user-select: none; } }
+
+/* ---- Editor (#/edit): full screen on desktop ---- */
+body[data-route="edit"] main { max-width: none; padding: .75rem 1rem 1rem; }
+body[data-route="edit"] .bar-in { max-width: none; }
+.ed-open { max-width: 30rem; }
+.editor { display: flex; flex-direction: column; gap: .5rem; }
+.ed-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; position: sticky; top: 0; z-index: 4; padding: .4rem 0; background: var(--bg); }
+.ed-bar .back { margin-right: .5rem; }
+.ed-bar select { min-height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--card); color: var(--ink); font: inherit; }
+.ed-pick { font-weight: 500; }
+.ed-spacer { flex: 1; }
+.ed-warn { position: relative; }
+.ed-warn summary { min-height: 2.75rem; display: flex; align-items: center; padding: 0 .6rem; border-radius: .6rem; cursor: pointer; color: #15803d; }
+.ed-warn.has summary { color: #b45309; font-weight: 500; }
+.ed-warn ul { position: absolute; z-index: 6; top: 3rem; left: 0; width: min(36rem, 90vw); max-height: 60vh; overflow: auto; margin: 0; padding: .75rem 1rem .75rem 2rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: .75rem; box-shadow: 0 6px 24px rgba(0,0,0,.15); font-size: .95rem; }
+.ed-main { display: grid; grid-template-columns: minmax(0, 1fr) 26rem; gap: 1rem; align-items: start; }
+@media (max-width: 899px) { .ed-main { grid-template-columns: 1fr; } }
+.ed-scroll { position: relative; overflow: auto; height: calc(100vh - 11rem); min-height: 24rem; border: 1px solid var(--line); border-radius: .75rem;
+  background-color: var(--bar); background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 20px 20px; cursor: grab; }
+.ed-canvas { position: relative; }
+.ed-edges { position: absolute; left: 0; top: 0; pointer-events: none; }
+.ed-temp { fill: none; stroke: #c2410c; stroke-width: 2; stroke-dasharray: 6 4; }
+.ed-box { cursor: move; user-select: none; overflow: visible; touch-action: none; }
+.ed-box > span:not(.ed-port), .ed-box > small { pointer-events: none; }
+.ed-box.warn { box-shadow: 0 0 0 2px #f59e0b; }
+.ed-port { position: absolute; right: -11px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--muted); background: var(--card);
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--ink); cursor: crosshair; touch-action: none; }
+.ed-port.set { border-color: var(--ink); }
+.ed-port.p-Yes.set { border-color: #15803d; color: #15803d; }
+.ed-port.p-No.set { border-color: #b91c1c; color: #b91c1c; }
+.ed-port:hover { transform: scale(1.25); }
+.ed-panel { position: sticky; top: 3.75rem; max-height: calc(100vh - 11rem); overflow: auto; padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); }
+.ed-panel h2 { margin-top: 0; font-size: 1.2rem; }
+.ed-panel .field { display: block; margin-bottom: .6rem; }
+.ed-panel .field > span { display: block; font-size: .9rem; font-weight: 500; margin-bottom: .2rem; }
+.ed-panel input, .ed-panel select, .ed-panel textarea { width: 100%; box-sizing: border-box; min-height: 2.5rem; padding: .4rem .5rem; border: 1px solid var(--line);
+  border-radius: .5rem; background: var(--bg); color: var(--ink); font: inherit; }
+.ed-panel .act.small { margin-top: .3rem; }
+.ed-node-warn { margin: 0 0 .75rem; padding-left: 1.1rem; color: #b45309; font-size: .95rem; }
+.act.danger { border-color: #b91c1c; color: #b91c1c; }

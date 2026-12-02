@@ -58,6 +58,7 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 | `#/log`, `#/log/<id>` | Logbook, one log |
 | `#/send`, `#/send/log/<id>`, `#/send/topic/<id>`, `#/send/item/<flow>/<item>[/<log>]` | Send screen |
 | `#/review` | Reviewer page: data files (download each or all as a zip, edit on GitHub, import edited files to preview), then each flow as a story map plus a list, with Ids and file:line |
+| `#/edit` | Story map editor (assets/editor.js), desktop first: drag boxes, drag handles to link, edit fields, add/delete, undo |
 | `#/dryrun` | Menu entry: arms a dry run and returns home (Urgent help glows) |
 | `#/faq` | Common questions (data/faq.rec), also shown at the top of each topic page |
 | `#/unsure`, `#/unsure/<id>` | Home "Not sure?" guide (data/triage.rec); nothing is logged |
@@ -135,3 +136,12 @@ sessionStorage (`import:<file>`); `dataText()` prefers that copy over `data/<fil
 story maps show the edits, in that tab only, with a banner and "Stop preview". The same checks as CI
 (`validate`, `check-flows` links and sources) run on import as warnings; nothing is rejected. Workflow:
 reviewer edits, previews, downloads the zip, and sends it to the maintainer, who copies it into the repo.
+
+## Editor
+
+`assets/editor.js` edits `urgent.rec` and `triage.rec` as text. Each change finds the record's block of lines
+(by its `Id:` line), rewrites only that block (comment lines and field order kept; new fields follow
+`%allowed`), and stores the result through the same import preview as above, so every screen shows it.
+Box positions are layout only, kept in localStorage per map; they never go in the data. Undo keeps the last
+100 texts. Warnings come from the same checks as CI and never block. `tests/editor-text.mjs` proves a no-op
+rewrite, insert+delete and a rename round trip leave the files byte for byte the same.

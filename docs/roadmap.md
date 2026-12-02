@@ -38,8 +38,9 @@ to a rider standing next to their bike.
       list, plus the home "Not sure?" guide (boxes and arrows, tap for details, dry run from any node);
       download each data file or all as a zip; import edited files (or a zip) to preview them across the
       app in that tab, with the CI checks shown as warnings.
-- [ ] (#15) Twine-style editor on the story map: edit text and links, add/remove nodes, warn (don't block)
-      on missing Source/Checked, download the edited files.
+- [x] (#15) Story map editor (#/edit, from the review page): drag boxes, drag Y/N/?/→ handles onto a box to
+      link, edit any field, rename Ids (links follow), add/delete boxes, undo; warns, never blocks; edits
+      preview across the app; Download all (.zip) to send to the maintainer.
 - [x] **UX review fixes (2 Dec):** no Start screen (picking an urgent flow opens the first question and
       starts the log; False alarm deletes it); big gated "Call 000" at the top of Urgent help; every tap
       target at least 44px (tested); darker grey text and small text at least ~15px for outdoors.

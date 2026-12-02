@@ -528,12 +528,69 @@ async def review_wide_on_desktop(c):
     await c.pg.set_viewport_size({"width": 390, "height": 844})
 
 
-SCENARIOS = [home_loads, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def editor_drag_link_edit_undo(c):
+    # desktop editor: drag a box (position kept), drag a Yes handle onto another box
+    # (writes the link into urgent.rec), edit a title (shows in the app), undo,
+    # add and delete a box; nothing is published, all in this tab
+    await c.pg.set_viewport_size({"width": 1440, "height": 900})
+    await c.go("#/review")
+    await c.pg.click("a.ed-open")
+    await c.pg.wait_for_selector(".ed-box[data-id='q-danger']")
+    imported = lambda: c.pg.evaluate("sessionStorage.getItem('import:urgent.rec')")
+    # move
+    box = c.pg.locator(".ed-box[data-id='q-danger']")
+    b = await box.bounding_box()
+    await c.pg.mouse.move(b["x"] + 60, b["y"] + 40); await c.pg.mouse.down()
+    await c.pg.mouse.move(b["x"] + 60, b["y"] + 240, steps=8); await c.pg.mouse.up()
+    b2 = await box.bounding_box()
+    assert abs(b2["y"] - b["y"] - 200) < 3, (b, b2)
+    assert await imported() is None, "moving a box shouldn't change the data"
+    # link: drag q-danger's Yes handle onto scene-end
+    port = await c.pg.locator(".ed-box[data-id='q-danger'] .ed-port.p-Yes").bounding_box()
+    target = await c.pg.locator(".ed-box[data-id='scene-end']").bounding_box()
+    await c.pg.mouse.move(port["x"] + 10, port["y"] + 10); await c.pg.mouse.down()
+    await c.pg.mouse.move(target["x"] + 80, target["y"] + 40, steps=8); await c.pg.mouse.up()
+    text = await imported()
+    rec = text[text.index("Id: q-danger"):].split("\n\n")[0]
+    assert "Yes: scene-end" in rec, rec
+    await c.pg.wait_for_selector(".importbar")
+    # undo puts it back
+    await c.pg.click(".ed-bar button:text-is('Undo')")
+    text = await imported()
+    assert "Yes: hurt-000" in text[text.index("Id: q-danger"):].split("\n\n")[0]
+    # edit a title in the panel, see it in the app
+    await c.pg.locator(".ed-box[data-id='q-vehicle']").click()
+    title = c.pg.locator(".ed-panel label.field:has(> span:text-is('Title *')) input")
+    await title.fill("Was another vehicle involved (edited)?")
+    await title.press("Tab")
+    await c.pg.wait_for_selector(".ed-box[data-id='q-vehicle'] >> text=(edited)")
+    # add a box, then delete it
+    await c.pg.select_option(".ed-add", "action")
+    await c.pg.wait_for_selector(".ed-box[data-id='hurt-new-1']")
+    assert "Source or Checked" in await c.pg.inner_text(".ed-panel"), await c.pg.inner_text(".ed-panel")
+    await c.pg.click(".ed-panel button:text-is('Delete this box')")
+    await c.pg.click(".ed-panel button:text-is('Tap again to delete')")
+    await c.pg.wait_for_selector(".ed-box[data-id='hurt-new-1']", state="detached")
+    assert "hurt-new-1" not in await imported()
+    # the app shows the edited title
+    await c.go("#/urgent/hurt/q-vehicle")
+    await c.pg.wait_for_selector("h1.q")
+    assert "(edited)" in await c.pg.inner_text("h1.q")
+    for l in await c.logs():
+        pass
+    await c.pg.evaluate("Object.keys(sessionStorage).filter(k => k.startsWith('import:') || k === 'importReport').forEach(k => sessionStorage.removeItem(k)); localStorage.removeItem('logs')")
+    await c.pg.set_viewport_size({"width": 390, "height": 844})
+
+
+SCENARIOS = [home_loads, editor_drag_link_edit_undo, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 
 
 async def main():
+    import subprocess
+    # editor text edits must round-trip the data files exactly (plain node, no browser)
+    subprocess.run(["node", os.path.join(ROOT, "tests", "editor-text.mjs")], check=True)
     httpd = serve()
     failed = 0
     async with async_playwright() as p:

@@ -3,6 +3,7 @@
 
 import { parseRec, flatten, validate } from "./recfile.js";
 import { makeZip, readZip } from "./zip.js";
+import { editorView } from "./editor.js";
 
 // Simple stroke icons (24x24).
 const ICON = {
@@ -1605,6 +1606,24 @@ async function importFiles(fileList) {
   location.reload(); // re-read everything with the imported copies
 }
 
+// The editor writes here: keep the edited text as an imported copy and
+// refresh the flows the app uses, so every screen previews the edit.
+function setImported(file, text) {
+  try { sessionStorage.setItem(`import:${file}`, text); } catch (e) { toast("Couldn't keep the edit in this tab."); return; }
+  if (file === "urgent.rec") Promise.all([load("urgent.rec", "Step", ["Checks", "Ready"]), load("urgent.rec", "Deadline"), load("urgent.rec", "Check")])
+    .then(([steps, deadlines, checks]) => Object.assign(data, { steps, deadlines, checks })).catch(() => {});
+  if (file === "triage.rec") load("triage.rec", "Triage").then((triage) => Object.assign(data, { triage })).catch(() => {});
+  const bar = document.querySelector(".importbar");
+  if (!bar) { const b = importBanner(); if (b) view.prepend(b); }
+}
+
+function editView() {
+  const wide = matchMedia("(min-width: 900px)").matches;
+  return [
+    wide ? null : el("p", { class: "drynote" }, "The editor is made for a computer screen. It works here, but it's easier on a laptop or desktop."),
+    editorView({ el, data, dataText, setImported, checkImport, downloadAll, toast, FLOWS })];
+}
+
 function stopImport() {
   try { for (const f of importedFiles()) sessionStorage.removeItem(`import:${f}`); sessionStorage.removeItem("importReport"); } catch (e) {}
   location.reload();
@@ -1715,6 +1734,7 @@ function reviewView(d) {
   });
   return [back(), el("h1", {}, "Review: flows and data"),
     el("p", { class: "lead-sm" }, "Each flow as a story map. Tap a box for its text, source and where it lives in the data."),
+    el("a", { href: "#/edit", class: "btn ed-open" }, "Open the editor (drag and drop, best on a computer)"),
     (() => { const b = el("button", { type: "button", class: "linkish" }, "Download, edit or import the data files ↓");
       b.addEventListener("click", () => document.querySelector(".rfiles").scrollIntoView({ behavior: "smooth" })); return b; })(),
     box,
@@ -1761,6 +1781,7 @@ function render(d, { keepScroll = false } = {}) {
     : id === "after" ? afterMenu()
     : id === "review" ? reviewView(d)
     : id === "faq" ? faqView(d)
+    : id === "edit" ? editView()
     : id === "dryrun" ? (setDryPending(true), location.replace("#/"), [])
     : id === "unsure" || id.startsWith("unsure/") ? unsureView(d, id.slice(7))
     : id === "details" || id === "bike" ? detailsView(d)
