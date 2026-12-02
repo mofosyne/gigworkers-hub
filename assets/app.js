@@ -758,7 +758,11 @@ function deadlineReminders(flowId) {
 // Note shown while a dry run is waiting to start, with a way out.
 function dryNote(text) {
   const cancel = el("button", { type: "button", class: "act" }, "Cancel");
-  cancel.addEventListener("click", () => { setDryPending(false); render(data, { keepScroll: true }); });
+  cancel.addEventListener("click", () => {
+    setDryPending(false);
+    if (location.hash && location.hash !== "#/") location.hash = "#/"; else render(data);
+    toast("Dry run cancelled.");
+  });
   return el("div", { class: "practice drynote", role: "status" }, el("strong", {}, "Dry run"), el("span", {}, text),
     el("div", { class: "acts" }, cancel));
 }
@@ -866,7 +870,7 @@ function logView(log) {
   let practiceBar = null;
   if (log.practice) {
     const end = el("button", { type: "button", class: "act" }, "End dry run and delete");
-    end.addEventListener("click", () => { setActive(null); deleteLog(log.id); });
+    end.addEventListener("click", () => { setActive(null); setDryPending(false); deleteLog(log.id, "#/"); toast("Dry run ended. Nothing was saved."); });
     const real = el("button", { type: "button", class: "act" }, "Start a real log");
     real.addEventListener("click", () => { saveLogs(getLogs().filter((l) => l.id !== log.id)); startLog(log.flow, false, true); });
     practiceBar = el("div", { class: "practice" },

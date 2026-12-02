@@ -136,7 +136,23 @@ async def dry_run_never_dials(c):
     assert await c.dialled() == [], "dry run dialled"
     await c.pg.click(".runbar >> text=End dry run")
     await c.pg.wait_for_selector(".tile")
+    assert c.pg.url.endswith("/#/") or c.pg.url.endswith(f":{PORT}/"), f"end dry run didn't go home: {c.pg.url}"
     assert await c.logs() == [], "ending dry run left a log"
+    # ending from inside the log also goes home
+    await c.pg.click(".logcard button:text-is('Dry run')")
+    await c.pg.click(".urgent")
+    await c.pg.click("text=I'm hurt or in a crash")
+    await c.pg.click("button:text-is('Start dry run')")
+    await c.pg.click(".runbar >> text=Open log")
+    await c.pg.click("text=End dry run and delete")
+    await c.pg.wait_for_selector(".tile")
+    assert await c.logs() == [], "ending from the log left a log"
+    # cancelling a dry run that hasn't started (from the urgent menu) goes home
+    await c.pg.click(".logcard button:text-is('Dry run')")
+    await c.pg.click(".urgent")
+    await c.pg.click(".drynote >> text=Cancel")
+    await c.pg.wait_for_selector(".tile")
+    assert await c.pg.locator(".urgent.glow").count() == 0, "glow still on after cancel"
 
 
 async def false_alarm_cancels_urgent(c):
