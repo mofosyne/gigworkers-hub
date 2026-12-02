@@ -1427,108 +1427,119 @@ const DATA_FILES = [
   ["facilities.rec", "Universities, TAFEs and study spaces"],
 ];
 
-// ---- Story map: a flow drawn as boxes and arrows, left to right from its
-// first node. Columns are steps from the start (shortest path); arrows that
-// go back loop underneath. Tap a box for its details. Read only: the data
-// file is still the thing you edit. ----
+// ---- Story map: nodes drawn as boxes and arrows, left to right from the
+// roots. Columns are steps from a root (shortest path); arrows that go back
+// loop underneath, arrows within a column bulge to the right. Tap a box for
+// its details. Read only: the data file is still what you edit.
+//   key: unique id for this map; roots: first ids; get(id) -> node;
+//   edges(n) -> [[targetId, label, cls]]; details(n) -> panel contents.
+//   tree: true puts each root beside its first child (group -> items). ----
 const MAP = { w: 168, h: 76, gx: 56, gy: 22, pad: 12 };
 const LINKS = [["Yes", "Yes"], ["No", "No"], ["Unsure", "Not sure"], ["Next", "Next"]];
+const linkEdges = (n) => LINKS.filter(([k]) => n[k]).map(([k, label]) => [n[k], label, `e-${k}`]);
 
-function storyMap(f, startId, loc) {
-  // Lay out: breadth-first from the start, one column per step.
-  const col = new Map([[startId, 0]]);
-  const order = [startId];
+function storyMap({ key, roots, get, edges, details, tree = false }) {
+  const col = new Map(roots.map((r) => [r, 0]));
+  const order = [...roots];
   for (let i = 0; i < order.length; i++) {
-    const n = nodeById(order[i]);
-    for (const [k] of LINKS) if (n && n[k] && !col.has(n[k])) { col.set(n[k], col.get(order[i]) + 1); order.push(n[k]); }
+    const n = get(order[i]);
+    for (const [t] of n ? edges(n) : []) if (!col.has(t)) { col.set(t, col.get(order[i]) + 1); order.push(t); }
   }
-  const rows = new Map();
-  const pos = new Map();
-  for (const id of order) {
-    const c = col.get(id);
+  const rows = new Map(), pos = new Map();
+  const place = (id, c) => {
     const r = rows.get(c) || 0;
     rows.set(c, r + 1);
     pos.set(id, { x: MAP.pad + c * (MAP.w + MAP.gx), y: MAP.pad + r * (MAP.h + MAP.gy) });
-  }
+  };
+  if (tree) {
+    // Each root sits level with its first child; children stack down the next column.
+    let row = 0;
+    for (const r of roots) {
+      const kids = edges(get(r)).map(([t]) => t).filter((t) => col.get(t) === 1);
+      pos.set(r, { x: MAP.pad, y: MAP.pad + row * (MAP.h + MAP.gy) });
+      kids.forEach((k, i) => pos.set(k, { x: MAP.pad + MAP.w + MAP.gx, y: MAP.pad + (row + i) * (MAP.h + MAP.gy) }));
+      row += Math.max(1, kids.length);
+    }
+    rows.set(0, row);
+  } else for (const id of order) place(id, col.get(id));
   const cols = Math.max(...col.values()) + 1;
-  const maxRows = Math.max(...rows.values());
-  const loopRoom = 40;
-  const W = MAP.pad * 2 + cols * MAP.w + (cols - 1) * MAP.gx;
-  const H = MAP.pad * 2 + maxRows * MAP.h + (maxRows - 1) * MAP.gy + loopRoom;
+  const maxRows = Math.max(...rows.values(), 1);
+  const back = order.some((id) => { const n = get(id); return n && edges(n).some(([t]) => pos.get(t) && pos.get(t).x < pos.get(id).x); });
+  const W = MAP.pad * 2 + cols * MAP.w + (cols - 1) * MAP.gx + MAP.gx;
+  const H = MAP.pad * 2 + maxRows * MAP.h + (maxRows - 1) * MAP.gy + (back ? 40 : 0);
 
-  // Arrows: forward ones as curves between columns, back ones loop below.
   const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("class", "smap-edges");
-  svg.setAttribute("aria-hidden", "true");
   const mk = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
-  const defs = mk("defs", {});
-  const marker = mk("marker", { id: `arr-${f.id}`, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
+  const svg = mk("svg", { width: W, height: H, class: "smap-edges", "aria-hidden": "true" });
+  const marker = mk("marker", { id: `arr-${key}`, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
   marker.append(mk("path", { d: "M0,0 L10,5 L0,10 z", class: "smap-head" }));
-  defs.append(marker); svg.append(defs);
+  const defs = mk("defs", {}); defs.append(marker); svg.append(defs);
   for (const id of order) {
-    const n = nodeById(id);
-    const a = pos.get(id);
+    const n = get(id), a = pos.get(id);
     if (!n || !a) continue;
-    LINKS.forEach(([k, label]) => {
-      const b = pos.get(n[k]);
-      if (!b) return;
+    // Several answers to the same box share one arrow ("Yes / Not sure").
+    const merged = [];
+    for (const [t, label, cls] of edges(n)) {
+      const m = merged.find((x) => x[0] === t);
+      if (m) { m[1] = [m[1], label].filter(Boolean).join(" / "); m[2] = "e-Multi"; } else merged.push([t, label, cls]);
+    }
+    for (const [t, label, cls] of merged) {
+      const b = pos.get(t);
+      if (!b) continue;
       let d, lx, ly;
       if (b.x > a.x) {
         const x1 = a.x + MAP.w, y1 = a.y + MAP.h / 2, x2 = b.x, y2 = b.y + MAP.h / 2, mx = (x1 + x2) / 2;
-        d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
-        lx = mx; ly = (y1 + y2) / 2 - 4;
+        d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; lx = mx; ly = (y1 + y2) / 2 - 4;
       } else if (b.x === a.x) {
-        // Same column: bulge out into the gap on the right.
         const x = a.x + MAP.w, y1 = a.y + MAP.h * 0.7, y2 = b.y + MAP.h * 0.3, bx = x + MAP.gx * 0.8;
-        d = `M${x},${y1} C${bx},${y1} ${bx},${y2} ${x},${y2}`;
-        lx = x + MAP.gx * 0.6; ly = (y1 + y2) / 2;
+        d = `M${x},${y1} C${bx},${y1} ${bx},${y2} ${x},${y2}`; lx = x + MAP.gx * 0.6; ly = (y1 + y2) / 2;
       } else {
         const x1 = a.x + MAP.w / 2, y1 = a.y + MAP.h, x2 = b.x + MAP.w / 2, y2 = b.y + MAP.h, low = H - 10;
-        d = `M${x1},${y1} C${x1},${low} ${x2},${low} ${x2},${y2}`;
-        lx = (x1 + x2) / 2; ly = low - 4;
+        d = `M${x1},${y1} C${x1},${low} ${x2},${low} ${x2},${y2}`; lx = (x1 + x2) / 2; ly = low - 4;
       }
-      svg.append(mk("path", { d, class: `smap-edge e-${k}`, "marker-end": `url(#arr-${f.id})` }));
-      const t = mk("text", { x: lx, y: ly, class: "smap-label", "text-anchor": "middle" });
-      t.textContent = label;
-      svg.append(t);
-    });
+      svg.append(mk("path", { d, class: `smap-edge ${cls || ""}`, "marker-end": `url(#arr-${key})` }));
+      if (label) { const tx = mk("text", { x: lx, y: ly, class: "smap-label", "text-anchor": "middle" }); tx.textContent = label; svg.append(tx); }
+    }
   }
 
-  // Details for the tapped box.
-  const panel = el("div", { class: "smap-panel", "aria-live": "polite" },
-    el("p", { class: "note" }, "Tap a box to see its details."));
-  const show = (n) => {
-    const dry = el("button", { type: "button", class: "act" }, "Dry run from here");
-    dry.addEventListener("click", () => { createLog(f.id, true); location.hash = `#/urgent/${f.id}/${n.Id}`; });
-    const out = LINKS.filter(([k]) => n[k]).map(([k, label]) => `${label} → ${n[k]}`).join(" · ");
-    const warn = (n.Kind === "action" || n.Kind === "item") && !(n.Source && n.Checked) ? "Missing Source or Checked" : null;
-    panel.replaceChildren(...[
-      el("div", { class: "rhead" }, el("code", {}, n.Id), el("span", { class: "rkind" }, n.Kind), loc(n.Id)),
-      el("strong", {}, n.Title),
-      n.Text ? el("p", {}, n.Text) : null,
-      n.Phone ? el("p", { class: "note" }, `Phone: ${n.Phone}${n.Confirm === "yes" ? " (asks first)" : ""}`) : null,
-      out ? el("p", { class: "note" }, out) : null,
-      n.Source ? el("p", { class: "note" }, el("a", { href: n.Source, rel: "noopener" }, "Source"), n.Checked ? ` · checked ${n.Checked}` : "") : null,
-      warn ? el("p", { class: "smap-warn" }, `⚠ ${warn}`) : null,
-      n.Phase === "now" ? dry : el("a", { href: `#/after/${f.id}/${n.Id}`, class: "act" }, "Open screen")].filter(Boolean));
-    boxes.forEach((b) => b.classList.toggle("on", b.dataset.id === n.Id));
-  };
+  const panel = el("div", { class: "smap-panel", "aria-live": "polite" }, el("p", { class: "note" }, "Tap a box to see its details."));
   const boxes = order.map((id) => {
-    const n = nodeById(id);
-    const p = pos.get(id);
+    const n = get(id), p = pos.get(id);
     const b = el("button", { type: "button", class: `smap-box k-${n ? n.Kind : "missing"}`, "data-id": id,
       style: `left:${p.x}px;top:${p.y}px;width:${MAP.w}px;height:${MAP.h}px` },
-      el("small", {}, id), el("span", {}, n ? n.Title : `Missing: ${id}`));
-    if (n) b.addEventListener("click", () => show(n));
+      el("small", {}, id), el("span", {}, n ? n.Title || n.Question || id : `Missing: ${id}`));
+    if (n) b.addEventListener("click", () => {
+      panel.replaceChildren(...details(n).filter(Boolean));
+      boxes.forEach((x) => x.classList.toggle("on", x === b));
+    });
     return b;
   });
-  const canvas = el("div", { class: "smap-canvas", style: `width:${W}px;height:${H}px` }, svg, ...boxes);
   return el("div", { class: "smap" },
-    el("div", { class: "smap-scroll", tabindex: "0", "aria-label": `Story map: ${f.label}` }, canvas),
-    el("p", { class: "smap-key" }, el("span", { class: "key k-question" }, "Question"), el("span", { class: "key k-action" }, "Action"),
-      el("span", { class: "key k-end" }, "End"), " Scroll sideways to see it all."),
+    el("div", { class: "smap-scroll", tabindex: "0", "aria-label": `Story map: ${key}` },
+      el("div", { class: "smap-canvas", style: `width:${W}px;height:${H}px` }, svg, ...boxes)),
     panel);
+}
+
+const mapKey = () => el("p", { class: "smap-key" },
+  el("span", { class: "key k-question" }, "Question"), el("span", { class: "key k-action" }, "Action or item"),
+  el("span", { class: "key k-end" }, "End or group"), " Scroll sideways to see it all. Tap a box for details.");
+
+// Panel contents shared by the maps.
+function nodeDetails(n, loc, extra = []) {
+  const out = LINKS.filter(([k]) => n[k]).map(([k, label]) => `${label} → ${n[k]}`).join(" · ");
+  const warn = (n.Kind === "action" || n.Kind === "item") && !(n.Source && n.Checked) ? "Missing Source or Checked" : null;
+  return [
+    el("div", { class: "rhead" }, el("code", {}, n.Id), el("span", { class: "rkind" }, n.Kind), loc(n.Id)),
+    el("strong", {}, n.Title),
+    n.Text ? el("p", {}, n.Text) : null,
+    n.Phone ? el("p", { class: "note" }, `Phone: ${n.Phone}${n.Confirm === "yes" ? " (asks first)" : ""}${n.LogCheck ? ` · ticks ${n.LogCheck}` : ""}`) : null,
+    n.Checks && n.Checks.length ? el("p", { class: "note" }, `Checks: ${n.Checks.join(", ")}`) : null,
+    n.Ready && n.Ready.length ? el("p", { class: "note" }, `Have ready: ${n.Ready.join("; ")}`) : null,
+    n.Go ? el("p", { class: "note" }, "Goes to ", el("a", { href: n.Go }, n.Go)) : null,
+    out ? el("p", { class: "note" }, out) : null,
+    n.Source ? el("p", { class: "note" }, el("a", { href: n.Source, rel: "noopener" }, "Source"), n.Checked ? ` · checked ${n.Checked}` : "") : null,
+    warn ? el("p", { class: "smap-warn" }, `⚠ ${warn}`) : null,
+    ...extra];
 }
 
 // Download every data file in one zip (imported copies included, so an
@@ -1651,64 +1662,55 @@ async function lineMap(file) {
 
 function reviewView(d) {
   const box = el("div", {}, el("p", { class: "note" }, "Loading…"));
-  Promise.all([lineMap("urgent.rec"), lineMap("cases.rec")]).then(([lines, caseLines]) => {
-    const loc = (id, file = "urgent.rec", map = lines) => map[id]
+  Promise.all([lineMap("urgent.rec"), lineMap("cases.rec"), lineMap("triage.rec")]).then(([lines, caseLines, triLines]) => {
+    const locIn = (file, map) => (id) => map[id]
       ? el("a", { href: `${REPO_FILE}data/${file}#L${map[id]}`, rel: "noopener", class: "loc" }, `${file}:${map[id]}`)
       : el("span", { class: "loc" }, file);
-    const card = (n, label) => el("div", { class: `rnode k-${n.Kind}` },
-      el("div", { class: "rhead" }, label ? el("span", { class: "rlabel" }, label) : null,
-        el("code", {}, n.Id), el("span", { class: "rkind" }, n.Kind), loc(n.Id)),
-      el("strong", {}, n.Title),
-      n.Text ? el("p", {}, n.Text) : null,
-      n.Phone ? el("p", { class: "note" }, `Phone: ${n.Phone}${n.Confirm === "yes" ? " (asks first)" : ""}${n.LogCheck ? ` · ticks ${n.LogCheck}` : ""}`) : null,
-      n.Checks && n.Checks.length ? el("p", { class: "note" }, `Checks: ${n.Checks.join(", ")}`) : null,
-      n.Ready && n.Ready.length ? el("p", { class: "note" }, `Have ready: ${n.Ready.length} items`) : null,
-      n.Source ? el("p", { class: "note" }, el("a", { href: n.Source, rel: "noopener" }, "Source"), n.Checked ? ` · checked ${n.Checked}` : "") : null,
-      n.Phase === "after" && n.Kind !== "group" ? el("a", { href: `#/after/${n.Flow}/${n.Id}`, class: "note" }, "Open screen") : null);
-
-    // Walk Yes/No/Unsure/Next from a node; revisits show a pointer instead.
-    const walk = (id, seen, label) => {
-      const n = nodeById(id);
-      if (!n) return el("div", { class: "rnode missing" }, `Missing node: ${id}`);
-      if (seen.has(id)) return el("div", { class: "rref" }, `${label ? `${label} ` : ""}→ see `, el("code", {}, id));
-      seen.add(id);
-      const kids = [["Yes", n.Yes], ["No", n.No], ["Not sure", n.Unsure], ["Next", n.Next]].filter(([, t]) => t);
-      return el("div", { class: "rbranch" }, card(n, label),
-        kids.length ? el("div", { class: "rkids" }, ...kids.map(([l, t]) => walk(t, seen, l))) : null);
-    };
+    const loc = locIn("urgent.rec", lines);
 
     const sections = FLOWS.map((f) => {
       const nodes = d.steps.filter((x) => x.Flow === f.id);
       const firstNow = nodes.filter((x) => x.Phase === "now").sort((a, b) => a.Order - b.Order)[0];
       const guide = firstGuideQuestion(d, f.id);
-      const groups = nodes.filter((x) => x.Phase === "after" && x.Kind === "group");
-      const dry = el("button", { type: "button", class: "act" }, "Try it as a dry run");
-      dry.addEventListener("click", () => { createLog(f.id, true); location.hash = `#/urgent/${f.id}/${firstNow.Id}`; });
+      const groups = nodes.filter((x) => x.Phase === "after" && x.Kind === "group").sort((a, b) => a.Order - b.Order);
+      const dryFrom = (n) => { const b = el("button", { type: "button", class: "act" }, "Dry run from here");
+        b.addEventListener("click", () => { createLog(f.id, true); location.hash = `#/urgent/${f.id}/${n.Id}`; }); return b; };
+      const openScreen = (n) => el("a", { href: `#/after/${f.id}/${n.Id}`, class: "act" }, "Open screen");
+      const kids = (g) => nodes.filter((x) => x.Parent === g.Id).sort((a, b) => a.Order - b.Order);
       return el("section", { class: "rflow" },
         el("h2", {}, f.label, " ", el("code", {}, f.id)),
-        firstNow ? el("div", {}, el("h3", {}, "At the scene (one question per screen)"), dry,
-          storyMap(f, firstNow.Id, loc),
-          el("details", {}, el("summary", {}, "As a list"), walk(firstNow.Id, new Set(), null))) : null,
-        guide ? el("div", {}, el("h3", {}, "After: \"Not sure where to start?\""), storyMap(f, guide.Id, loc),
-          el("details", {}, el("summary", {}, "As a list"), walk(guide.Id, new Set(), null))) : null,
+        firstNow ? el("div", {}, el("h3", {}, "At the scene (one question per screen)"),
+          storyMap({ key: `${f.id}-now`, roots: [firstNow.Id], get: nodeById, edges: linkEdges,
+            details: (n) => nodeDetails(n, loc, [dryFrom(n)]) })) : null,
+        guide ? el("div", {}, el("h3", {}, "After: \"Not sure where to start?\""),
+          storyMap({ key: `${f.id}-guide`, roots: [guide.Id], get: nodeById, edges: linkEdges,
+            details: (n) => nodeDetails(n, loc, [openScreen(n)]) })) : null,
         groups.length ? el("div", {}, el("h3", {}, "After: tick list"),
-          ...groups.map((g) => el("div", { class: "rbranch" }, card(g),
-            el("div", { class: "rkids" }, ...nodes.filter((x) => x.Parent === g.Id).map((x) => card(x)))))) : null,
-        el("h3", {}, "Checklist items"),
-        el("ul", { class: "rlist" }, ...d.checks.filter((c) => c.Flow === f.id).map((c) =>
-          el("li", {}, el("code", {}, c.Id), ` ${c.Text}${c.Ask === "yes" ? " (asks for detail)" : ""} `, loc(c.Id)))),
-        ...d.deadlines.filter((x) => x.Flow === f.id).map((x) => el("p", { class: "note" },
-          "Deadline ", el("code", {}, x.Id), `: ${x.Days} days from "${x.From}" (${x.Start || "auto"}) `, loc(x.Id))),
-        ...d.cases.filter((c) => c.Flow === f.id).map((c) => el("p", { class: "note" },
-          "Case ", el("code", {}, c.Id), `: ${c.Title} `, loc(c.Id, "cases.rec", caseLines))));
+          storyMap({ key: `${f.id}-after`, roots: groups.map((g) => g.Id), get: nodeById, tree: true,
+            edges: (n) => (n.Kind === "group" ? kids(n).map((x) => [x.Id, "", "e-Item"]) : []),
+            details: (n) => nodeDetails(n, loc, n.Kind === "group" ? [] : [openScreen(n)]) })) : null,
+        el("details", { class: "rmore" }, el("summary", {}, "Checklist items, time limits and cases"),
+          el("ul", { class: "rlist" }, ...d.checks.filter((c) => c.Flow === f.id).map((c) =>
+            el("li", {}, el("code", {}, c.Id), ` ${c.Text}${c.Ask === "yes" ? " (asks for detail)" : ""} `, loc(c.Id)))),
+          ...d.deadlines.filter((x) => x.Flow === f.id).map((x) => el("p", { class: "note" },
+            "Time limit ", el("code", {}, x.Id), `: ${x.Days} days from "${x.From}" (${x.Start || "auto"}) `, loc(x.Id))),
+          ...d.cases.filter((c) => c.Flow === f.id).map((c) => el("p", { class: "note" },
+            "Case ", el("code", {}, c.Id), `: ${c.Title} `, locIn("cases.rec", caseLines)(c.Id)))));
     });
-    box.replaceChildren(...sections);
+
+    const triLoc = locIn("triage.rec", triLines);
+    const triage = el("section", { class: "rflow" },
+      el("h2", {}, "Home: \"Not sure?\" ", el("code", {}, "triage")),
+      storyMap({ key: "triage", roots: ["start"], get: (id) => d.triage.find((x) => x.Id === id), edges: linkEdges,
+        details: (n) => nodeDetails(n, triLoc, [el("a", { href: `#/unsure/${n.Id}`, class: "act" }, "Open screen")]) }));
+    box.replaceChildren(mapKey(), ...sections, triage);
   });
   return [back(), el("h1", {}, "Review: flows and data"),
-    el("p", { class: "lead-sm" }, "Every node with its Id and where it lives in the data. Tap a location to open that line on GitHub."),
-    dataFilesSection(),
-    el("h2", {}, "Flows"),
-    box];
+    el("p", { class: "lead-sm" }, "Each flow as a story map. Tap a box for its text, source and where it lives in the data."),
+    (() => { const b = el("button", { type: "button", class: "linkish" }, "Download, edit or import the data files ↓");
+      b.addEventListener("click", () => document.querySelector(".rfiles").scrollIntoView({ behavior: "smooth" })); return b; })(),
+    box,
+    dataFilesSection()];
 }
 
 // The ⋯ menu: a plain button that shows/hides the list (no <details>, which

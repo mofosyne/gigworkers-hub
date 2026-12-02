@@ -34,7 +34,8 @@ to a rider standing next to their bike.
       "Prepared" when generated and "Sent" when the rider confirms (prompt on Send, or "I've sent this" in
       the log); sent ticks e.g. "Contacted the union".
 - [x] **My details** on home: Me (name, contact, language, platform) and My bike; fills Send and theft reports.
-- [x] **Review tools:** story map per flow (boxes and arrows, tap for details, dry run from any node);
+- [x] **Review tools:** the review page is now story maps: each flow's scene questions, after guide and tick
+      list, plus the home "Not sure?" guide (boxes and arrows, tap for details, dry run from any node);
       download each data file or all as a zip; import edited files (or a zip) to preview them across the
       app in that tab, with the CI checks shown as warnings.
 - [ ] (#15) Twine-style editor on the story map: edit text and links, add/remove nodes, warn (don't block)

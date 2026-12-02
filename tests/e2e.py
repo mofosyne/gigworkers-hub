@@ -311,7 +311,7 @@ async def review_page_lists_every_node(c):
     for nid in ["q-danger", "hurt-000", "scene-police", "nq-deact", "deact-fwc", "order-dispute", "theft-report"]:
         assert nid in text, f"review page missing node {nid}"
     assert await c.pg.locator(".rnode.missing").count() == 0, "review page found a broken link"
-    assert "urgent.rec:" in text, "no line numbers shown"
+    assert await c.pg.locator("a.loc:has-text('urgent.rec:')").count() > 0, "no line numbers shown"
     # story map: a box per node, arrows drawn, tapping shows details
     assert await c.pg.locator(".smap-box").count() >= 20, "story map boxes missing"
     assert await c.pg.locator(".smap-box.k-missing").count() == 0, "story map has a missing node"
@@ -319,6 +319,10 @@ async def review_page_lists_every_node(c):
     await c.pg.locator(".smap-box[data-id='hurt-000']").first.click()
     panel = await c.pg.locator(".smap-panel").first.inner_text()
     assert "hurt-000" in panel and "000" in panel and "urgent.rec:" in panel, panel
+    # every section is a map now: tick lists and the home "Not sure?" guide too
+    assert await c.pg.locator(".smap-box.k-item").count() >= 10, "tick list map missing"
+    assert await c.pg.locator(".smap-box[data-id='go-hub']").count() == 1, "triage map missing"
+    assert await c.pg.locator(".rnode").count() == 0, "old list view still there"
     assert await c.logs() == [], "review page created a log"
 
 
