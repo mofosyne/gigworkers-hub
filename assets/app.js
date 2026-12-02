@@ -670,7 +670,11 @@ function saveMe(me) {
 }
 
 // Subject line from what the message is about.
-function subjectFor(ctx) {
+function subjectFor(ctx, r) {
+  const tag = r && r.Tag ? `${r.Tag}: ` : "";
+  return tag + baseSubject(ctx);
+}
+function baseSubject(ctx) {
   if (ctx.log) {
     const dl = deadlineFor(ctx.log);
     const kind = ctx.log.flow === "hurt" ? "Urgent – hurt or crash" : "Deactivated or underpaid";
@@ -681,8 +685,9 @@ function subjectFor(ctx) {
   return "[Question] Message from a rider";
 }
 
-function buildMessage(ctx, f) {
+function buildMessage(ctx, f, r) {
   const lines = [
+    ...(r ? [`To: ${r.Name}`, "", r.Greeting || "Hi,", ""] : ["Hi,", ""]),
     `About me: ${f.name || "(first name)"} · best contact: ${f.contact || "(phone or WhatsApp)"}` +
       (f.lang ? ` · language: ${f.lang}` : ""),
     `Platform: ${f.platform || "(not given)"}`,
@@ -695,7 +700,7 @@ function buildMessage(ctx, f) {
   }
   lines.push("", "What happened / my question:", f.message || "(write here)");
   if (ctx.log) lines.push("", "Log:", logAsText(ctx.log));
-  lines.push("", `Sent from Gig Workers Help, ${fmtTime(new Date().toISOString())}`);
+  lines.push("", `Thanks,`, f.name || "(first name)", "", `Sent from Gig Workers Help, ${fmtTime(new Date().toISOString())}`);
   return lines.join("\n");
 }
 
@@ -718,14 +723,30 @@ function sendView(ctx) {
   remember.checked = Boolean(me.name || me.contact);
   const preview = el("pre", { class: "preview", "aria-live": "polite" });
 
+  // Who it's for: decides the To line, greeting, subject tag and send action.
+  const whoName = `who-${Date.now()}`;
+  const whoOpts = [...data.recipients.map((r) => ({ id: r.Id, label: r.Name, note: r.Note })),
+    { id: "", label: "Someone else", note: "Share or copy to any app" }];
+  const who = el("fieldset", { class: "who" }, el("legend", {}, "Who is this for?"),
+    ...whoOpts.map((o, i) => el("label", { class: "radio" },
+      el("input", { type: "radio", name: whoName, value: o.id, ...(i === 0 ? { checked: "" } : {}) }),
+      el("span", {}, el("strong", {}, o.label), el("small", {}, o.note || "")))));
+  const recipient = () => {
+    const v = (who.querySelector("input:checked") || {}).value;
+    return data.recipients.find((r) => r.Id === v) || null;
+  };
+
   const current = () => ({ name: name.value.trim(), contact: contact.value.trim(), lang: lang.value.trim(),
     platform: platform.value, need: need.value, message: message.value.trim() });
   const draw = () => {
     const f = current();
-    preview.textContent = `${subjectFor(ctx)}\n\n${buildMessage(ctx, f)}`;
+    const r = recipient();
+    preview.textContent = `Subject: ${subjectFor(ctx, r)}\n\n${buildMessage(ctx, f, r)}`;
+    drawSend();
     if (remember.checked) saveMe({ name: f.name, contact: f.contact, lang: f.lang, platform: f.platform });
     else saveMe({});
   };
+  who.addEventListener("change", draw);
   for (const x of [name, contact, lang, platform, need, message, remember]) {
     x.addEventListener("input", draw); x.addEventListener("change", draw);
   }
@@ -734,28 +755,31 @@ function sendView(ctx) {
     try { await navigator.clipboard.writeText(preview.textContent); return true; } catch (e) { return false; }
   };
 
-  const orgButtons = data.recipients.map((r) => {
-    const b = el("button", { type: "button", class: "choice" },
-      el("span", {}, el("strong", {}, r.Name), el("small", {}, r.Note || "")),
-      el("span", { class: "chev", "aria-hidden": "true" }, "›"));
-    b.addEventListener("click", async () => {
-      const subject = subjectFor(ctx);
-      const body = buildMessage(ctx, current());
-      if (r.Kind === "email") {
-        location.href = `mailto:${r.Email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      } else {
-        const ok = await copyText();
-        toast(ok ? "Copied. Paste it into the form." : "Select the message and copy it, then paste into the form.");
-        window.open(r.Url, "_blank", "noopener");
-      }
-    });
-    return b;
+  const sendBtn = el("button", { type: "button", class: "btn" });
+  const drawSend = () => {
+    const r = recipient();
+    sendBtn.textContent = !r ? "Share…" : r.Kind === "email" ? `Email ${r.Name}` : `Copy and open ${r.Name} form`;
+    sendBtn.hidden = false;
+  };
+  sendBtn.addEventListener("click", async () => {
+    const r = recipient();
+    const subject = subjectFor(ctx, r);
+    const body = buildMessage(ctx, current(), r);
+    if (!r) {
+      try { if (navigator.share) await navigator.share({ title: subject, text: `${subject}\n\n${body}` }); else toast((await copyText()) ? "Copied" : "Couldn't copy"); } catch (e) {}
+    } else if (r.Kind === "email") {
+      location.href = `mailto:${r.Email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    } else {
+      const ok = await copyText();
+      toast(ok ? "Copied. Paste it into the form." : "Select the message and copy it, then paste into the form.");
+      window.open(r.Url, "_blank", "noopener");
+    }
   });
 
   const share = el("button", { type: "button", class: "act share" }, icon("share"), "Share…");
   share.addEventListener("click", async () => {
     try {
-      if (navigator.share) await navigator.share({ title: subjectFor(ctx), text: preview.textContent });
+      if (navigator.share) await navigator.share({ title: subjectFor(ctx, recipient()), text: preview.textContent });
       else toast((await copyText()) ? "Copied" : "Couldn't copy");
     } catch (e) {}
   });
@@ -767,12 +791,12 @@ function sendView(ctx) {
   const nodes = [el("a", { href: backTo, class: "back" }, "‹ Back"),
     el("h1", {}, title),
     el("p", { class: "lead-sm" }, "Fill this in so staff have what they need. Nothing is sent until you press send in the next app."),
+    who,
     field("First name", name), field("Best phone or WhatsApp", contact), field("Language you prefer", lang),
     field("Platform", platform), field("What you need", need), field("What happened, or your question", message),
     el("label", { class: "check" }, remember, "Remember my name and contact on this phone"),
     el("h2", {}, "Preview"), preview,
-    el("h2", {}, "Send to"),
-    el("div", { class: "choices" }, ...orgButtons),
+    sendBtn,
     el("div", { class: "acts" }, share, copy),
     el("p", { class: "note" }, "Share sends it to any app: email, SMS, WhatsApp to one person. Don't post logs in group chats: they include personal details.")];
   draw();
