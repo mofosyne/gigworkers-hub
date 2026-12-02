@@ -362,7 +362,7 @@ main small, .urgent small, .wa small, .radio small, .choice small, .aftercard sm
 .back { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .5rem 0 0; }
 .tick { width: 2.75rem; height: 2.75rem; }
 .linkish { min-height: 2.75rem; }
-main p a, main li > a:not([class]), main .small a, .foot a { padding-block: .8rem; }
+main p a, main li > a:not([class]), main .small a, .foot a { padding-block: .9rem; }
 
 /* hidden always wins over display rules (an empty button showed on Send) */
 [hidden] { display: none !important; }
