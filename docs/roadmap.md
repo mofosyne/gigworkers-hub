@@ -32,6 +32,11 @@ to a rider standing next to their bike.
       "Prepared" when generated and "Sent" when the rider confirms (prompt on Send, or "I've sent this" in
       the log); sent ticks e.g. "Contacted the union".
 - [x] **My details** on home: Me (name, contact, language, platform) and My bike; fills Send and theft reports.
+- [x] **Have ready** lists on items (TAC claim, Uber insurance, FWC F89, minimum pay, withheld pay, insurer
+      after theft), each from the official page; **TAC one-year countdown** (shown on home only in the last 60 days).
+- [x] **Review page** (`#/review`, in the ⋯ menu): every flow as a tree with node Ids, `urgent.rec` line
+      numbers linking to GitHub, sources, checklist items, deadlines and cases. Header ⋯ menu for Logbook,
+      My details, Saved, Send, About, Review.
 - [x] **False alarm** on urgent screens: two taps deletes the log and returns home.
 - [x] **Fresh code when online**: the service worker is network-first, cached copy only offline.
 - [x] **Dry run from home**: the real Urgent help button glows with "Press me".
@@ -68,7 +73,7 @@ Needs answers from the Hub (questions below).
 - [ ] More "near me": drinking fountains (City of Melbourne open data); rest spots from worker reports
       (`map.rec`, `Confidence: high` only); a small map view (list stays primary).
 - [ ] Logbook photos (on the phone, IndexedDB) and export as PDF.
-- [ ] More deadlines, only where an official source states one (the TAC page we checked doesn't).
+- [ ] More deadlines, only where an official source states one.
 - [ ] More languages, per the Hub's poll.
 
 ## Questions for Andrew (copy-paste)

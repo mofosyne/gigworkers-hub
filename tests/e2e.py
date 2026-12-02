@@ -76,7 +76,7 @@ async def home_loads(c):
     await c.go()
     await c.pg.wait_for_selector(".tile")
     for sel in [".urgent", ".logcard", "a[href='#/after']", "a[href='#/details']"]:
-        assert await c.pg.locator(sel).count() == 1, f"home missing {sel}"
+        assert await c.pg.locator(f"main {sel}").count() == 1, f"home missing {sel}"
     assert await c.logs() == [], "home created a log"
 
 
@@ -241,7 +241,39 @@ async def works_offline_after_first_visit(c):
     await c.pg.context.set_offline(False)
 
 
-SCENARIOS = [home_loads, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def have_ready_and_tac_deadline(c):
+    await c.go("#/after/hurt/hurt-tac")
+    await c.pg.wait_for_selector(".ready li")
+    items = await c.pg.locator(".ready li").all_inner_texts()
+    assert any("Police report number" in x for x in items), "TAC have-ready missing police report"
+    # a crash log shows the TAC countdown in the log, but not on home until the last 60 days
+    await c.go("#/urgent/hurt")
+    await c.pg.click("button:text-is('Start')")
+    lid = (await c.logs())[0]["id"]
+    await c.go(f"#/log/{lid}")
+    await c.pg.wait_for_selector(".deadline")
+    assert "TAC" in await c.pg.inner_text(".deadline")
+    await c.pg.click(".runbar >> text=False alarm") if await c.pg.locator(".runbar").count() else None
+    await c.go()
+    await c.pg.wait_for_selector(".tile")
+    assert await c.pg.locator("a.deadline").count() == 0, "365-day TAC countdown shown on home too early"
+
+
+async def review_page_lists_every_node(c):
+    await c.go()
+    await c.pg.click(".menu summary")
+    await c.pg.click(".menu-list >> text=For reviewers: flows and data")
+    assert not await c.pg.evaluate("document.querySelector('.menu').open"), "menu stayed open"
+    await c.pg.wait_for_selector(".rflow .rnode")
+    text = await c.pg.inner_text("main")
+    for nid in ["q-danger", "hurt-000", "scene-police", "nq-deact", "deact-fwc", "order-dispute", "theft-report"]:
+        assert nid in text, f"review page missing node {nid}"
+    assert await c.pg.locator(".rnode.missing").count() == 0, "review page found a broken link"
+    assert "urgent.rec:" in text, "no line numbers shown"
+    assert await c.logs() == [], "review page created a log"
+
+
+SCENARIOS = [home_loads, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 

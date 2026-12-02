@@ -452,6 +452,15 @@ function firstGuideQuestion(d, flowId) {
     .sort((a, b) => a.Order - b.Order)[0] || null;
 }
 
+// "Have ready": what the claim or application will ask for, from its source.
+function readyList(n) {
+  const items = n.Ready || [];
+  if (!items.length) return null;
+  return el("section", { class: "ready" }, el("h2", {}, "Have ready"),
+    el("ul", { class: "tips" }, ...items.map((x) => el("li", {}, x))),
+    n.ReadySource ? el("p", { class: "note" }, "From ", el("a", { href: n.ReadySource, rel: "noopener" }, "the official page"), ".") : null);
+}
+
 // Published cases for this flow, folded away under "Real cases".
 function casesBlock(d, flowId) {
   const cases = d.cases.filter((c) => c.Flow === flowId);
@@ -480,6 +489,7 @@ function afterItem(d, f, n) {
     n.Phone ? callButton(n, log) : null,
     alreadyCalled(n, log),
     n.Url ? el("a", { href: n.Url, class: "act wide", rel: "noopener" }, n.UrlLabel || "More") : null,
+    readyList(n),
     captureChips(n, log),
     mark,
     el("a", { href: log ? `#/send/item/${f.id}/${n.Id}/${log.id}` : `#/send/item/${f.id}/${n.Id}`, class: "act wide" },
@@ -585,7 +595,8 @@ function about(d) {
     el("p", { class: "note" }, "A concept page. Help links come from the Gig Workers' Hub's own list (checked 2 Dec 2026)."),
     el("p", { class: "note" }, "Toilet data: National Public Toilet Map, Australian Government, CC BY 3.0 AU. " +
       "Some coordinates © OpenStreetMap contributors, ODbL."),
-    el("p", { class: "note" }, "Made on Wurundjeri and Boonwurrung Country of the Eastern Kulin Nation.")];
+    el("p", { class: "note" }, "Made on Wurundjeri and Boonwurrung Country of the Eastern Kulin Nation."),
+    el("p", { class: "note" }, el("a", { href: "#/review" }, "For reviewers: flows and data"))];
 }
 
 // ---- Day/night toggle: click -> save choice -> apply. ----
@@ -736,7 +747,8 @@ function logAsText(log) {
 // Open deadlines (not practice, not passed), optionally for one flow.
 function deadlineReminders(flowId) {
   const due = getLogs().filter((l) => !l.practice && (!flowId || l.flow === flowId))
-    .map((l) => ({ l, dl: deadlineFor(l) })).filter((x) => x.dl && x.dl.left >= 0);
+    .map((l) => ({ l, dl: deadlineFor(l) }))
+    .filter((x) => x.dl && x.dl.left >= 0 && (!x.dl.rule.Remind || x.dl.left <= Number(x.dl.rule.Remind)));
   if (!due.length) return null;
   return el("div", {}, ...due.map(({ l, dl }) => el("a", { href: `#/log/${l.id}`, class: `deadline${dl.left <= 7 ? " soon" : ""}` },
     el("strong", {}, `${dl.left} day${dl.left === 1 ? "" : "s"} left`),
@@ -1231,6 +1243,83 @@ function bikeReportBlock(log) {
     el("div", { class: "acts" }, copy, el("a", { href: "#/details", class: "act" }, "Edit")));
 }
 
+// ---- Review page (#/review): every flow as a tree, with each node's Id and
+// its line in data/urgent.rec, so reviewers can find it. Not linked from
+// home; reached from About. ----
+const REPO_FILE = "https://github.com/mofosyne/gigworkers-hub/blob/main/";
+
+async function lineMap(file) {
+  try {
+    const text = await (await fetch(`data/${file}`)).text();
+    const map = {};
+    text.split("\n").forEach((line, i) => { const m = line.match(/^Id: (.+)$/); if (m) map[m[1].trim()] = i + 1; });
+    return map;
+  } catch (e) { return {}; }
+}
+
+function reviewView(d) {
+  const box = el("div", {}, el("p", { class: "note" }, "Loading…"));
+  Promise.all([lineMap("urgent.rec"), lineMap("cases.rec")]).then(([lines, caseLines]) => {
+    const loc = (id, file = "urgent.rec", map = lines) => map[id]
+      ? el("a", { href: `${REPO_FILE}data/${file}#L${map[id]}`, rel: "noopener", class: "loc" }, `${file}:${map[id]}`)
+      : el("span", { class: "loc" }, file);
+    const card = (n, label) => el("div", { class: `rnode k-${n.Kind}` },
+      el("div", { class: "rhead" }, label ? el("span", { class: "rlabel" }, label) : null,
+        el("code", {}, n.Id), el("span", { class: "rkind" }, n.Kind), loc(n.Id)),
+      el("strong", {}, n.Title),
+      n.Text ? el("p", {}, n.Text) : null,
+      n.Phone ? el("p", { class: "note" }, `Phone: ${n.Phone}${n.Confirm === "yes" ? " (asks first)" : ""}${n.LogCheck ? ` · ticks ${n.LogCheck}` : ""}`) : null,
+      n.Checks && n.Checks.length ? el("p", { class: "note" }, `Checks: ${n.Checks.join(", ")}`) : null,
+      n.Ready && n.Ready.length ? el("p", { class: "note" }, `Have ready: ${n.Ready.length} items`) : null,
+      n.Source ? el("p", { class: "note" }, el("a", { href: n.Source, rel: "noopener" }, "Source"), n.Checked ? ` · checked ${n.Checked}` : "") : null,
+      n.Phase === "after" && n.Kind !== "group" ? el("a", { href: `#/after/${n.Flow}/${n.Id}`, class: "note" }, "Open screen") : null);
+
+    // Walk Yes/No/Unsure/Next from a node; revisits show a pointer instead.
+    const walk = (id, seen, label) => {
+      const n = nodeById(id);
+      if (!n) return el("div", { class: "rnode missing" }, `Missing node: ${id}`);
+      if (seen.has(id)) return el("div", { class: "rref" }, `${label ? `${label} ` : ""}→ see `, el("code", {}, id));
+      seen.add(id);
+      const kids = [["Yes", n.Yes], ["No", n.No], ["Not sure", n.Unsure], ["Next", n.Next]].filter(([, t]) => t);
+      return el("div", { class: "rbranch" }, card(n, label),
+        kids.length ? el("div", { class: "rkids" }, ...kids.map(([l, t]) => walk(t, seen, l))) : null);
+    };
+
+    const sections = FLOWS.map((f) => {
+      const nodes = d.steps.filter((x) => x.Flow === f.id);
+      const firstNow = nodes.filter((x) => x.Phase === "now").sort((a, b) => a.Order - b.Order)[0];
+      const guide = firstGuideQuestion(d, f.id);
+      const groups = nodes.filter((x) => x.Phase === "after" && x.Kind === "group");
+      const dry = el("button", { type: "button", class: "act" }, "Try it as a dry run");
+      dry.addEventListener("click", () => { createLog(f.id, true); location.hash = `#/urgent/${f.id}/${firstNow.Id}`; });
+      return el("section", { class: "rflow" },
+        el("h2", {}, f.label, " ", el("code", {}, f.id)),
+        firstNow ? el("div", {}, el("h3", {}, "At the scene (one question per screen)"), firstNow ? dry : null,
+          walk(firstNow.Id, new Set(), null)) : null,
+        guide ? el("div", {}, el("h3", {}, "After: \"Not sure where to start?\""), walk(guide.Id, new Set(), null)) : null,
+        groups.length ? el("div", {}, el("h3", {}, "After: tick list"),
+          ...groups.map((g) => el("div", { class: "rbranch" }, card(g),
+            el("div", { class: "rkids" }, ...nodes.filter((x) => x.Parent === g.Id).map((x) => card(x)))))) : null,
+        el("h3", {}, "Checklist items"),
+        el("ul", { class: "rlist" }, ...d.checks.filter((c) => c.Flow === f.id).map((c) =>
+          el("li", {}, el("code", {}, c.Id), ` ${c.Text}${c.Ask === "yes" ? " (asks for detail)" : ""} `, loc(c.Id)))),
+        ...d.deadlines.filter((x) => x.Flow === f.id).map((x) => el("p", { class: "note" },
+          "Deadline ", el("code", {}, x.Id), `: ${x.Days} days from "${x.From}" (${x.Start || "auto"}) `, loc(x.Id))),
+        ...d.cases.filter((c) => c.Flow === f.id).map((c) => el("p", { class: "note" },
+          "Case ", el("code", {}, c.Id), `: ${c.Title} `, loc(c.Id, "cases.rec", caseLines))));
+    });
+    box.replaceChildren(...sections);
+  });
+  return [back(), el("h1", {}, "Review: flows and data"),
+    el("p", { class: "lead-sm" }, "Every node with its Id and where it lives in the data. Tap a location to open that line on GitHub."),
+    box];
+}
+
+function closeMenu() {
+  const m = document.querySelector(".menu");
+  if (m) m.open = false;
+}
+
 // ---- Router ----
 
 let data = null;
@@ -1258,6 +1347,7 @@ function render(d, { keepScroll = false } = {}) {
     : logId ? logView(getLogs().find((l) => l.id === logId))
     : id === "urgent" ? urgentMenu()
     : id === "after" ? afterMenu()
+    : id === "review" ? reviewView(d)
     : id === "details" || id === "bike" ? detailsView(d)
     : phase === "urgent" && f && node ? nowScreen(d, f, node)
     : phase === "urgent" && f ? nowStart(d, f)
@@ -1283,14 +1373,18 @@ async function main() {
     const [channels, times, links, toiletList, steps, deadlines, checks, recipients, tips, cases] = await Promise.all([
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
-      load("urgent.rec", "Step", ["Checks"]), load("urgent.rec", "Deadline"), load("urgent.rec", "Check"),
+      load("urgent.rec", "Step", ["Checks", "Ready"]), load("urgent.rec", "Deadline"), load("urgent.rec", "Check"),
       load("recipients.rec", "Recipient", ["Ticks", "Suggest"]),
       load("bike.rec", "Tip"),
       load("cases.rec", "Case"),
     ]);
     const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients, tips, cases };
     data = d;
-    addEventListener("hashchange", () => render(d));
+    addEventListener("hashchange", () => { closeMenu(); render(d); });
+    // Close the ⋯ menu when tapping outside it.
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".menu") || e.target.closest(".menu-list a")) closeMenu();
+    });
     render(d);
   } catch (e) {
     view.replaceChildren(el("p", {}, "Couldn't load. Try ", el("a", { href: "https://gigworkers.org.au/" }, "gigworkers.org.au"), "."));

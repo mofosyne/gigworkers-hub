@@ -56,6 +56,7 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 | `#/log`, `#/log/<id>` | Logbook, one log |
 | `#/send`, `#/send/log/<id>`, `#/send/topic/<id>`, `#/send/item/<flow>/<item>[/<log>]` | Send screen |
 | `#/saved`, `#/about`, `#/details` (alias `#/bike`) | Saved list, About, My details (me + bike) |
+| `#/review` | Review page: flows as trees with node Ids and data line numbers |
 
 ## Flows (`data/urgent.rec`, `Step` records)
 
@@ -64,11 +65,13 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 - **Phase `after`**: `group` nodes contain `item` nodes (`Parent`). Items open a screen and can be
   ticked done. After-phase `question` nodes (`Yes`/`No`/`Unsure`) form the "Not sure where to start?"
   guide, ending at an item. Viewing never creates a log; an action (tick, note, call) does.
+- `Ready` lists what to have ready (from `ReadySource`), shown as "Have ready" on item screens.
 - `Show: bike` puts the saved My bike details on the screen (theft report).
 - `Checks` lists checklist items offered as quick-capture chips; `LogCheck` is ticked when the call
   button is used; `Confirm: yes` asks before dialling.
 - `Deadline` records define countdowns: Fair Work Commission, 21 days from deactivation (`Start: auto`,
-  from the day the log begins); withheld pay, 14 days (`Start: manual`, only once the rider enters the date).
+  from the day the log begins); withheld pay, 14 days (`Start: manual`, only once the rider enters the date);
+  TAC claim, 365 days (`Remind: 60` = shown on home only in the last 60 days).
 - `tools/check-flows.mjs` fails CI if a link points nowhere or an action/item lacks a source.
 
 ## Phone storage

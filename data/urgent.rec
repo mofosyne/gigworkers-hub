@@ -16,7 +16,8 @@
 %doc: Every action and item needs a Source and Checked date.
 %key: Id
 %mandatory: Id Flow Phase Kind Order Title
-%allowed: Id Flow Phase Kind Order Parent Title Text Yes No Unsure Next Phone PhoneLabel Confirm Url UrlLabel LogCheck Checks Show Source Checked
+%allowed: Id Flow Phase Kind Order Parent Title Text Yes No Unsure Next Phone PhoneLabel Confirm Url UrlLabel LogCheck Checks Show Ready ReadySource Source Checked
+%doc: Ready: things to have ready for this item (may repeat), from ReadySource (an official page).
 %doc: Show: bike puts the rider's saved bike details (My bike) on the screen, ready to read out or copy.
 %type: Show enum bike
 %type: Flow enum hurt deactivated theft order
@@ -175,6 +176,11 @@ PhoneLabel: Call TAC 1300 654 329
 LogCheck: hurt-called-tac
 Url: https://www.tac.vic.gov.au/what-to-do-after-an-accident/who-can-claim-with-the-tac
 UrlLabel: Who can claim
+Ready: Accident date, place and what happened
+Ready: Vehicles involved and their registration numbers
+Ready: Police report number (or the officer's name and station)
+Ready: Written details of your injuries from a doctor or the hospital (e.g. a discharge summary)
+ReadySource: https://www.tac.vic.gov.au/what-to-do-after-an-accident/lodge/lodgement
 Source: https://www.tac.vic.gov.au/what-to-do-after-an-accident/who-can-claim-with-the-tac
 Checked: 2026-12-02
 
@@ -191,6 +197,10 @@ Text: Report it in the app as soon as you can. Uber has accident insurance
 Url: https://www.uber.com/au/en/drive/insurance/injury-protection
 UrlLabel: Uber injury cover
 Checks: hurt-app
+Ready: Report it in the Uber app first; Chubb then contacts you
+Ready: A doctor's certificate saying you're unfit to work (for income support)
+Ready: Your claim number, once you have it
+ReadySource: https://www.uber.com/au/en/drive/insurance/injury-protection
 Source: https://www.uber.com/en-AU/drive/resources/partner-support-package
 Checked: 2026-12-02
 
@@ -299,6 +309,13 @@ UrlLabel: Unfair deactivation (Fair Work Commission)
 Checks: deact-reason
 Checks: deact-screenshots
 Checks: deact-review
+Ready: The date you started on the platform
+Ready: The date you were told, and the date the deactivation took effect
+Ready: The reasons the platform gave, and all messages they sent you (attach them)
+Ready: Why you think it was unfair
+Ready: The platform operator's legal name and ABN
+Ready: The fee, or the fee waiver form (F80) if paying would cause serious hardship
+ReadySource: https://fwc.gov.au/documents/forms/form-f89-application-for-unfair-deactivation-remedy.pdf
 Source: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
 Checked: 2026-12-02
 
@@ -321,6 +338,10 @@ Text: Since 17 August 2026, delivery workers on food, drinks and grocery
 Url: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers
 UrlLabel: Minimum standards (Fair Work Ombudsman)
 Checks: deact-screenshots
+Ready: Your earnings records: the platform must give you one each earnings period, showing gross and net pay, deductions and engaged hours
+Ready: You can ask the platform for copies of those records
+Ready: Your own screenshots of jobs and times
+ReadySource: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
 Source: https://www.fairwork.gov.au/newsroom/media-releases/2026-media-releases/august-2026/20260817-minimum-standards-for-delivery-drivers-media-release
 Checked: 2026-12-02
 
@@ -448,6 +469,10 @@ Text: Bikes can be insured against theft under home or contents insurance.
 Checks: theft-told-insurer
 Url: https://www.police.vic.gov.au/bike-theft
 UrlLabel: Victoria Police: bike theft
+Ready: The police report number
+Ready: Your bike's make, model, colour and serial number (from My details)
+Ready: Where and when it was parked
+ReadySource: https://www.police.vic.gov.au/bike-theft
 Source: https://www.police.vic.gov.au/bike-theft
 Checked: 2026-12-02
 
@@ -572,6 +597,11 @@ Checks: order-deduction
 Checks: order-disputed
 Url: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
 UrlLabel: Rules in the delivery order (Fair Work Ombudsman)
+Ready: The platform's notice: it must tell you the amount withheld
+Ready: The date you were told (the 14 days start then)
+Ready: The order number and your written report to the platform
+Ready: Your earnings record for that period
+ReadySource: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
 Source: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
 Checked: 2026-12-02
 
@@ -615,7 +645,9 @@ Checked: 2026-12-02
 %doc: A time limit that starts from a date the worker enters in a log.
 %key: Id
 %mandatory: Id Flow Days From Title Url Source Checked
-%allowed: Id Flow Days From Start Title Late Url Source Checked
+%allowed: Id Flow Days From Start Title Late Remind Url Source Checked
+%doc: Remind: only show the countdown on the home screen in the last N days (default: always).
+%type: Remind int
 %doc: Start: auto starts the countdown from the day the log begins; manual waits until the rider enters the date.
 %type: Start enum auto manual
 %type: Flow enum hurt deactivated theft order
@@ -644,6 +676,19 @@ Late: The 14-day window has passed. Get help from the union or JobWatch
 + about what you can still do.
 Url: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
 Source: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers/rules-in-the-on-demand-delivery-order
+Checked: 2026-12-02
+
+Id: tac-claim
+Flow: hurt
+Days: 365
+From: Date of the accident
+Start: auto
+Title: If a vehicle was involved, make a TAC claim
+Late: The usual one-year limit has passed. The TAC may still accept a claim
++ within three years if there are reasonable grounds for the delay.
+Remind: 60
+Url: https://tac.vic.gov.au/claim
+Source: https://www.tac.vic.gov.au/clients/how-we-can-help/treatments-and-services/policies/other/making-a-claim-for-compensation
 Checked: 2026-12-02
 
 # ---- Logbook checklist ----
