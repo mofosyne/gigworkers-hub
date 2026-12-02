@@ -214,7 +214,7 @@ function setAt(logId, at) {
   saveLogs(getLogs().map((l) => (l.id === logId ? { ...l, at } : l)));
 }
 
-function runBar(log) {
+function runBar(log, { urgent = false } = {}) {
   const n = log.entries.length;
   const open = el("a", { href: `#/log/${log.id}`, class: "act" }, "Open log");
   const end = el("button", { type: "button", class: "act" }, log.practice ? "End dry run" : "Close");
@@ -225,10 +225,19 @@ function runBar(log) {
     saveLogs(getLogs().map((l) => (l.id === log.id ? { ...l, closed: true } : l)));
     setActive(null); location.hash = "#/"; toast("Log closed. It's in your Logbook.");
   });
+  // On urgent screens: a way out if it was started by mistake. Deletes the log.
+  let cancel = null;
+  if (urgent && !log.practice) {
+    cancel = el("button", { type: "button", class: "act" }, "False alarm");
+    cancel.addEventListener("click", () => {
+      if (!cancel.dataset.armed) { cancel.dataset.armed = "1"; cancel.textContent = "Tap to delete this log"; return; }
+      setActive(null); deleteLog(log.id, "#/"); toast("Cancelled. Nothing was kept.");
+    });
+  }
   return el("div", { class: `runbar${log.practice ? " practice" : ""}`, role: "status" },
     el("span", { class: "dot", "aria-hidden": "true" }),
     el("span", { class: "runtext" }, log.practice ? `Dry run · ${n}` : `Logging · ${n}`),
-    open, end);
+    open, end, cancel);
 }
 
 // ---- Call button, shared by both phases ----
@@ -313,7 +322,7 @@ function nowScreen(d, f, node) {
     if (entryText) appendEntries(log.id, [{ t: now(), text: entryText, step: node.Id }]);
     location.hash = nextId ? `#/urgent/${f.id}/${nextId}` : `#/after/${f.id}`;
   };
-  const head = [el("a", { href: "#/urgent", class: "back" }, "‹ Urgent help"), runBar(getActive() || log)];
+  const head = [el("a", { href: "#/urgent", class: "back" }, "‹ Urgent help"), runBar(getActive() || log, { urgent: true })];
 
   if (node.Kind === "question") {
     const yes = el("button", { type: "button", class: "btn answer" }, "Yes");

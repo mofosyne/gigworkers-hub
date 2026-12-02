@@ -32,6 +32,8 @@ to a rider standing next to their bike.
       "Prepared" when generated and "Sent" when the rider confirms (prompt on Send, or "I've sent this" in
       the log); sent ticks e.g. "Contacted the union".
 - [x] **My details** on home: Me (name, contact, language, platform) and My bike; fills Send and theft reports.
+- [x] **False alarm** on urgent screens: two taps deletes the log and returns home.
+- [x] **Fresh code when online**: the service worker is network-first, cached copy only offline.
 - [x] **Dry run from home**: the real Urgent help button glows with "Press me".
 - [x] **Real cases** under each after list (`data/cases.rec`): FWC deactivation decisions (won, won
       despite reactivation, dismissed on the 6-month test), a TAC car-dooring case, the ABC's HungryPanda
@@ -48,7 +50,7 @@ Needs answers from the Hub (questions below).
 - [ ] Hub intake address, if they have one, so the Hub option opens the email app like TWU's does.
 - [ ] **Short-URL redirect** under the Hub's control; test-print QR tags (day, night, through the clear
       label).
-- [ ] Commit the end-to-end tests (Playwright, phone size) and run them in CI.
+- [x] Commit the end-to-end tests (`tests/e2e.py`, Playwright, phone size) and run them in CI.
 - [ ] A handful of riders try it, including a dry run; fix what confuses them.
 
 ## Stage 3: Launch

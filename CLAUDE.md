@@ -20,4 +20,5 @@ together) and `docs/roadmap.md` (what's next, open questions).
 - Australian English and Australian services.
 - Bump `VERSION` in `sw.js` whenever files change; add new files to its list.
 - New urgent steps: run `node tools/check-flows.mjs`; every action/item needs `Source:` and `Checked:`.
-- Test at phone size and fail on any console or page error.
+- Run `python3 tests/e2e.py` before pushing (phone size; fails on any console or page error). Add a
+  scenario for every new flow or bug fix. CI runs it on every push.

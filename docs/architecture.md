@@ -93,8 +93,8 @@ Starting a real log calls `navigator.storage.persist()`.
 
 ## Offline and install
 
-`sw.js` pre-caches every file and data file on install, serves from cache first, and refreshes in the
-background. **Bump `VERSION` in `sw.js` whenever files change**, and add new files to its list.
+`sw.js` pre-caches every file and data file on install. Online, it fetches fresh files first (so fixes
+reach riders straight away) and updates the cache; offline, it serves the cached copy. **Bump `VERSION` in `sw.js` whenever files change**, and add new files to its list.
 `pages.yml` copies `index.html`, `manifest.webmanifest`, `sw.js`, `assets/` and `data/` to the site.
 
 ## Privacy guarantees (enforced by design)
@@ -108,5 +108,6 @@ background. **Bump `VERSION` in `sw.js` whenever files change**, and add new fil
 ## Testing
 
 - CI: `tools/validate.mjs`, `tools/check-flows.mjs`, `recfix --check`.
-- End-to-end checks so far have been run by hand with headless Chrome (Playwright), at phone size,
-  failing on any console or page error. These scripts aren't in the repo yet (see roadmap).
+- `tests/e2e.py`: Playwright scenarios at phone size (urgent crash → after, dry run never dials, false
+  alarm, guide paths, theft report, order countdown, prepared/sent messages, recipients, offline). Fails
+  on any console or page error. Runs in CI (`.github/workflows/e2e.yml`).

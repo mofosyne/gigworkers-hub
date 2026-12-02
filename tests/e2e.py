@@ -1,0 +1,279 @@
+"""End-to-end checks at phone size (390x844) in headless Chromium.
+
+Run:  python3 tests/e2e.py
+Needs: pip install playwright && playwright install chromium
+       (or set CHROME_PATH to an installed Chrome/Chromium).
+
+Serves the repo on a local port, runs each scenario in a fresh browser
+context, and fails on any assertion, console error or page error.
+Calls are never dialled: tel: links are intercepted and recorded.
+"""
+
+import asyncio
+import functools
+import http.server
+import json
+import os
+import socketserver
+import sys
+import threading
+
+from playwright.async_api import async_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PORT = int(os.environ.get("E2E_PORT", "8799"))
+BASE = f"http://localhost:{PORT}/"
+
+# Record tel: taps that would really dial (not ones the app stopped).
+TEL_SPY = """
+window.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="tel:"]');
+  if (!a) return;
+  const real = !e.defaultPrevented;
+  e.preventDefault();
+  if (real) window.__tel = (window.__tel || []).concat(a.getAttribute('href'));
+});
+window.open = (u) => { window.__opened = u; return null; };
+"""
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def serve():
+    handler = functools.partial(QuietHandler, directory=ROOT)
+    socketserver.TCPServer.allow_reuse_address = True
+    httpd = socketserver.TCPServer(("", PORT), handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd
+
+
+class Ctx:
+    def __init__(self, page):
+        self.pg = page
+        self.errors = []
+        page.on("console", lambda m: self.errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: self.errors.append(f"PAGEERROR {e}"))
+
+    async def go(self, hash_=""):
+        await self.pg.goto(BASE + hash_)
+
+    async def logs(self):
+        return json.loads(await self.pg.evaluate("localStorage.getItem('logs') || '[]'"))
+
+    async def dialled(self):
+        return await self.pg.evaluate("window.__tel || []")
+
+    async def answer(self, text):
+        await self.pg.click(f"button.answer:text-is('{text}')")
+
+
+# ---------------- scenarios ----------------
+
+async def home_loads(c):
+    await c.go()
+    await c.pg.wait_for_selector(".tile")
+    for sel in [".urgent", ".logcard", "a[href='#/after']", "a[href='#/details']"]:
+        assert await c.pg.locator(sel).count() == 1, f"home missing {sel}"
+    assert await c.logs() == [], "home created a log"
+
+
+async def crash_urgent_then_after(c):
+    await c.go("#/urgent/hurt")
+    await c.pg.click("button:text-is('Start')")
+    await c.pg.wait_for_selector("h1.q")
+    await c.answer("Yes")
+    await c.pg.click(".call-big")
+    await c.pg.click(".sheet >> text=Cancel")
+    assert await c.dialled() == [], "Cancel dialled"
+    await c.pg.click(".call-big")
+    await c.pg.click(".sheet >> text=Yes, call 000")
+    await c.pg.wait_for_selector("p.called")
+    assert await c.dialled() == ["tel:000"], "000 not dialled after Yes"
+    await c.pg.click("text=Next ›")
+    await c.answer("Yes")
+    await c.pg.click(".chip >> text=Vehicle rego")
+    await c.pg.fill(".capture textarea", "Vehicle rego: 1ABC234")
+    await c.pg.click(".capture >> text=Save")
+    await c.pg.click("text=Next ›")
+    await c.answer("No")
+    await c.pg.click("text=Next ›")
+    await c.pg.click("a.btn:text-is('What to do next')")
+    await c.pg.wait_for_selector(".tree")
+    await c.pg.locator(".tick").first.click()
+    await c.pg.wait_for_timeout(100)
+    assert (await c.pg.inner_text(".progress")).startswith("1 of"), "tick didn't count"
+    texts = [e["text"] for e in (await c.logs())[0]["entries"]]
+    for want in ["Called 000", "Vehicle rego: 1ABC234", "Did police come to the scene? No"]:
+        assert any(want in t for t in texts), f"log missing {want!r}"
+    # resume banner elsewhere, then close leaves the flow without a new log
+    await c.go("#/tax")
+    await c.pg.wait_for_selector(".resume")
+    await c.pg.click(".resume")
+    await c.pg.wait_for_selector(".runbar")
+    await c.pg.click(".runbar >> text=Close")
+    await c.pg.click(".runbar >> text=Tap to close log")
+    await c.pg.wait_for_selector(".tile")
+    logs = await c.logs()
+    assert len(logs) == 1 and logs[0]["closed"], "close made a new log or didn't close"
+
+
+async def dry_run_never_dials(c):
+    await c.go()
+    await c.pg.click(".logcard button:text-is('Dry run')")
+    await c.pg.wait_for_selector(".urgent.glow")
+    assert await c.logs() == [], "dry run created a log before starting"
+    await c.pg.click(".urgent")
+    await c.pg.click("text=I'm hurt or in a crash")
+    await c.pg.click("button:text-is('Start dry run')")
+    await c.answer("Yes")
+    await c.pg.click(".call-big")
+    await c.pg.click(".sheet >> text=Yes, call 000")
+    await c.pg.wait_for_selector(".toast")
+    assert "Dry run" in await c.pg.inner_text(".toast")
+    assert await c.dialled() == [], "dry run dialled"
+    await c.pg.click(".runbar >> text=End dry run")
+    await c.pg.wait_for_selector(".tile")
+    assert await c.logs() == [], "ending dry run left a log"
+
+
+async def false_alarm_cancels_urgent(c):
+    await c.go("#/urgent/hurt")
+    await c.pg.click("button:text-is('Start')")
+    await c.answer("No")
+    assert len(await c.logs()) == 1
+    await c.pg.click(".runbar >> text=False alarm")
+    await c.pg.click(".runbar >> text=Tap to delete this log")
+    await c.pg.wait_for_selector(".tile")
+    assert await c.logs() == [], "false alarm kept the log"
+    assert await c.pg.locator(".resume").count() == 0, "banner still showing"
+
+
+async def guide_and_browsing_create_no_log(c):
+    paths = {("hurt", ("No", "Yes")): "Uber Eats accident insurance",
+             ("deactivated", ("Yes", "Yes")): "Apply to the Fair Work Commission (21 days)",
+             ("order", ("Yes",)): "Dispute it within 14 days",
+             ("theft", ("Not sure",)): "Tell your insurer"}
+    for (flow, answers), want in paths.items():
+        await c.go(f"#/after/{flow}")
+        await c.pg.click(".guide")
+        for a in answers:
+            await c.pg.wait_for_selector("h1.q")
+            await c.answer(a)
+        await c.pg.wait_for_selector("text=Mark as done")
+        got = await c.pg.inner_text("h1")
+        assert got == want, f"{flow} {answers}: got {got!r}"
+    assert await c.logs() == [], "browsing/guide created a log"
+
+
+async def theft_report(c):
+    await c.go("#/details")
+    await c.pg.fill(".field:has-text('Make') input", "Fiido")
+    await c.pg.fill(".field:has-text('Serial number') input", "FD11-1")
+    await c.go("#/urgent/theft")
+    await c.pg.click("button:text-is('Start')")
+    await c.answer("No")
+    await c.pg.wait_for_selector(".bikebox pre")
+    box = await c.pg.inner_text(".bikebox pre")
+    assert "Fiido" in box and "FD11-1" in box, "bike details not on report"
+    await c.pg.click(".call-big")
+    assert await c.dialled() == ["tel:131444"]
+
+
+async def order_deadline_waits_for_date(c):
+    await c.go("#/urgent/order")
+    await c.pg.click("button:text-is('Start')")
+    await c.answer("No")
+    lid = (await c.logs())[0]["id"]
+    await c.go(f"#/log/{lid}")
+    await c.pg.wait_for_selector("input[type=date]")
+    assert await c.pg.locator(".deadline").count() == 0, "14-day countdown started without a date"
+    await c.pg.fill("input[type=date]", "2026-11-30")
+    await c.pg.dispatch_event("input[type=date]", "change")
+    await c.pg.wait_for_selector(".deadline")
+
+
+async def send_prepared_then_sent(c):
+    await c.go("#/after/deactivated")
+    await c.pg.click(".guide")
+    await c.answer("Yes")
+    await c.answer("Not sure")
+    await c.pg.click("text=Ask the Hub or union for help with this")
+    await c.pg.wait_for_selector(".preview")
+    pv = await c.pg.inner_text(".preview")
+    assert "My situation:" in pv and "To: TWU" in pv, "message missing situation or org"
+    assert await c.logs() == [], "opening Send created a log"
+    await c.pg.click("button.btn")
+    await c.pg.wait_for_selector(".sentcard:not([hidden])")
+    texts = [e["text"] for e in (await c.logs())[0]["entries"]]
+    assert any(t.startswith("Prepared a message for TWU") for t in texts), "Prepared not logged"
+    assert not any(t.startswith("Sent the message") for t in texts), "Sent logged before confirming"
+    await c.pg.click(".sentcard >> text=Yes, I sent it")
+    texts = [e["text"] for e in (await c.logs())[0]["entries"]]
+    assert "Sent the message to TWU Victoria/Tasmania" in texts and "Contacted the union" in texts
+
+
+async def topic_send_suggests_and_logs_general(c):
+    await c.go("#/send/item/hurt/hurt-tac")
+    await c.pg.wait_for_selector(".who")
+    first = (await c.pg.locator(".radio strong").all_inner_texts())[0]
+    assert first.startswith("Transport Accident Commission"), f"TAC not suggested first: {first}"
+    await c.go("#/send/topic/tax")
+    await c.pg.wait_for_selector(".preview")
+    await c.pg.click("button.btn")
+    await c.pg.wait_for_selector(".sentcard:not([hidden])")
+    logs = await c.logs()
+    assert logs and logs[0]["flow"] == "general", "topic send didn't log to Messages sent"
+
+
+async def works_offline_after_first_visit(c):
+    await c.go()
+    await c.pg.wait_for_selector(".tile")
+    await c.pg.evaluate("navigator.serviceWorker.ready.then(() => true)")
+    await c.pg.reload()
+    await c.pg.wait_for_selector(".tile")
+    await c.pg.context.set_offline(True)
+    await c.pg.goto(BASE + "#/urgent/hurt")
+    await c.pg.reload()
+    await c.pg.wait_for_selector("button:text-is('Start')")
+    await c.pg.context.set_offline(False)
+
+
+SCENARIOS = [home_loads, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+             theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
+             topic_send_suggests_and_logs_general]
+
+
+async def main():
+    httpd = serve()
+    failed = 0
+    async with async_playwright() as p:
+        launch = {"args": ["--no-sandbox"]}
+        if os.environ.get("CHROME_PATH"):
+            launch["executable_path"] = os.environ["CHROME_PATH"]
+        browser = await p.chromium.launch(**launch)
+        for scenario in SCENARIOS:
+            ctx = await browser.new_context(viewport={"width": 390, "height": 844}, locale="en-AU",
+                                            timezone_id="Australia/Melbourne",
+                                            permissions=["geolocation", "clipboard-read", "clipboard-write"],
+                                            geolocation={"latitude": -37.8136, "longitude": 144.9631})
+            await ctx.add_init_script(TEL_SPY)
+            c = Ctx(await ctx.new_page())
+            try:
+                await scenario(c)
+                assert not c.errors, f"console/page errors: {c.errors}"
+                print(f"ok    {scenario.__name__}")
+            except Exception as e:  # noqa: BLE001 - report every scenario
+                failed += 1
+                print(f"FAIL  {scenario.__name__}: {e}")
+            await ctx.close()
+        await browser.close()
+    httpd.shutdown()
+    print(f"\n{len(SCENARIOS) - failed}/{len(SCENARIOS)} passed")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

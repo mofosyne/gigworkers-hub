@@ -1,7 +1,8 @@
-// Offline support. Pre-cache the whole site on install; afterwards serve from
-// cache straight away and refresh the cache in the background when online.
+// Offline support. Pre-cache the whole site on install. When online, always
+// fetch fresh files (so fixes reach riders straight away) and update the
+// cache; when offline, serve the cached copy.
 // Bump VERSION when the file list changes.
-const VERSION = "v24";
+const VERSION = "v25";
 const FILES = [
   "./", "index.html", "manifest.webmanifest",
   "assets/app.js", "assets/recfile.js", "assets/style.css",
@@ -19,13 +20,19 @@ self.addEventListener("activate", (e) => {
     .then(() => self.clients.claim()));
 });
 
+// Network first, cache as fallback.
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   e.respondWith(caches.open(VERSION).then(async (c) => {
-    const cached = await c.match(e.request, { ignoreSearch: true });
-    const fresh = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; });
-    if (cached) { e.waitUntil(fresh.catch(() => {})); return cached; }
-    return fresh;
+    try {
+      const r = await fetch(e.request, { cache: "no-cache" });
+      if (r.ok) c.put(e.request, r.clone());
+      return r;
+    } catch (err) {
+      const cached = await c.match(e.request, { ignoreSearch: true });
+      if (cached) return cached;
+      throw err;
+    }
   }));
 });
