@@ -264,3 +264,15 @@ a.btn { display: flex; align-items: center; justify-content: center; min-height:
 .case { border: 1px solid var(--line); border-radius: .6rem; padding: .7rem .9rem; margin-bottom: .5rem; }
 .case summary { font-weight: 500; cursor: pointer; }
 .case p { margin: .5rem 0 0; }
+
+/* Dry run: make the real Urgent help button the obvious next tap */
+.urgent { position: relative; }
+.urgent.glow { animation: glow 1.4s ease-in-out infinite; outline: 3px solid #fdba74; outline-offset: 3px; }
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(194, 65, 12, .55); }
+  50% { box-shadow: 0 0 0 12px rgba(194, 65, 12, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .urgent.glow { animation: none; } }
+.pressme { position: absolute; top: -.7rem; right: .8rem; padding: .15rem .6rem; border-radius: 1rem;
+           background: #fff; color: #c2410c; border: 2px solid #c2410c; font-size: .85rem; font-weight: 700; }
+.drynote { margin-bottom: 1rem; }

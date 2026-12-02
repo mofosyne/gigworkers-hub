@@ -111,8 +111,10 @@ function home(d) {
   const wa = d.channels.find((c) => c.Id === "whatsapp");
   return [
     deadlineReminders(),
-    el("a", { href: "#/urgent", class: "urgent" }, icon("urgent"),
-      el("span", {}, "Urgent help", el("small", {}, "Hurt, crash, stolen bike or order: right now"))),
+    dryPending() ? dryNote("Dry run: press the orange button, just like you would for real. Calls won't dial.") : null,
+    el("a", { href: "#/urgent", class: `urgent${dryPending() ? " glow" : ""}` }, icon("urgent"),
+      el("span", {}, "Urgent help", el("small", {}, "Hurt, crash, stolen bike or order: right now")),
+      dryPending() ? el("span", { class: "pressme" }, "Press me") : null),
     logbookCard(),
     el("a", { href: "#/after", class: "aftercard" },
       el("span", {}, el("strong", {}, "After an incident"), el("small", {}, "Claims, insurance, deactivation, pay")),
@@ -150,6 +152,7 @@ const hasNow = (flowId) => data.steps.some((s) => s.Flow === flowId && s.Phase =
 
 function urgentMenu() {
   return [back(), el("h1", {}, "Urgent help"),
+    dryPending() ? dryNote("Dry run: pick what you'd tap for real.") : null,
     el("p", { class: "lead-sm" }, "Right now, at the scene."),
     el("ul", { class: "list" }, ...FLOWS.filter((f) => hasNow(f.id)).map((f) => item(`#/urgent/${f.id}`, f.label)),
       item("#/after", "Not urgent? After an incident", "Claims, insurance, deactivation, pay")),
@@ -190,10 +193,11 @@ function runBar(log) {
   const open = el("a", { href: `#/log/${log.id}`, class: "act" }, "Open log");
   const end = el("button", { type: "button", class: "act" }, log.practice ? "End dry run" : "Close");
   end.addEventListener("click", () => {
-    if (log.practice) { setActive(null); deleteLog(log.id, location.hash); return; }
+    // Leave the flow afterwards: redrawing a flow screen would open a new log.
+    if (log.practice) { setActive(null); setDryPending(false); deleteLog(log.id, "#/"); toast("Dry run ended. Nothing was saved."); return; }
     if (!end.dataset.armed) { end.dataset.armed = "1"; end.textContent = "Tap to close log"; return; }
     saveLogs(getLogs().map((l) => (l.id === log.id ? { ...l, closed: true } : l)));
-    setActive(null); render(data, { keepScroll: true }); toast("Log closed. It's in your Logbook.");
+    setActive(null); location.hash = "#/"; toast("Log closed. It's in your Logbook.");
   });
   return el("div", { class: `runbar${log.practice ? " practice" : ""}`, role: "status" },
     el("span", { class: "dot", "aria-hidden": "true" }),
@@ -312,15 +316,20 @@ function nowScreen(d, f, node) {
 // First screen of the "now" phase: offers a dry run before anything starts.
 function nowStart(d, f) {
   const first = d.steps.filter((s) => s.Flow === f.id && s.Phase === "now").sort((a, b) => a.Order - b.Order)[0];
-  const startBtn = el("button", { type: "button", class: "btn" }, "Start");
-  startBtn.addEventListener("click", () => { openLogFor(f.id); location.hash = `#/urgent/${f.id}/${first.Id}`; });
+  const pending = dryPending();
+  const startBtn = el("button", { type: "button", class: "btn" }, pending ? "Start dry run" : "Start");
+  startBtn.addEventListener("click", () => {
+    if (pending) { setDryPending(false); createLog(f.id, true); } else openLogFor(f.id);
+    location.hash = `#/urgent/${f.id}/${first.Id}`;
+  });
   const dry = el("button", { type: "button", class: "linkish" }, "Not now? Do a dry run");
   dry.addEventListener("click", () => { createLog(f.id, true); location.hash = `#/urgent/${f.id}/${first.Id}`; });
   const active = getActive();
   if (active && active.flow === f.id) { location.hash = active.at || `#/urgent/${f.id}/${first.Id}`; return []; }
   return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"), el("h1", {}, f.label),
+    pending ? dryNote("Dry run: nothing here counts and calls won't dial.") : null,
     el("p", { class: "lead-sm" }, "A few quick questions, one at a time. We keep a log with times as you go."),
-    startBtn, dry];
+    startBtn, pending ? null : dry];
 }
 
 // ---- Phase "after": a tree of tickable items ----
@@ -543,6 +552,18 @@ function setActive(id) {
   try { id ? sessionStorage.setItem("activeLog", id) : sessionStorage.removeItem("activeLog"); } catch (e) {}
 }
 
+// A dry run the rider has asked for but not started yet: home shows the
+// Urgent help button glowing, and the next flow they start is a dry run.
+function dryPending() { try { return sessionStorage.getItem("dryPending") === "1"; } catch (e) { return false; } }
+function setDryPending(on) {
+  try { on ? sessionStorage.setItem("dryPending", "1") : sessionStorage.removeItem("dryPending"); } catch (e) {}
+}
+function askDryRun() {
+  setDryPending(true);
+  if (location.hash && location.hash !== "#/") location.hash = "#/";
+  else { render(data); window.scrollTo(0, 0); }
+}
+
 // Small card that fades out after a moment.
 function toast(text) {
   const t = el("div", { class: "toast", role: "status" }, text);
@@ -639,6 +660,14 @@ function deadlineReminders(flowId) {
     el("span", {}, `${dl.rule.Title} by ${fmtDay(dl.due)}. Open your log.`))));
 }
 
+// Note shown while a dry run is waiting to start, with a way out.
+function dryNote(text) {
+  const cancel = el("button", { type: "button", class: "act" }, "Cancel");
+  cancel.addEventListener("click", () => { setDryPending(false); render(data, { keepScroll: true }); });
+  return el("div", { class: "practice drynote", role: "status" }, el("strong", {}, "Dry run"), el("span", {}, text),
+    el("div", { class: "acts" }, cancel));
+}
+
 // Home card: open the latest log (or the Logbook), or start a dry run.
 function logbookCard() {
   const logs = getLogs();
@@ -646,7 +675,7 @@ function logbookCard() {
   const open = el("a", { href: latest ? `#/log/${latest.id}` : "#/log", class: "act" }, icon("log"),
     latest ? "Open log" : "Open logbook");
   const dry = el("button", { type: "button", class: "act" }, "Dry run");
-  dry.addEventListener("click", () => { createLog("hurt", true); location.hash = "#/urgent/hurt/q-danger"; });
+  dry.addEventListener("click", askDryRun);
   return el("section", { class: "logcard", "aria-label": "Logbook" },
     el("strong", {}, "Logbook"),
     el("span", {}, latest
@@ -665,7 +694,7 @@ function logList() {
       return b;
     })),
     (() => { const p = el("button", { type: "button", class: "linkish" }, "Do a dry run");
-      p.addEventListener("click", () => { createLog("hurt", true); location.hash = "#/urgent/hurt/q-danger"; }); return p; })(),
+      p.addEventListener("click", askDryRun); return p; })(),
     logs.length ? el("ul", { class: "list", style: "margin-top:1rem" }, ...logs.map((l) =>
       item(`#/log/${l.id}`, `${l.practice ? "Dry run: " : ""}${flowLabel(l.flow)}`, [fmtTime(l.started), `${l.entries.length} entries`,
         (() => { const dl = deadlineFor(l); return dl ? (dl.left < 0 ? "time limit passed" : `${dl.left} days left`) : null; })()]
