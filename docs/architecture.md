@@ -54,7 +54,7 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 | `#/urgent`, `#/urgent/<flow>`, `#/urgent/<flow>/<node>` | Urgent menu, start, one node per screen |
 | `#/after`, `#/after/<flow>`, `#/after/<flow>/<item>` | After menu, tree, item screen |
 | `#/log`, `#/log/<id>` | Logbook, one log |
-| `#/send`, `#/send/log/<id>`, `#/send/topic/<id>` | Send screen |
+| `#/send`, `#/send/log/<id>`, `#/send/topic/<id>`, `#/send/item/<flow>/<item>[/<log>]` | Send screen |
 | `#/saved`, `#/about`, `#/bike` | Saved list, About, My bike |
 
 ## Flows (`data/urgent.rec`, `Step` records)
@@ -77,6 +77,8 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 |---|---|---|
 | `logs` | localStorage | All logs: `{ id, flow, started, from, practice, closed, at, entries[] }` |
 | `activeLog` | sessionStorage | The log this tab is writing to |
+| `guide:<flow>` | sessionStorage | "Not sure" guide answers, used to write the Send message |
+| `dryPending` | sessionStorage | A dry run waiting to start (Urgent help glows) |
 | `saved` | localStorage | Starred items (`link:<id>`, `toilet:<id>`) |
 | `bike` | localStorage | My bike details (make, model, colour, serial, own code, notes) |
 | `me` | localStorage | Name/contact for the Send screen, only if the rider ticks "Remember" |

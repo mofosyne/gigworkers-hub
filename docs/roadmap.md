@@ -24,6 +24,10 @@ to a rider standing next to their bike.
       (countdown starts when the rider enters the date), union, JobWatch.
 - [x] **"Not sure where to start?"** guide on every after list: yes / no / not sure questions that end
       at the one item to do next. Reading or answering doesn't create a log; doing something does.
+- [x] **Guide → request**: "Ask the Hub or union for help with this" on each item writes a ready-made
+      request from the guide answers ("My situation: …"), no log needed.
+- [x] **More recipients**: TAC (email), Fair Work Commission (email), Fair Work Ombudsman (online enquiry),
+      each suggested first on the matching item, with "Or call".
 - [x] **Dry run from home**: the real Urgent help button glows with "Press me".
 - [x] **Real cases** under each after list (`data/cases.rec`): FWC deactivation decisions (won, won
       despite reactivation, dismissed on the 6-month test), a TAC car-dooring case, the ABC's HungryPanda

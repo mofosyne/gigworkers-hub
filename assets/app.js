@@ -385,13 +385,25 @@ function afterTree(d, f) {
     el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
 }
 
+// Guide answers for this tab, per flow: [{ q, a }]. Kept so the Send screen
+// can describe the rider's situation without needing a log.
+function getGuide(flowId) {
+  try { return JSON.parse(sessionStorage.getItem(`guide:${flowId}`) || "[]"); } catch (e) { return []; }
+}
+function setGuide(flowId, answers) {
+  try { sessionStorage.setItem(`guide:${flowId}`, JSON.stringify(answers)); } catch (e) {}
+}
+
 // "Not sure where to start?": a few yes/no/not-sure questions that end at
 // the one item to do next. Answers go in the log only if one is open.
 function afterQuestion(d, f, q) {
   const active = getActive();
   const log = active && active.flow === f.id ? active : null;
+  const first = firstGuideQuestion(d, f.id);
   const go = (target, answer) => {
     if (log) appendEntries(log.id, [{ t: now(), text: `${q.Title} ${answer}`, step: q.Id }]);
+    const before = first && first.Id === q.Id ? [] : getGuide(f.id).filter((x) => x.q !== q.Title);
+    setGuide(f.id, [...before, { q: q.Title, a: answer }]);
     location.hash = `#/after/${f.id}/${target}`;
   };
   const yes = el("button", { type: "button", class: "btn answer" }, "Yes");
@@ -443,8 +455,8 @@ function afterItem(d, f, n) {
     n.Url ? el("a", { href: n.Url, class: "act wide", rel: "noopener" }, n.UrlLabel || "More") : null,
     captureChips(n, log),
     mark,
-    log ? el("a", { href: `#/send/log/${log.id}`, class: "act wide" }, "Send to Hub or union")
-      : el("a", { href: "#/send", class: "act wide" }, "Send a message to the Hub or union"),
+    el("a", { href: log ? `#/send/item/${f.id}/${n.Id}/${log.id}` : `#/send/item/${f.id}/${n.Id}`, class: "act wide" },
+      "Ask the Hub or union for help with this"),
     el("p", { class: "note" }, "General information, not legal advice. Checked 2 Dec 2026.")];
 }
 
@@ -928,6 +940,7 @@ function baseSubject(ctx) {
     const due = dl && dl.left >= 0 ? ` – ${dl.left} days left` : "";
     return `${ctx.log.practice ? "[DRY RUN] " : ""}[${kind}${due}] Help needed`;
   }
+  if (ctx.item) return `[${ctx.flow.after}]`;
   if (ctx.topic) return `[Question – ${ctx.topic.label}]`;
   return "[Question] Message from a rider";
 }
@@ -944,6 +957,10 @@ function buildMessage(ctx, f, r) {
     const dl = deadlineFor(ctx.log);
     if (dl) lines.push(dl.left >= 0 ? `Deadline: ${dl.rule.Title} by ${fmtDay(dl.due)} (${dl.left} days left)`
       : `Deadline: the ${dl.rule.Days}-day limit passed on ${fmtDay(dl.due)}`);
+  }
+  if (ctx.item) {
+    lines.push("", `I'm asking about: ${ctx.item.Title}`);
+    if (ctx.answers && ctx.answers.length) lines.push("", "My situation:", ...ctx.answers.map((x) => `- ${x.q} ${x.a}`));
   }
   lines.push("", "What happened / my question:", f.message || "(write here)");
   if (ctx.log) lines.push("", "Log:", logAsText(ctx.log));
@@ -964,7 +981,7 @@ function sendView(ctx) {
   const contact = el("input", { type: "text", autocomplete: "tel", value: me.contact || "" });
   const lang = el("input", { type: "text", placeholder: "e.g. English, 中文", value: me.lang || "" });
   const platform = select(["", ...PLATFORMS], me.platform || "");
-  const need = select(NEEDS_FROM_ORG, ctx.log ? NEEDS_FROM_ORG[1] : NEEDS_FROM_ORG[2]);
+  const need = select(NEEDS_FROM_ORG, ctx.log || ctx.item ? NEEDS_FROM_ORG[1] : NEEDS_FROM_ORG[2]);
   const message = el("textarea", { rows: "4", placeholder: "In your own words…" });
   const remember = el("input", { type: "checkbox" });
   remember.checked = Boolean(me.name || me.contact);
@@ -972,12 +989,17 @@ function sendView(ctx) {
 
   // Who it's for: decides the To line, greeting, subject tag and send action.
   const whoName = `who-${Date.now()}`;
-  const whoOpts = [...data.recipients.map((r) => ({ id: r.Id, label: r.Name, note: r.Note })),
+  // Orgs suggested for this item or flow come first, marked "Suggested".
+  const keys = [ctx.item && ctx.item.Id, ctx.flow && ctx.flow.id, ctx.log && ctx.log.flow].filter(Boolean);
+  const isSuggested = (r) => (r.Suggest || []).some((k) => keys.includes(k));
+  const ordered = [...data.recipients.filter(isSuggested), ...data.recipients.filter((r) => !isSuggested(r))];
+  const whoOpts = [...ordered.map((r) => ({ id: r.Id, label: r.Name, note: r.Note, suggested: isSuggested(r) })),
     { id: "", label: "Someone else", note: "Share or copy to any app" }];
   const who = el("fieldset", { class: "who" }, el("legend", {}, "Who is this for?"),
     ...whoOpts.map((o, i) => el("label", { class: "radio" },
       el("input", { type: "radio", name: whoName, value: o.id, ...(i === 0 ? { checked: "" } : {}) }),
-      el("span", {}, el("strong", {}, o.label), el("small", {}, o.note || "")))));
+      el("span", {}, el("strong", {}, o.label, o.suggested ? el("em", { class: "sugg" }, "Suggested") : null),
+        el("small", {}, o.note || "")))));
   const recipient = () => {
     const v = (who.querySelector("input:checked") || {}).value;
     return data.recipients.find((r) => r.Id === v) || null;
@@ -1003,10 +1025,13 @@ function sendView(ctx) {
   };
 
   const sendBtn = el("button", { type: "button", class: "btn" });
+  const callLink = el("a", { class: "act wide", hidden: "" });
   const drawSend = () => {
     const r = recipient();
     sendBtn.textContent = !r ? "Share…" : r.Kind === "email" ? `Email ${r.Name}` : `Copy and open ${r.Name} form`;
     sendBtn.hidden = false;
+    callLink.hidden = !(r && r.Phone);
+    if (r && r.Phone) { callLink.href = `tel:${r.Phone}`; callLink.textContent = `Or call ${r.Name.replace(/\s*\(.*\)$/, "")}`; }
   };
   // Sending from a log adds an entry (and ticks any checklist items the
   // organisation covers). We can't see the other app, so it says "opened".
@@ -1054,8 +1079,8 @@ function sendView(ctx) {
     toast(ok ? "Copied" : "Couldn't copy");
   });
 
-  const title = ctx.log ? "Send this log" : ctx.topic ? `Ask about ${ctx.topic.label}` : "Send a message";
-  const backTo = ctx.log ? `#/log/${ctx.log.id}` : ctx.topic ? `#/${ctx.topic.id}` : "#/";
+  const title = ctx.log ? "Send this log" : ctx.item ? "Ask for help with this" : ctx.topic ? `Ask about ${ctx.topic.label}` : "Send a message";
+  const backTo = ctx.log ? `#/log/${ctx.log.id}` : ctx.item ? `#/after/${ctx.flow.id}/${ctx.item.Id}` : ctx.topic ? `#/${ctx.topic.id}` : "#/";
   const nodes = [el("a", { href: backTo, class: "back" }, "‹ Back"),
     el("h1", {}, title),
     el("p", { class: "lead-sm" }, "Fill this in so staff have what they need. Nothing is sent until you press send in the next app."),
@@ -1064,7 +1089,7 @@ function sendView(ctx) {
     field("Platform", platform), field("What you need", need), field("What happened, or your question", message),
     el("label", { class: "check" }, remember, "Remember my name and contact on this phone"),
     el("h2", {}, "Preview"), preview,
-    sendBtn,
+    sendBtn, callLink,
     el("div", { class: "acts" }, share, copy),
     el("p", { class: "note" }, "Share sends it to any app: email, SMS, WhatsApp to one person. Don't post logs in group chats: they include personal details.")];
   draw();
@@ -1136,6 +1161,12 @@ function render(d, { keepScroll = false } = {}) {
     : id === "saved" ? saved(d)
     : id === "send" ? sendView({})
     : id.startsWith("send/log/") ? sendView({ log: getLogs().find((l) => l.id === id.slice(9)) })
+    : id.startsWith("send/item/") ? (() => {
+        const [fid, iid, lid] = id.slice(10).split("/");
+        const fl = flowById(fid);
+        return sendView({ flow: fl, item: d.steps.find((x) => x.Id === iid), answers: getGuide(fid),
+          log: lid ? getLogs().find((l) => l.id === lid) : undefined });
+      })()
     : id.startsWith("send/topic/") ? sendView({ topic: TOPICS.find((x) => x.id === id.slice(11)) })
     : id === "log" ? logList()
     : logId ? logView(getLogs().find((l) => l.id === logId))
@@ -1167,7 +1198,7 @@ async function main() {
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
       load("urgent.rec", "Step", ["Checks"]), load("urgent.rec", "Deadline"), load("urgent.rec", "Check"),
-      load("recipients.rec", "Recipient", ["Ticks"]),
+      load("recipients.rec", "Recipient", ["Ticks", "Suggest"]),
       load("bike.rec", "Tip"),
       load("cases.rec", "Case"),
     ]);

@@ -11,7 +11,8 @@
 %doc: An organisation that can receive a message.
 %key: Id
 %mandatory: Id Name Kind Source Checked
-%allowed: Id Name Kind Url Email Phone Greeting Tag Ticks Note Source Checked
+%allowed: Id Name Kind Url Email Phone Greeting Tag Ticks Suggest Note Source Checked
+%doc: Suggest: step Ids (data/urgent.rec) or flow ids where this org is shown first. May repeat.
 %doc: Ticks: checklist items (data/urgent.rec Check ids) ticked when a log is sent here. May repeat.
 %doc: Greeting opens the message; Tag goes at the start of the subject line.
 %type: Kind enum form email
@@ -35,7 +36,51 @@ Email: info@twu.asn.au
 Greeting: Hi TWU Victoria/Tasmania,
 Tag: Gig worker – food delivery
 Ticks: deact-union
+Suggest: deact-help
+Suggest: hurt-union
+Suggest: order-union
+Suggest: theft-help
 Phone: 1300727614
 Note: Union branch for Victoria and Tasmania. Opens your email app.
 Source: https://www.twu.com.au/contact/
+Checked: 2026-12-02
+
+Id: tac
+Name: Transport Accident Commission (TAC)
+Kind: email
+Email: info@tac.vic.gov.au
+Phone: 1300654329
+Greeting: Hi TAC,
+Tag: Enquiry
+Suggest: hurt-tac
+Note: For questions about a TAC claim. Opens your email app. To lodge a
++ claim, call 1300 654 329 (8:30am to 5pm weekdays). Interpreter: TIS 13 14 50.
+Source: https://www.tac.vic.gov.au/about-the-tac/media-room/media-contacts
+Checked: 2026-12-02
+
+Id: fwc
+Name: Fair Work Commission
+Kind: email
+Email: enquiries@fwc.gov.au
+Phone: 1300799675
+Greeting: Hi Fair Work Commission,
+Tag: Unfair deactivation enquiry
+Suggest: deact-fwc
+Note: For questions about procedures; staff can't give legal advice. To
++ apply, use Form F89 within 21 days. Phone 9am to 5pm weekdays.
+Source: https://www.fwc.gov.au/node/1141
+Checked: 2026-12-02
+
+Id: fwo
+Name: Fair Work Ombudsman
+Kind: form
+Url: https://www.fairwork.gov.au/about-us/contact-us/online-enquiries
+Phone: 131394
+Greeting: Hi Fair Work Ombudsman,
+Tag: Delivery worker pay enquiry
+Suggest: deact-minpay
+Suggest: order-dispute
+Note: Pay and minimum standards. No general email: we copy your message;
++ paste it into the online enquiry, or call 13 13 94. Interpreter: 13 14 50.
+Source: https://www.fairwork.gov.au/about-us/contact-us/online-enquiries
 Checked: 2026-12-02
