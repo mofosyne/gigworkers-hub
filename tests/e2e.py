@@ -553,14 +553,14 @@ async def editor_drag_link_edit_undo(c):
     b2 = await box.bounding_box()
     assert abs(b2["y"] - b["y"] - 200) < 3, (b, b2)
     assert await imported() is None, "moving a box shouldn't change the data"
-    # link: drag q-danger's Yes handle onto scene-end
+    # link: drag q-danger's Yes handle onto q-vehicle (on screen)
     port = await c.pg.locator(".ed-box[data-id='q-danger'] .ed-port.p-Yes").bounding_box()
-    target = await c.pg.locator(".ed-box[data-id='scene-end']").bounding_box()
+    target = await c.pg.locator(".ed-box[data-id='q-vehicle']").bounding_box()
     await c.pg.mouse.move(port["x"] + 10, port["y"] + 10); await c.pg.mouse.down()
     await c.pg.mouse.move(target["x"] + 80, target["y"] + 40, steps=8); await c.pg.mouse.up()
     text = await imported()
     rec = text[text.index("Id: q-danger"):].split("\n\n")[0]
-    assert "Yes: scene-end" in rec, rec
+    assert "Yes: q-vehicle" in rec, rec
     await c.pg.wait_for_selector(".importbar")
     # undo puts it back
     await c.pg.click(".ed-bar button:text-is('Undo')")
