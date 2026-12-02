@@ -112,10 +112,14 @@ function home(d) {
   return [
     deadlineReminders(),
     el("a", { href: "#/urgent", class: "urgent" }, icon("urgent"),
-      el("span", {}, "Urgent help", el("small", {}, "Hurt or in a crash, right now"))),
+      el("span", {}, "Urgent help", el("small", {}, "Hurt, in a crash, or bike stolen: right now"))),
     logbookCard(),
     el("a", { href: "#/after", class: "aftercard" },
       el("span", {}, el("strong", {}, "After an incident"), el("small", {}, "Claims, insurance, deactivation, pay")),
+      el("span", { class: "chev", "aria-hidden": "true" }, "›")),
+    el("a", { href: "#/bike", class: "aftercard" },
+      el("span", {}, el("strong", {}, "My bike"),
+        el("small", {}, BIKE_FIELDS.some(([k]) => getBike()[k]) ? "Details saved. Ready if it's stolen." : "Save its details now, in case it's stolen")),
       el("span", { class: "chev", "aria-hidden": "true" }, "›")),
     el("p", { class: "lead" }, "What do you need help with?"),
     el("nav", { class: "tiles", "aria-label": "Topics" },
@@ -137,6 +141,7 @@ function topic(d, t) {
 const FLOWS = [
   { id: "hurt", label: "I'm hurt or in a crash", after: "After a crash or injury" },
   { id: "deactivated", label: "I've been deactivated or underpaid", after: "I've been deactivated or underpaid" },
+  { id: "theft", label: "My bike was stolen", after: "After a bike theft" },
 ];
 const flowById = (id) => FLOWS.find((f) => f.id === id);
 const nodeById = (id) => data.steps.find((s) => s.Id === id);
@@ -294,6 +299,7 @@ function nowScreen(d, f, node) {
   return [...head,
     el("h1", {}, node.Title),
     node.Text ? el("p", { class: "lead-sm" }, node.Text) : null,
+    node.Show === "bike" ? bikeReportBlock(cur) : null,
     node.Phone ? callButton(node, cur) : null,
     alreadyCalled(node, cur),
     node.Url ? el("a", { href: node.Url, class: "act wide", rel: "noopener" }, node.UrlLabel || "More") : null,
@@ -827,7 +833,7 @@ function subjectFor(ctx, r) {
 function baseSubject(ctx) {
   if (ctx.log) {
     const dl = deadlineFor(ctx.log);
-    const kind = ctx.log.flow === "hurt" ? "Urgent – hurt or crash" : "Deactivated or underpaid";
+    const kind = ctx.log.flow === "hurt" ? "Urgent – hurt or crash" : ctx.log.flow === "theft" ? "Bike stolen" : "Deactivated or underpaid";
     const due = dl && dl.left >= 0 ? ` – ${dl.left} days left` : "";
     return `${ctx.log.practice ? "[DRY RUN] " : ""}[${kind}${due}] Help needed`;
   }
@@ -974,6 +980,55 @@ function sendView(ctx) {
   return nodes;
 }
 
+// ---- My bike: details kept on this phone, used to fill a theft report ----
+const BIKE_FIELDS = [
+  ["make", "Make"], ["model", "Model"], ["colour", "Colour"], ["serial", "Serial number"],
+  ["mark", "Your own code marked on it"], ["notes", "Anything else that identifies it"],
+];
+function getBike() {
+  try { return JSON.parse(localStorage.getItem("bike") || "{}"); } catch (e) { return {}; }
+}
+function saveBike(b) {
+  try { localStorage.setItem("bike", JSON.stringify(b)); } catch (e) {}
+}
+const bikeAsText = (b) => ["Stolen bicycle", ...BIKE_FIELDS.filter(([k]) => b[k]).map(([k, label]) => `${label}: ${b[k]}`)].join("\n");
+
+function bikeView(d) {
+  const b = getBike();
+  const inputs = BIKE_FIELDS.map(([k, label]) => {
+    const inp = el("input", { type: "text", value: b[k] || "" });
+    inp.addEventListener("input", () => { saveBike({ ...getBike(), [k]: inp.value.trim() }); });
+    return el("label", { class: "field" }, el("span", {}, label), inp);
+  });
+  return [back(), el("h1", {}, "My bike"),
+    el("p", { class: "lead-sm" }, "Save these now, so a theft report takes a minute. Kept on this phone only."),
+    ...inputs,
+    el("p", { class: "note" }, "Saved as you type. Tip: also keep a photo of your bike in your camera roll."),
+    el("h2", {}, "Be ready"),
+    el("ul", { class: "tips" }, ...d.tips.sort((x, y) => x.Order - y.Order).map((t) => el("li", {}, t.Text))),
+    el("p", { class: "note" }, "From ", el("a", { href: "https://www.police.vic.gov.au/bike-theft", rel: "noopener" }, "Victoria Police: bike theft"), ", checked 2 Dec 2026.")];
+}
+
+// On the theft report step: the saved details, ready to read out or copy.
+function bikeReportBlock(log) {
+  const b = getBike();
+  const has = BIKE_FIELDS.some(([k]) => b[k]);
+  if (!has) {
+    return el("div", { class: "bikebox" }, el("strong", {}, "No bike details saved"),
+      el("span", {}, "Add what you know now: make, model, colour, serial number."),
+      el("a", { href: "#/bike", class: "act" }, "Add bike details"));
+  }
+  const where = log && [...log.entries].reverse().find((e) => e.check === "theft-where");
+  const text = bikeAsText(b) + (where ? `\n${where.text}` : "");
+  const copy = el("button", { type: "button", class: "act" }, "Copy details");
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); toast("Copied. Paste into the online report."); } catch (e) { toast("Couldn't copy"); }
+  });
+  return el("div", { class: "bikebox" }, el("strong", {}, "Your bike"),
+    el("pre", { class: "preview" }, text),
+    el("div", { class: "acts" }, copy, el("a", { href: "#/bike", class: "act" }, "Edit")));
+}
+
 // ---- Router ----
 
 let data = null;
@@ -995,6 +1050,7 @@ function render(d, { keepScroll = false } = {}) {
     : logId ? logView(getLogs().find((l) => l.id === logId))
     : id === "urgent" ? urgentMenu()
     : id === "after" ? afterMenu()
+    : id === "bike" ? bikeView(d)
     : phase === "urgent" && f && node ? nowScreen(d, f, node)
     : phase === "urgent" && f ? nowStart(d, f)
     : phase === "after" && f && node ? afterItem(d, f, node)
@@ -1015,13 +1071,14 @@ async function main() {
   drawSavedCount();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
-    const [channels, times, links, toiletList, steps, deadlines, checks, recipients] = await Promise.all([
+    const [channels, times, links, toiletList, steps, deadlines, checks, recipients, tips] = await Promise.all([
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
       load("urgent.rec", "Step", ["Checks"]), load("urgent.rec", "Deadline"), load("urgent.rec", "Check"),
       load("recipients.rec", "Recipient", ["Ticks"]),
+      load("bike.rec", "Tip"),
     ]);
-    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients };
+    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients, tips };
     data = d;
     addEventListener("hashchange", () => render(d));
     render(d);

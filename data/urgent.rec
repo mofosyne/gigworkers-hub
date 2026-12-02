@@ -16,8 +16,10 @@
 %doc: Every action and item needs a Source and Checked date.
 %key: Id
 %mandatory: Id Flow Phase Kind Order Title
-%allowed: Id Flow Phase Kind Order Parent Title Text Yes No Next Phone PhoneLabel Confirm Url UrlLabel LogCheck Checks Source Checked
-%type: Flow enum hurt deactivated
+%allowed: Id Flow Phase Kind Order Parent Title Text Yes No Next Phone PhoneLabel Confirm Url UrlLabel LogCheck Checks Show Source Checked
+%doc: Show: bike puts the rider's saved bike details (My bike) on the screen, ready to read out or copy.
+%type: Show enum bike
+%type: Flow enum hurt deactivated theft
 %type: Phase enum now after
 %type: Kind enum question action end group item
 %type: Order int
@@ -287,6 +289,100 @@ Checks: deact-legal
 Source: https://gigworkers.org.au/Resources
 Checked: 2026-12-02
 
+# ======== My bike was stolen: right now ========
+
+Id: q-theft-danger
+Flow: theft
+Phase: now
+Kind: question
+Order: 1
+Title: Was force used, or are you in danger?
+Yes: theft-000
+No: theft-report
+
+Id: theft-000
+Flow: theft
+Phase: now
+Kind: action
+Order: 2
+Title: Call 000.
+Text: Ask for police.
+Phone: 000
+PhoneLabel: Call 000
+Confirm: yes
+LogCheck: theft-called-000
+Next: theft-report
+Source: https://www.police.vic.gov.au/contact
+Checked: 2026-12-02
+
+Id: theft-report
+Flow: theft
+Phase: now
+Kind: action
+Order: 3
+Title: Report the theft to police.
+Text: Report it as soon as you can. Have ready where and when the bike was
++ parked, and its make, model, colour and serial number. Call the Police
++ Assistance Line or report online. Need an interpreter? Call TIS National
++ on 131 450 and ask for the Police Assistance Line.
+Show: bike
+Phone: 131444
+PhoneLabel: Police Assistance Line 131 444
+LogCheck: theft-reported
+Url: https://www.police.vic.gov.au/police-assistance-line-and-online-reporting
+UrlLabel: Report online
+Checks: theft-where
+Checks: theft-report-no
+Next: theft-end
+Source: https://www.police.vic.gov.au/bike-theft
+Checked: 2026-12-02
+
+Id: theft-end
+Flow: theft
+Phase: now
+Kind: end
+Order: 4
+Title: Reported. Here's what to do next.
+Text: Insurance and help. Your log carries on.
+
+# ======== My bike was stolen: after ========
+
+Id: g-theft
+Flow: theft
+Phase: after
+Kind: group
+Order: 10
+Title: After a bike theft
+
+Id: theft-insurer
+Flow: theft
+Phase: after
+Kind: item
+Parent: g-theft
+Order: 11
+Title: Tell your insurer
+Text: Bikes can be insured against theft under home or contents insurance.
++ If yours is, contact your insurer and give them the police report
++ number.
+Checks: theft-told-insurer
+Url: https://www.police.vic.gov.au/bike-theft
+UrlLabel: Victoria Police: bike theft
+Source: https://www.police.vic.gov.au/bike-theft
+Checked: 2026-12-02
+
+Id: theft-help
+Flow: theft
+Phase: after
+Kind: item
+Parent: g-theft
+Order: 12
+Title: Tell the Hub or the union
+Text: Losing your bike can mean losing work. Let them know; use Send below.
+Url: https://fooddelivery.twu.com.au/
+UrlLabel: Join the TWU
+Source: https://fooddelivery.twu.com.au/
+Checked: 2026-12-02
+
 # ---- Deadlines the logbook counts down ----
 
 %rec: Deadline
@@ -317,7 +413,7 @@ Checked: 2026-12-02
 %key: Id
 %mandatory: Id Flow Order Text
 %allowed: Id Flow Order Text Ask
-%type: Flow enum hurt deactivated
+%type: Flow enum hurt deactivated theft
 %type: Order int
 %type: Ask enum yes no
 
@@ -407,3 +503,30 @@ Id: deact-fwc
 Flow: deactivated
 Order: 6
 Text: Applied to the Fair Work Commission
+
+Id: theft-called-000
+Flow: theft
+Order: 1
+Text: Called 000
+
+Id: theft-where
+Flow: theft
+Order: 2
+Text: Where and when it was parked:
+Ask: yes
+
+Id: theft-reported
+Flow: theft
+Order: 3
+Text: Reported to police
+
+Id: theft-report-no
+Flow: theft
+Order: 4
+Text: Police report number:
+Ask: yes
+
+Id: theft-told-insurer
+Flow: theft
+Order: 5
+Text: Told my insurer

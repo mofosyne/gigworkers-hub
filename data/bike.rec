@@ -1,0 +1,49 @@
+# "My bike": tips shown on the My bike screen.
+#
+# Hand-edited. Every tip needs an official Source and Checked date.
+# The bike details the rider enters are stored on their phone only, never here.
+# Check with:  node tools/validate.mjs
+
+%rec: Tip
+%doc: A short tip about keeping a bike safe or ready to report.
+%key: Id
+%mandatory: Id Order Text Source Checked
+%allowed: Id Order Text Source Checked
+%type: Order int
+%type: Checked date
+
+Id: record
+Order: 1
+Text: Keep a record of your bike's details. If it's stolen, police want
++ where and when it was parked, and its make, model, colour and serial
++ number.
+Source: https://www.police.vic.gov.au/bike-theft
+Checked: 2026-12-02
+
+Id: serial
+Order: 2
+Text: The serial number is usually on the bottom of the frame, in the
++ centre where the pedals meet. Can't find it? Ask a bike shop.
+Source: https://www.police.vic.gov.au/bike-theft
+Checked: 2026-12-02
+
+Id: mark
+Order: 3
+Text: Mark your bike with your own unique code near the serial number (not
++ your bank PIN), and note it here.
+Source: https://www.police.vic.gov.au/bike-theft
+Checked: 2026-12-02
+
+Id: lock
+Order: 4
+Text: Lock it. Some D-locks come with a braided cable so you can secure both
++ wheels while the main lock holds the frame.
+Source: https://www.police.vic.gov.au/bike-theft
+Checked: 2026-12-02
+
+Id: insure
+Order: 5
+Text: You can insure a bike against theft and damage under home or contents
++ insurance.
+Source: https://www.police.vic.gov.au/bike-theft
+Checked: 2026-12-02

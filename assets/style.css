@@ -250,3 +250,11 @@ a.item strong::after { content: " ›"; color: var(--muted); }
 /* Links styled as the main button */
 a.btn { display: flex; align-items: center; justify-content: center; min-height: 3.25rem;
         text-decoration: none; color: var(--accent-fg); }
+
+/* My bike */
+.tips { padding-left: 1.2rem; margin: 0 0 1rem; }
+.tips li { margin-bottom: .5rem; }
+.bikebox { margin: 0 0 1rem; padding: .9rem 1rem; border: 1.5px solid var(--ink); border-radius: .75rem; }
+.bikebox strong { display: block; font-weight: 500; font-size: 1.1rem; margin-bottom: .3rem; }
+.bikebox > span { display: block; color: var(--muted); margin-bottom: .5rem; }
+.bikebox .preview { margin: .25rem 0 .5rem; }

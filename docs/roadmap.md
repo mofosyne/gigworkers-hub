@@ -16,6 +16,9 @@ to a rider standing next to their bike.
 - [x] **Send**: structured message to the Hub (contact form) or TWU Vic/Tas (email), or any app; sends
       are logged.
 - [x] **Saved list**, offline, installable with an install prompt.
+- [x] **My bike**: details saved on the phone (make, model, colour, serial, own code) with Victoria
+      Police tips; **"My bike was stolen"** flow: force or danger? → 000, else report (details ready to
+      read out or copy, Police Assistance Line, online report, TIS); after: insurer, Hub or union.
 - [x] Data in recfiles with sources; CI validation; GitHub Pages deploy.
 
 ## Stage 2: Pilot with the Hub
@@ -42,6 +45,8 @@ Needs answers from the Hub (questions below).
 
 ## Later
 
+- [ ] **Stolen orders** (food taken mid-delivery): no official guidance found yet. Add once the Hub
+      or an official source says what riders should do (see question 7).
 - [ ] More "near me": drinking fountains (City of Melbourne open data); rest spots from worker reports
       (`map.rec`, `Confidence: high` only); a small map view (list stays primary).
 - [ ] Logbook photos (on the phone, IndexedDB) and export as PDF.
@@ -62,6 +67,8 @@ Needs answers from the Hub (questions below).
    riders' messages and logs should go?
 6. **Menulog and HungryPanda.** Do riders know what injury cover those apps have now? We couldn't find an
    official page yet.
+7. **Stolen orders.** When food is stolen mid-delivery (e.g. the HungryPanda cases in the news), what
+   should riders do: report to police, to the platform, keep evidence? Is there advice the Hub trusts?
 
 ## Observations
 
