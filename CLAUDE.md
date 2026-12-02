@@ -22,3 +22,4 @@ together) and `docs/roadmap.md` (what's next, open questions).
 - New urgent steps: run `node tools/check-flows.mjs`; every action/item needs `Source:` and `Checked:`.
 - Run `python3 tests/e2e.py` before pushing (phone size; fails on any console or page error). Add a
   scenario for every new flow or bug fix. CI runs it on every push.
+- Always push straight to `main` (no branches or PRs), and only after the full e2e run passes.
