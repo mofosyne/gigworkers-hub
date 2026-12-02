@@ -1,0 +1,34 @@
+# Who a rider can send a message or log to from the Send screen.
+#
+# Hand-edited. Only organisations that publish a way to contact them, with
+# the Source of that contact. The app never sends anything itself: it copies
+# the text, opens the contact form or email app, or uses the phone's share
+# sheet, and the rider presses send.
+# Don't add group chats here: logs contain personal details.
+# Check with:  node tools/validate.mjs
+
+%rec: Recipient
+%doc: An organisation that can receive a message.
+%key: Id
+%mandatory: Id Name Kind Source Checked
+%allowed: Id Name Kind Url Email Phone Note Source Checked
+%type: Kind enum form email
+%type: Checked date
+
+Id: hub
+Name: Gig Workers' Hub
+Kind: form
+Url: https://gigworkers.org.au/contact-form
+Note: No email address is published. We copy your message; paste it into
++ the Hub's contact form.
+Source: https://gigworkers.org.au/contact-form
+Checked: 2026-12-02
+
+Id: twu-vic
+Name: TWU Victoria/Tasmania
+Kind: email
+Email: info@twu.asn.au
+Phone: 1300727614
+Note: Union branch for Victoria and Tasmania. Opens your email app.
+Source: https://www.twu.com.au/contact/
+Checked: 2026-12-02

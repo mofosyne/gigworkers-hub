@@ -21,6 +21,11 @@
 - **Choice-driven urgent flows**: each flow is a list of "what's happening?" choices (`Trigger` on
   steps). Choosing one starts the log if none is running, records the choice, and opens a dedicated
   step screen (call, links, "Already called", "Anything else?"). Logging can't be forgotten.
+- **Send screen** (`data/recipients.rec`): structured message for staff (subject with type and days
+  left, name, best contact, language, platform, what I need, deadline, message, full log). Send to the
+  Hub (copies, opens its contact form), TWU Vic/Tas (opens email app), or Share/Copy to any app. The
+  app never sends by itself. From a log, a topic screen, or "Send a message" on home. Name/contact
+  can be remembered on the phone.
 - **Running log bar**: once a log starts you stay on the steps, with a sticky "● Logging · n" bar
   (Open log / Stop). Call buttons dial and also tick their checklist item (`LogCheck` on steps).
   In a practice run they don't dial; a card says "Practice: this would call 000. Ticked ✓".
@@ -82,5 +87,8 @@ Ordered by value to a rider standing next to their bike.
    something more Hub-specific you'd put first?
 4. **Urgent help.** Could someone at the Hub check the "hurt" and "deactivated" steps? Are there crisis,
    legal or insurance contacts the Hub already trusts?
-5. **Menulog and HungryPanda.** Do riders know what injury cover those apps have now? We couldn't find an
+5. **An intake address.** Is there an email (or a form endpoint you're happy for us to post to) where
+   riders' messages and logs should go? Right now the app copies the message and opens your contact
+   form; with an address it could open the rider's email app with everything filled in.
+6. **Menulog and HungryPanda.** Do riders know what injury cover those apps have now? We couldn't find an
    official page yet.

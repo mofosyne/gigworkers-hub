@@ -18,6 +18,7 @@ const ICON = {
   share: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
   log: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
   pin: "M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  send: "M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z",
   sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
   moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
 };
@@ -122,14 +123,15 @@ function home(d) {
     wa && el("a", { href: wa.Url, class: "wa", rel: "noopener" },
       el("span", {}, "Talk to other riders", el("small", {}, "Join the riders' WhatsApp group"))),
     installCard(),
-    el("p", { class: "foot" }, el("a", { href: "#/about" }, "About · Contact the Hub")),
+    el("p", { class: "foot" }, el("a", { href: "#/send" }, "Send a message"), " · ", el("a", { href: "#/about" }, "About")),
   ];
 }
 
 function topic(d, t) {
   const links = d.links.filter((l) => l.Need.includes(t.id));
   return [back(), el("h1", {}, t.label),
-    el("ul", { class: "list" }, ...links.map((l) => savable(`link:${l.Id}`, l.Url, l.Title, l.Provider)))];
+    el("ul", { class: "list" }, ...links.map((l) => savable(`link:${l.Id}`, l.Url, l.Title, l.Provider))),
+    el("p", { class: "foot" }, el("a", { href: `#/send/topic/${t.id}` }, "Ask the Hub or union about this"))];
 }
 
 const FLOWS = [
@@ -481,7 +483,9 @@ const mapHref = (e) => `https://www.google.com/maps?q=${e.lat},${e.lon}`;
 const flowLabel = (f) => (FLOWS.find((x) => x.id === f) || {}).label || "Log";
 
 function logAsText(log) {
-  return [`${log.practice ? "PRACTICE ONLY, NOT A REAL RECORD. " : ""}${flowLabel(log.flow)} — log`, ...log.entries.map((e) =>
+  const rule = data.deadlines.find((x) => x.Flow === log.flow);
+  return [`${log.practice ? "PRACTICE ONLY, NOT A REAL RECORD. " : ""}${flowLabel(log.flow)} — log`,
+    ...(rule && log.from ? [`${rule.From}: ${fmtDay(log.from)}`] : []), ...log.entries.map((e) =>
     `${fmtTime(e.t)}: ${e.text}${e.lat ? ` (location ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)} ${mapHref(e)})` : ""}`),
   ].join("\n");
 }
@@ -588,7 +592,8 @@ function logView(log) {
     ...checklist,
     el("h2", {}, "Add a note"),
     box, add,
-    el("div", { class: "acts" }, where, share),
+    el("div", { class: "acts" }, where, share,
+      el("a", { href: `#/send/log/${log.id}`, class: "act" }, icon("send"), "Send to Hub or union")),
     el("h2", {}, "What you've logged"),
     el("ol", { class: "log" }, ...log.entries.map((e) => el("li", {},
       el("time", { datetime: e.t }, fmtTime(e.t)),
@@ -650,6 +655,130 @@ function keepStorage() {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 
+// ---- Send: build a structured message, then the rider copies, shares, or
+// opens a contact form / email app and presses send themselves.
+// Inputs -> build text -> preview -> rider's chosen action. ----
+
+const NEEDS_FROM_ORG = ["Please call or message me back", "Help with a claim or application", "Information only"];
+const PLATFORMS = ["Uber Eats", "DoorDash", "Menulog", "HungryPanda", "Fantuan", "Other / more than one"];
+
+function getMe() {
+  try { return JSON.parse(localStorage.getItem("me") || "{}"); } catch (e) { return {}; }
+}
+function saveMe(me) {
+  try { localStorage.setItem("me", JSON.stringify(me)); } catch (e) {}
+}
+
+// Subject line from what the message is about.
+function subjectFor(ctx) {
+  if (ctx.log) {
+    const dl = deadlineFor(ctx.log);
+    const kind = ctx.log.flow === "hurt" ? "Urgent – hurt or crash" : "Deactivated or underpaid";
+    const due = dl && dl.left >= 0 ? ` – ${dl.left} days left` : "";
+    return `${ctx.log.practice ? "[PRACTICE] " : ""}[${kind}${due}] Help needed`;
+  }
+  if (ctx.topic) return `[Question – ${ctx.topic.label}]`;
+  return "[Question] Message from a rider";
+}
+
+function buildMessage(ctx, f) {
+  const lines = [
+    `About me: ${f.name || "(first name)"} · best contact: ${f.contact || "(phone or WhatsApp)"}` +
+      (f.lang ? ` · language: ${f.lang}` : ""),
+    `Platform: ${f.platform || "(not given)"}`,
+    `What I need: ${f.need}`,
+  ];
+  if (ctx.log) {
+    const dl = deadlineFor(ctx.log);
+    if (dl) lines.push(dl.left >= 0 ? `Deadline: ${dl.rule.Title} by ${fmtDay(dl.due)} (${dl.left} days left)`
+      : `Deadline: the ${dl.rule.Days}-day limit passed on ${fmtDay(dl.due)}`);
+  }
+  lines.push("", "What happened / my question:", f.message || "(write here)");
+  if (ctx.log) lines.push("", "Log:", logAsText(ctx.log));
+  lines.push("", `Sent from Gig Workers Help, ${fmtTime(new Date().toISOString())}`);
+  return lines.join("\n");
+}
+
+function sendView(ctx) {
+  const me = getMe();
+  const field = (label, input) => el("label", { class: "field" }, el("span", {}, label), input);
+  const select = (opts, value) => {
+    const sel = el("select", {}, ...opts.map((o) => el("option", { value: o }, o)));
+    if (value) sel.value = value;
+    return sel;
+  };
+
+  const name = el("input", { type: "text", autocomplete: "given-name", value: me.name || "" });
+  const contact = el("input", { type: "text", autocomplete: "tel", value: me.contact || "" });
+  const lang = el("input", { type: "text", placeholder: "e.g. English, 中文", value: me.lang || "" });
+  const platform = select(["", ...PLATFORMS], me.platform || "");
+  const need = select(NEEDS_FROM_ORG, ctx.log ? NEEDS_FROM_ORG[1] : NEEDS_FROM_ORG[2]);
+  const message = el("textarea", { rows: "4", placeholder: "In your own words…" });
+  const remember = el("input", { type: "checkbox" });
+  remember.checked = Boolean(me.name || me.contact);
+  const preview = el("pre", { class: "preview", "aria-live": "polite" });
+
+  const current = () => ({ name: name.value.trim(), contact: contact.value.trim(), lang: lang.value.trim(),
+    platform: platform.value, need: need.value, message: message.value.trim() });
+  const draw = () => {
+    const f = current();
+    preview.textContent = `${subjectFor(ctx)}\n\n${buildMessage(ctx, f)}`;
+    if (remember.checked) saveMe({ name: f.name, contact: f.contact, lang: f.lang, platform: f.platform });
+    else saveMe({});
+  };
+  for (const x of [name, contact, lang, platform, need, message, remember]) {
+    x.addEventListener("input", draw); x.addEventListener("change", draw);
+  }
+
+  const copyText = async () => {
+    try { await navigator.clipboard.writeText(preview.textContent); return true; } catch (e) { return false; }
+  };
+
+  const orgButtons = data.recipients.map((r) => {
+    const b = el("button", { type: "button", class: "choice" },
+      el("span", {}, el("strong", {}, r.Name), el("small", {}, r.Note || "")),
+      el("span", { class: "chev", "aria-hidden": "true" }, "›"));
+    b.addEventListener("click", async () => {
+      const subject = subjectFor(ctx);
+      const body = buildMessage(ctx, current());
+      if (r.Kind === "email") {
+        location.href = `mailto:${r.Email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      } else {
+        const ok = await copyText();
+        toast(ok ? "Copied. Paste it into the form." : "Select the message and copy it, then paste into the form.");
+        window.open(r.Url, "_blank", "noopener");
+      }
+    });
+    return b;
+  });
+
+  const share = el("button", { type: "button", class: "act share" }, icon("share"), "Share…");
+  share.addEventListener("click", async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: subjectFor(ctx), text: preview.textContent });
+      else toast((await copyText()) ? "Copied" : "Couldn't copy");
+    } catch (e) {}
+  });
+  const copy = el("button", { type: "button", class: "act" }, "Copy");
+  copy.addEventListener("click", async () => toast((await copyText()) ? "Copied" : "Couldn't copy"));
+
+  const title = ctx.log ? "Send this log" : ctx.topic ? `Ask about ${ctx.topic.label}` : "Send a message";
+  const backTo = ctx.log ? `#/log/${ctx.log.id}` : ctx.topic ? `#/${ctx.topic.id}` : "#/";
+  const nodes = [el("a", { href: backTo, class: "back" }, "‹ Back"),
+    el("h1", {}, title),
+    el("p", { class: "lead-sm" }, "Fill this in so staff have what they need. Nothing is sent until you press send in the next app."),
+    field("First name", name), field("Best phone or WhatsApp", contact), field("Language you prefer", lang),
+    field("Platform", platform), field("What you need", need), field("What happened, or your question", message),
+    el("label", { class: "check" }, remember, "Remember my name and contact on this phone"),
+    el("h2", {}, "Preview"), preview,
+    el("h2", {}, "Send to"),
+    el("div", { class: "choices" }, ...orgButtons),
+    el("div", { class: "acts" }, share, copy),
+    el("p", { class: "note" }, "Share sends it to any app: email, SMS, WhatsApp to one person. Don't post logs in group chats: they include personal details.")];
+  draw();
+  return nodes;
+}
+
 // ---- Router ----
 
 let data = null;
@@ -664,6 +793,9 @@ function render(d, { keepScroll = false } = {}) {
   const step = stepFlow && d.steps.find((x) => x.Flow === stepFlow.id && x.Id === stepId);
   const nodes = id === "about" ? about(d)
     : id === "saved" ? saved(d)
+    : id === "send" ? sendView({})
+    : id.startsWith("send/log/") ? sendView({ log: getLogs().find((l) => l.id === id.slice(9)) })
+    : id.startsWith("send/topic/") ? sendView({ topic: TOPICS.find((x) => x.id === id.slice(11)) })
     : id === "log" ? logList()
     : logId ? logView(getLogs().find((l) => l.id === logId))
     : id === "urgent" ? urgentMenu()
@@ -684,12 +816,13 @@ async function main() {
   drawSavedCount();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
-    const [channels, times, links, toiletList, steps, deadlines, checks] = await Promise.all([
+    const [channels, times, links, toiletList, steps, deadlines, checks, recipients] = await Promise.all([
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
       load("urgent.rec", "Step"), load("urgent.rec", "Deadline"), load("urgent.rec", "Check"),
+      load("recipients.rec", "Recipient"),
     ]);
-    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks };
+    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients };
     data = d;
     addEventListener("hashchange", () => render(d));
     render(d);

@@ -1,12 +1,12 @@
 // Offline support. Pre-cache the whole site on install; afterwards serve from
 // cache straight away and refresh the cache in the background when online.
 // Bump VERSION when the file list changes.
-const VERSION = "v9";
+const VERSION = "v10";
 const FILES = [
   "./", "index.html", "manifest.webmanifest",
   "assets/app.js", "assets/recfile.js", "assets/style.css",
   "assets/logo.png", "assets/icon.png", "assets/icon-192.png", "assets/icon-512.png", "assets/apple-touch-icon.png",
-  "data/hub.rec", "data/links.rec", "data/urgent.rec", "data/toilets.rec",
+  "data/hub.rec", "data/links.rec", "data/urgent.rec", "data/recipients.rec", "data/toilets.rec",
 ];
 
 self.addEventListener("install", (e) => {
