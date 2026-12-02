@@ -145,3 +145,10 @@ reviewer edits, previews, downloads the zip, and sends it to the maintainer, who
 Box positions are layout only, kept in localStorage per map; they never go in the data. Undo keeps the last
 100 texts. Warnings come from the same checks as CI and never block. `tests/editor-text.mjs` proves a no-op
 rewrite, insert+delete and a rename round trip leave the files byte for byte the same.
+
+## Urgent help triage
+
+`FLOWS` carries a `level` per flow: `red` (danger now) or `yellow` (act soon: time limits, evidence that can
+disappear). The Urgent help screen draws a band per level, always with a word heading as well as the colour,
+and a green "Not urgent" band linking to After an incident. A flow appears there only if it has `Phase: now`
+steps in `urgent.rec`.

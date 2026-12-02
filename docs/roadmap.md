@@ -34,6 +34,10 @@ to a rider standing next to their bike.
       "Prepared" when generated and "Sent" when the rider confirms (prompt on Send, or "I've sent this" in
       the log); sent ticks e.g. "Contacted the union".
 - [x] **My details** on home: Me (name, contact, language, platform) and My bike; fills Send and theft reports.
+- [x] **Urgent help is a triage:** red "Danger now" (Call 000, hurt or crash), yellow "Act soon" (time
+      limits or evidence that can go: account deactivated, bike stolen, order stolen), green "Not urgent"
+      (after an incident). Colour always comes with words. Deactivation gets two right-now steps (save
+      evidence; the 21 days have started) before its after list.
 - [x] **Review tools:** the review page is now story maps: each flow's scene questions, after guide and tick
       list, plus the home "Not sure?" guide (boxes and arrows, tap for details, dry run from any node);
       download each data file or all as a zip; import edited files (or a zip) to preview them across the

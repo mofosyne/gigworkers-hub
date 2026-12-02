@@ -539,10 +539,6 @@ async def editor_drag_link_edit_undo(c):
     await c.pg.click("a.ed-open")
     await c.pg.wait_for_selector(".ed-box[data-id='q-danger']")
     imported = lambda: c.pg.evaluate("sessionStorage.getItem('import:urgent.rec')")
-    # a map with no boxes says so, instead of showing a blank canvas
-    await c.pg.select_option(".ed-pick", "deactivated-now")
-    await c.pg.wait_for_selector(".ed-empty")
-    assert "(empty)" in await c.pg.inner_text(".ed-pick")
     await c.pg.select_option(".ed-pick", "deactivated-after")
     await c.pg.wait_for_selector(".ed-box[data-id='nq-deact']")
     boxes = await c.pg.eval_on_selector_all(".ed-box", "bs => bs.map(b => b.getBoundingClientRect()).map(r => [r.left, r.top, r.right, r.bottom])")
@@ -594,7 +590,29 @@ async def editor_drag_link_edit_undo(c):
     await c.pg.set_viewport_size({"width": 390, "height": 844})
 
 
-SCENARIOS = [home_loads, editor_drag_link_edit_undo, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def urgent_triage_bands_and_deactivated(c):
+    # Urgent help is a red / yellow / green triage with words; deactivated is in
+    # yellow, starts a log with the 21-day countdown, and hands over to the after list
+    await c.go("#/urgent")
+    await c.pg.wait_for_selector(".triage.t-red")
+    red = await c.pg.inner_text(".t-red"); yellow = await c.pg.inner_text(".t-yellow"); green = await c.pg.inner_text(".t-green")
+    assert "Danger now" in red and "Call 000" in red and "hurt or in a crash" in red, red
+    assert "Act soon" in yellow and "deactivated" in yellow and "bike was stolen" in yellow and "order" in yellow, yellow
+    assert "Not urgent" in green and "After an incident" in green, green
+    await c.pg.click(".t-yellow >> text=My account was deactivated")
+    await c.pg.wait_for_selector("h1:text-is('Save everything now, before you lose access')")
+    logs = await c.logs()
+    assert len(logs) == 1 and logs[0]["flow"] == "deactivated" and logs[0]["from"], logs
+    await c.pg.click("button:text-is('Next ›')")
+    await c.pg.wait_for_selector("h1:text-is('Your 21 days have started')")
+    await c.pg.click("button:text-is('Next ›')")
+    await c.pg.click("a.btn:text-is('What to do next')")
+    await c.pg.wait_for_selector("h1:text-is(\"I've been deactivated or underpaid\")")
+    await c.pg.click(".runbar >> text=False alarm") if await c.pg.locator(".runbar >> text=False alarm").count() else None
+    await c.pg.evaluate("localStorage.removeItem('logs')")
+
+
+SCENARIOS = [home_loads, urgent_triage_bands_and_deactivated, editor_drag_link_edit_undo, review_wide_on_desktop, review_zip_and_import_preview, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 

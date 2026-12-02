@@ -251,6 +251,50 @@ UrlLabel: Join the TWU
 Source: https://fooddelivery.twu.com.au/
 Checked: 2026-12-02
 
+# ======== Account deactivated: right now ========
+# Not an emergency like a crash, but time-limited (21 days) and the evidence
+# can go once you're locked out. Two steps, then the after list.
+
+Id: deact-now-save
+Flow: deactivated
+Phase: now
+Kind: action
+Order: 1
+Title: Save everything now, before you lose access
+Text: Screenshot the message about the deactivation, any reason they gave,
++ and your recent jobs and earnings. You'll need them for a review, a claim
++ or help. You can send more documents later.
+Checks: deact-screenshots
+Checks: deact-reason
+Next: deact-now-date
+Source: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+Checked: 2026-12-02
+
+Id: deact-now-date
+Flow: deactivated
+Phase: now
+Kind: action
+Order: 2
+Title: Your 21 days have started
+Text: To apply to the Fair Work Commission, you must apply within 21 days
++ after the date of your deactivation. Extensions are only for exceptional
++ circumstances. Your log is counting the days; if it happened on an
++ earlier day, change the date in your log.
+Url: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+UrlLabel: Unfair deactivation (Fair Work Commission)
+Next: deact-now-end
+Source: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+Checked: 2026-12-02
+
+Id: deact-now-end
+Flow: deactivated
+Phase: now
+Kind: end
+Order: 3
+Title: Next: check if you can apply, and get help early
+Text: The list walks you through the Fair Work Commission, the union and
++ free legal help. Your log carries on.
+
 # ======== Deactivated or underpaid: after (tick list + tree) ========
 
 Id: nq-deact

@@ -164,7 +164,7 @@ function home(d) {
     deadlineReminders(),
     dryPending() ? dryNote("Press the orange button, just like you would for real. Calls won't dial.") : null,
     el("a", { href: "#/urgent", class: `urgent${dryPending() ? " glow" : ""}` }, icon("urgent"),
-      el("span", {}, "Urgent help", el("small", {}, "Hurt, crash, stolen bike or order: right now")),
+      el("span", {}, "Urgent help", el("small", {}, "Hurt, crash, theft, deactivated: right now")),
       dryPending() ? el("span", { class: "pressme" }, "Press me") : null),
     detailsNudge() ? detailsCard() : null,
     el("p", { class: "lead" }, "What do you need help with?"),
@@ -238,11 +238,13 @@ function topic(d, t) {
     el("p", { class: "foot" }, el("a", { href: `#/send/topic/${t.id}` }, "Ask the Hub or union about this"))];
 }
 
+// level: the Urgent help triage (red / yellow / green). red = danger now; yellow = act soon (time
+// limits, evidence that can disappear). urgent: label on that screen.
 const FLOWS = [
-  { id: "hurt", label: "I'm hurt or in a crash", after: "After a crash or injury" },
-  { id: "deactivated", label: "I've been deactivated or underpaid", after: "I've been deactivated or underpaid" },
-  { id: "theft", label: "My bike was stolen", after: "After a bike theft" },
-  { id: "order", label: "An order or item was stolen", after: "After a stolen order" },
+  { id: "hurt", label: "I'm hurt or in a crash", after: "After a crash or injury", level: "red" },
+  { id: "deactivated", label: "I've been deactivated or underpaid", urgent: "My account was deactivated", after: "I've been deactivated or underpaid", level: "yellow" },
+  { id: "theft", label: "My bike was stolen", after: "After a bike theft", level: "yellow" },
+  { id: "order", label: "An order or item was stolen", after: "After a stolen order", level: "yellow" },
 ];
 const flowById = (id) => FLOWS.find((f) => f.id === id);
 const nodeById = (id) => data.steps.find((s) => s.Id === id);
@@ -251,11 +253,24 @@ const hasNow = (flowId) => data.steps.some((s) => s.Flow === flowId && s.Phase =
 function urgentMenu() {
   return [back(), el("h1", {}, "Urgent help"),
     dryPending() ? dryNote("Pick what you'd tap for real.") : null,
-    call000(),
-    el("p", { class: "note" }, "Police, ambulance or fire. You'll be asked to confirm."),
-    el("p", { class: "lead-sm" }, "Or pick what happened. We keep a log with times as you go."),
-    el("ul", { class: "list" }, ...FLOWS.filter((f) => hasNow(f.id)).map((f) => item(`#/urgent/${f.id}`, f.label)),
-      item("#/after", "Not urgent? After an incident", "Claims, insurance, deactivation, pay"))];
+    el("p", { class: "lead-sm" }, "Pick what happened. We keep a log with times as you go."),
+    triageBand("red", "Danger now", null, [call000(),
+      el("p", { class: "note" }, "Police, ambulance or fire. You'll be asked to confirm."),
+      ...urgentItems("red")]),
+    triageBand("yellow", "Act soon", "Time limits, or evidence that can disappear", urgentItems("yellow")),
+    triageBand("green", "Not urgent", null, [el("ul", { class: "list" },
+      item("#/after", "After an incident", "Claims, insurance, deactivation, pay"))])];
+}
+
+// One band of the Urgent help triage: colour plus words, never colour alone.
+function triageBand(level, title, sub, children) {
+  return el("section", { class: `triage t-${level}`, "aria-label": title },
+    el("h2", {}, el("span", { class: "tdot", "aria-hidden": "true" }), title, sub ? el("small", {}, sub) : null),
+    ...children);
+}
+function urgentItems(level) {
+  const fs = FLOWS.filter((f) => f.level === level && hasNow(f.id));
+  return fs.length ? [el("ul", { class: "list" }, ...fs.map((f) => item(`#/urgent/${f.id}`, f.urgent || f.label)))] : [];
 }
 
 function afterMenu() {
