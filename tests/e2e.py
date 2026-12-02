@@ -357,7 +357,21 @@ async def not_sure_guide(c):
     assert await c.logs() == [], "Not sure guide created a log"
 
 
-SCENARIOS = [home_loads, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def faq_on_topic_and_list(c):
+    # tax page shows common questions with a source; the menu lists them all
+    await c.go("#/tax")
+    await c.pg.click(".faq summary:text-is('Do I need an ABN?')")
+    txt = await c.pg.inner_text("#faq-abn")
+    assert "contractor" in txt and "ATO" in txt and "Checked" in txt, txt
+    await c.pg.tap("#menu-btn")
+    await c.pg.tap(".menu-list >> text=Common questions")
+    await c.pg.wait_for_selector("h1:text-is('Common questions')")
+    assert await c.pg.locator(".faq details").count() >= 6
+    await c.pg.click("#faq-gst summary")
+    assert "$75,000" in await c.pg.inner_text("#faq-gst")
+
+
+SCENARIOS = [home_loads, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 

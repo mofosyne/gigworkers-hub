@@ -1,0 +1,76 @@
+# Common questions, shown on each topic page and on the Common questions
+# screen. Short answers in plain words, each from an official source.
+# General information, not legal or tax advice.
+
+%rec: Faq
+%doc: Topic is the topic page it appears on. Source may repeat when the
+%doc: answer draws on more than one page; the first is the "Read more" link.
+%key: Id
+%mandatory: Id Topic Order Question Answer Source Checked
+%allowed: Id Topic Order Question Answer Source Checked
+%type: Topic enum rights union safety tax health living
+%type: Order int
+%type: Checked date
+
+Id: abn
+Topic: tax
+Order: 1
+Question: Do I need an ABN?
+Answer: Yes, if you deliver as a contractor rather than an employee. Get it
++ before you start: without an ABN, the business paying you can hold back
++ tax at the top rate.
+Source: https://community.ato.gov.au/s/article/a079s0000009GmyAAE
+Source: https://business.gov.au/people/contractors/contractor-responsibilities
+Checked: 2026-12-02
+
+Id: gst
+Topic: tax
+Order: 2
+Question: Do I need to register for GST?
+Answer: For food delivery, only once your GST turnover goes over $75,000 a
++ year (or you expect it to). Then you have 21 days to register. Carrying
++ passengers (rideshare) is different: you need an ABN and GST from your
++ first trip, whatever you earn.
+Source: https://community.ato.gov.au/s/article/a079s0000009GmyAAE
+Source: https://www.ato.gov.au/ridesourcing
+Checked: 2026-12-02
+
+Id: return
+Topic: tax
+Order: 3
+Question: Do I have to lodge a tax return?
+Answer: Yes. If you have an ABN and work as a contractor, you must lodge a
++ tax return however little you earn.
+Source: https://community.ato.gov.au/s/article/a079s0000009GmyAAE
+Checked: 2026-12-02
+
+Id: withheld
+Topic: tax
+Order: 4
+Question: Does the app take tax out of my pay?
+Answer: Often not, so you could get a tax bill when you lodge your return.
++ You can make prepayments to the ATO, for example every 3 months, to
++ spread it out.
+Source: https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/sharing-economy-and-tax/preparing-for-a-potential-tax-bill
+Checked: 2026-12-02
+
+Id: minpay
+Topic: rights
+Order: 1
+Question: Is there a minimum pay rate?
+Answer: Since 17 August 2026, a Fair Work Commission order sets minimum pay
++ for "employee-like" on-demand delivery workers, based on an hourly rate of
++ at least $31.30. The Fair Work Ombudsman's page explains who it covers.
+Source: https://www.fairwork.gov.au/find-help-for/regulated-workers/minimum-standards-for-on-demand-delivery-workers
+Source: https://www.fairwork.gov.au/newsroom/media-releases/2026-media-releases/august-2026/20260817-minimum-standards-for-delivery-drivers-media-release
+Checked: 2026-12-02
+
+Id: deactivated
+Topic: rights
+Order: 2
+Question: Can the app just deactivate me?
+Answer: If it was unfair, you may be able to apply to the Fair Work
++ Commission. Apply within 21 days of being deactivated, if you worked on
++ the app regularly for at least 6 months.
+Source: https://www.fwc.gov.au/job-loss-or-dismissal/unfair-deactivation-or-termination-regulated-workers/unfair-deactivation-0
+Checked: 2026-12-02

@@ -166,9 +166,37 @@ function unsureView(d, id) {
     n.Id !== "start" ? restart : null];
 }
 
+// Common questions (data/faq.rec): tap a question to see the short answer
+// and where it comes from.
+const SOURCE_NAMES = { "community.ato.gov.au": "ATO Community", "ato.gov.au": "ATO", "business.gov.au": "business.gov.au", "fairwork.gov.au": "Fair Work Ombudsman", "fwc.gov.au": "Fair Work Commission" };
+function sourceName(url) {
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  const key = Object.keys(SOURCE_NAMES).find((k) => host === k || host.endsWith(`.${k}`));
+  return key ? SOURCE_NAMES[key] : host;
+}
+function faqList(faqs) {
+  if (!faqs.length) return null;
+  return el("div", { class: "faq" }, ...faqs.sort((a, b) => a.Order - b.Order).map((f) => el("details", { id: `faq-${f.Id}` },
+    el("summary", {}, f.Question),
+    el("p", {}, f.Answer),
+    el("p", { class: "small" }, "Source: ", ...f.Source.flatMap((u, i) => [i ? ", " : "", el("a", { href: u, rel: "noopener" }, sourceName(u))]),
+      `. Checked ${new Date(dayNum(f.Checked) * 864e5).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}.`))));
+}
+function faqView(d) {
+  return [back(), el("h1", {}, "Common questions"),
+    ...TOPICS.filter((t) => d.faqs.some((f) => f.Topic === t.id)).flatMap((t) => [
+      el("h2", {}, el("a", { href: `#/${t.id}` }, t.label)), faqList(d.faqs.filter((f) => f.Topic === t.id))]),
+    el("p", { class: "note" }, "General information, not legal or tax advice."),
+    el("p", { class: "foot" }, "Question not here? ", el("a", { href: "#/send" }, "Ask the Hub"), ".")];
+}
+
 function topic(d, t) {
   const links = d.links.filter((l) => l.Need.includes(t.id));
+  const faqs = d.faqs.filter((f) => f.Topic === t.id);
   return [back(), el("h1", {}, t.label),
+    faqs.length ? el("h2", {}, "Common questions") : null,
+    faqList(faqs),
+    faqs.length ? el("h2", {}, "Where to get help") : null,
     el("ul", { class: "list" }, ...links.map((l) => savable(`link:${l.Id}`, l.Url, l.Title, l.Provider))),
     el("p", { class: "foot" }, el("a", { href: `#/send/topic/${t.id}` }, "Ask the Hub or union about this"))];
 }
@@ -1461,6 +1489,7 @@ function render(d, { keepScroll = false } = {}) {
     : id === "urgent" ? urgentMenu()
     : id === "after" ? afterMenu()
     : id === "review" ? reviewView(d)
+    : id === "faq" ? faqView(d)
     : id === "unsure" || id.startsWith("unsure/") ? unsureView(d, id.slice(7))
     : id === "details" || id === "bike" ? detailsView(d)
     : phase === "urgent" && f && node ? nowScreen(d, f, node)
@@ -1484,7 +1513,7 @@ async function main() {
   drawSavedCount();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
-    const [channels, times, links, toiletList, steps, deadlines, checks, recipients, tips, cases, triage] = await Promise.all([
+    const [channels, times, links, toiletList, steps, deadlines, checks, recipients, tips, cases, triage, faqs] = await Promise.all([
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
       load("urgent.rec", "Step", ["Checks", "Ready"]), load("urgent.rec", "Deadline"), load("urgent.rec", "Check"),
@@ -1492,8 +1521,9 @@ async function main() {
       load("bike.rec", "Tip"),
       load("cases.rec", "Case"),
       load("triage.rec", "Triage"),
+      load("faq.rec", "Faq", ["Source"]),
     ]);
-    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients, tips, cases, triage };
+    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients, tips, cases, triage, faqs };
     data = d;
     addEventListener("hashchange", () => { closeMenu(); render(d); });
     // ⋯ menu: the button toggles it; tapping a link or anywhere else closes it.

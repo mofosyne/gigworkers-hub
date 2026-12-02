@@ -34,6 +34,8 @@ to a rider standing next to their bike.
       "Prepared" when generated and "Sent" when the rider confirms (prompt on Send, or "I've sent this" in
       the log); sent ticks e.g. "Contacted the union".
 - [x] **My details** on home: Me (name, contact, language, platform) and My bike; fills Send and theft reports.
+- [x] **Common questions:** short sourced answers (ATO, Fair Work) on topic pages and in the ⋯ menu: ABN,
+      GST, tax return, tax not withheld, minimum pay, deactivation. More to add with the Hub.
 - [x] **"Not sure?" on home:** yes/no/not sure questions (data/triage.rec) that point to Urgent help, After
       an incident, a topic, or Ask the Hub. Danger or "not sure" about danger goes to Urgent help.
 - [x] **Keep a copy off your phone:** print card or save as PDF, send to myself, Victoria Police's paper
