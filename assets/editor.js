@@ -392,11 +392,26 @@ export function editorView(app) {
         const chip = el("button", { type: "button", class: `ed-jump j-${k}`, title: `${LINK_LABEL[k]} → ${n[k]}`,
           style: `left:${BOX.w + 14}px;top:${portY(n, k) - 11}px` }, `→ ${n[k]}`);
         chip.addEventListener("pointerdown", (e) => e.stopPropagation());
+        // Hover: light up where it goes, with a dashed line to it.
+        chip.addEventListener("mouseenter", () => {
+          hl([n[k]], [chip]);
+          const a = pos[n.Id], b = pos[n[k]];
+          temp.setAttribute("d", curve(a.x + BOX.w + 14 + chip.offsetWidth, a.y + portY(n, k), b.x, b.y + BOX.h / 2));
+          temp.classList.add("hover");
+        });
+        chip.addEventListener("mouseleave", unhl);
         chip.addEventListener("click", (e) => { e.stopPropagation(); goTo(n[k]); });
         box.append(chip);
       }
       const ins = jumpsInto.get(n.Id);
-      if (ins.length) box.append(el("span", { class: "ed-in", title: `Jumps here from: ${ins.map((x) => `${x.from} (${LINK_LABEL[x.k]})`).join(", ")}` }, `↩ ${ins.length}`));
+      if (ins.length) {
+        const badge = el("span", { class: "ed-in", title: `Jumps here from: ${ins.map((x) => `${x.from} (${LINK_LABEL[x.k]})`).join(", ")}` }, `↩ ${ins.length}`);
+        // Hover the badge: light up every box and chip that jumps here.
+        badge.addEventListener("mouseenter", () => hl(ins.map((x) => x.from),
+          [...canvas.querySelectorAll(".ed-jump")].filter((c) => ins.some((x) => c.closest(".ed-box")?.dataset.id === x.from && c.title.endsWith(`→ ${n.Id}`)))));
+        badge.addEventListener("mouseleave", unhl);
+        box.append(badge);
+      }
       if (spine.includes(n.Id)) box.classList.add("main");
       // Ports: drag onto another box to link.
       for (const k of linksOf(n)) {
@@ -412,11 +427,21 @@ export function editorView(app) {
       canvas.append(box);
     }
 
+    function hl(boxIds, chips = []) {
+      unhl();
+      for (const id of boxIds) canvas.querySelector(`.ed-box[data-id="${CSS.escape(id)}"]`)?.classList.add("hl");
+      chips.forEach((c) => c.classList.add("hl"));
+    }
+    function unhl() {
+      canvas.querySelectorAll(".hl").forEach((x) => x.classList.remove("hl"));
+      if (temp.classList.contains("hover")) { temp.setAttribute("d", ""); temp.classList.remove("hover"); }
+    }
+
     function goTo(id) {
       selected = id;
       draw();
       const b = root.querySelector(`.ed-box[data-id="${CSS.escape(id)}"]`);
-      if (b) b.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      if (b) { b.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" }); b.classList.add("glow"); setTimeout(() => b.classList.remove("glow"), 2100); }
     }
 
     // Move a box, or a whole stream by its frame. Positions are per unit.

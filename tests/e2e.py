@@ -547,8 +547,15 @@ async def editor_drag_link_edit_undo(c):
     assert await c.pg.locator(".ed-box.main[data-id='nq-deact']").count() == 1
     assert await c.pg.locator(".ed-jump:text-is('→ deact-jobwatch')").count() >= 2
     assert "↩ 3" in await c.pg.inner_text(".ed-box[data-id='deact-jobwatch'] .ed-in")
+    # hovering a chip lights up its target; hovering the badge lights up the sources
+    await c.pg.locator(".ed-jump:text-is('→ deact-jobwatch')").first.hover()
+    assert await c.pg.locator(".ed-box.hl[data-id='deact-jobwatch']").count() == 1, "hover didn't highlight target"
+    await c.pg.locator(".ed-box[data-id='deact-jobwatch'] .ed-in").hover()
+    assert await c.pg.locator(".ed-box.hl").count() >= 2 and await c.pg.locator(".ed-jump.hl").count() >= 1, "badge hover didn't highlight sources"
+    await c.pg.mouse.move(5, 5)
     await c.pg.locator(".ed-jump:text-is('→ deact-jobwatch')").first.click()
     await c.pg.wait_for_selector(".ed-panel h2:text-is('Free work-rights help in Victoria (JobWatch)')")
+    assert await c.pg.locator(".ed-box.glow[data-id='deact-jobwatch']").count() == 1, "clicked jump target should glow"
     assert "Comes from" in await c.pg.inner_text(".ed-panel")
     await c.pg.select_option(".ed-pick", "hurt-now")
     await c.pg.wait_for_selector(".ed-box[data-id='q-danger']")
