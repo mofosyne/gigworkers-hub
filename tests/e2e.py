@@ -451,7 +451,21 @@ async def ux_review_layout(c):
     assert await c.pg.locator("main a.item.out").count() >= 3, "outside links not marked"
 
 
-SCENARIOS = [home_loads, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def review_downloads_every_recfile(c):
+    # review page offers every data/*.rec for download, and the files are served
+    import glob
+    await c.go("#/review")
+    await c.pg.wait_for_selector(".rfiles a[download]")
+    offered = sorted(await c.pg.eval_on_selector_all(".rfiles a[download]", "as => as.map(a => a.getAttribute('download'))"))
+    on_disk = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "data", "*.rec")))
+    assert offered == on_disk, f"review downloads {offered} != data files {on_disk}"
+    async with c.pg.expect_download() as dl:
+        await c.pg.click(".rfiles a[download='faq.rec']")
+    path = await (await dl.value).path()
+    assert "%rec: Faq" in open(path, encoding="utf-8").read()
+
+
+SCENARIOS = [home_loads, review_downloads_every_recfile, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 
@@ -465,7 +479,7 @@ async def main():
             launch["executable_path"] = os.environ["CHROME_PATH"]
         browser = await p.chromium.launch(**launch)
         for scenario in SCENARIOS:
-            ctx = await browser.new_context(viewport={"width": 390, "height": 844}, locale="en-AU", has_touch=True, is_mobile=True,
+            ctx = await browser.new_context(viewport={"width": 390, "height": 844}, locale="en-AU", accept_downloads=True, has_touch=True, is_mobile=True,
                                             timezone_id="Australia/Melbourne",
                                             permissions=["geolocation", "clipboard-read", "clipboard-write"],
                                             geolocation={"latitude": -37.8136, "longitude": 144.9631})

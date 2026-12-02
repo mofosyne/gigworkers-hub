@@ -1397,6 +1397,37 @@ function bikeReportBlock(log) {
 // its line in data/urgent.rec, so reviewers can find it. Not linked from
 // home; reached from About. ----
 const REPO_FILE = "https://github.com/mofosyne/gigworkers-hub/blob/main/";
+const REPO_EDIT = "https://github.com/mofosyne/gigworkers-hub/edit/main/";
+
+// Every data file, for reviewers to download and edit (plain text recfiles).
+const DATA_FILES = [
+  ["urgent.rec", "Urgent and after-incident flows: steps, checklist items, deadlines"],
+  ["triage.rec", "Home \"Not sure?\" questions"],
+  ["faq.rec", "Common questions and answers"],
+  ["recipients.rec", "Who messages can go to (Hub, TWU, TAC, Fair Work)"],
+  ["links.rec", "Topic page links"],
+  ["cases.rec", "Real cases shown on the after pages"],
+  ["bike.rec", "My bike tips"],
+  ["hub.rec", "Hub contact channels and busy times"],
+  ["toilets.rec", "Toilets near me"],
+  ["map.rec", "Community map data"],
+  ["facilities.rec", "Universities, TAFEs and study spaces"],
+];
+
+function dataFilesSection() {
+  return el("section", { class: "rfiles" },
+    el("h2", {}, "Data files"),
+    el("p", {}, "Everything the app shows comes from these plain text files (GNU recfiles). Download one, edit it in any ",
+      "text editor, and send it back to the Hub, or edit it on GitHub if you have access."),
+    el("ul", { class: "list" }, ...DATA_FILES.map(([f, what]) => el("li", { class: "rfile" },
+      el("div", {}, el("code", {}, f), el("span", {}, what)),
+      el("div", { class: "acts" },
+        el("a", { href: `data/${f}`, download: f, class: "act" }, "Download"),
+        el("a", { href: `${REPO_EDIT}data/${f}`, rel: "noopener", class: "act" }, "Edit on GitHub ↗"))))),
+    el("p", { class: "note" }, "How the files work: ", el("a", { href: `${REPO_FILE}data/README.md`, rel: "noopener" }, "data/README.md"),
+      ". Check edits with ", el("code", {}, "node tools/validate.mjs"), " and ", el("code", {}, "node tools/check-flows.mjs"),
+      "; GitHub runs both on every change."));
+}
 
 async function lineMap(file) {
   try {
@@ -1462,6 +1493,8 @@ function reviewView(d) {
   });
   return [back(), el("h1", {}, "Review: flows and data"),
     el("p", { class: "lead-sm" }, "Every node with its Id and where it lives in the data. Tap a location to open that line on GitHub."),
+    dataFilesSection(),
+    el("h2", {}, "Flows"),
     box];
 }
 

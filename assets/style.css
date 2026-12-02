@@ -381,3 +381,8 @@ a.item.out strong::after { content: " ↗"; }
 .empty p { margin: .5rem 0; }
 .tiles { margin-bottom: 1.25rem; }
 .install summary { text-decoration: underline; }
+
+/* Review: data files */
+.rfile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.rfile span { display: block; color: var(--muted); font-size: .95rem; }
+.rfile .acts { margin: 0; }

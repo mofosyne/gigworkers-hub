@@ -57,6 +57,7 @@ URL hash ──> render() picks a screen ──> screen function builds DOM from
 | `#/after`, `#/after/<flow>`, `#/after/<flow>/<item>` | After menu, tree, item screen |
 | `#/log`, `#/log/<id>` | Logbook, one log |
 | `#/send`, `#/send/log/<id>`, `#/send/topic/<id>`, `#/send/item/<flow>/<item>[/<log>]` | Send screen |
+| `#/review` | Reviewer page: every data file to download or edit on GitHub, then every flow node with its Id and file:line |
 | `#/dryrun` | Menu entry: arms a dry run and returns home (Urgent help glows) |
 | `#/faq` | Common questions (data/faq.rec), also shown at the top of each topic page |
 | `#/unsure`, `#/unsure/<id>` | Home "Not sure?" guide (data/triage.rec); nothing is logged |
