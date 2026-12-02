@@ -97,6 +97,12 @@ asks for location in most category flows (`src/constants/personalisation-pages/L
 - **Hub-specific content** (Andrew's point): how to reach the Hub network (WhatsApp group, contact
   form, mailing list), near the top. No physical address — the Hub space closed in July 2025.
 
+## Docs
+
+- [Philosophy](docs/philosophy.md): who it's for and the rules we hold to.
+- [Architecture](docs/architecture.md): files, data, routes, storage, offline.
+- [Roadmap](docs/roadmap.md): stages, open questions for the Hub, observations.
+
 ## Licence
 
 TBD.

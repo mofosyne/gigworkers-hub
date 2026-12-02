@@ -1,0 +1,77 @@
+# Roadmap
+
+Stages rather than dates: each stage ends when its checklist is done. Ordered within a stage by value
+to a rider standing next to their bike.
+
+## Stage 1: Concept (done, Dec 2026)
+
+- [x] Home in the Ask Izzy style, matched to gigworkers.org.au, with the Hub's logo; day/night toggle.
+- [x] Topic screens from the Hub's own For Riders list; toilets near me; busy times.
+- [x] **Urgent** (at the scene): one question per screen; 000 behind an in-page confirmation; swap
+      details with quick-capture; report to police (Assistance Line, station finder, TIS interpreter).
+- [x] **After**: tick list in a tree (claims, insurance, help; deactivation, pay), progress count.
+- [x] **Logbook**: starts automatically, timestamps, checklist, location, share; carries from urgent
+      into after; resume banner; close/reopen; Fair Work Commission 21-day countdown.
+- [x] **Dry run**: practise everything; calls never dial.
+- [x] **Send**: structured message to the Hub (contact form) or TWU Vic/Tas (email), or any app; sends
+      are logged.
+- [x] **Saved list**, offline, installable with an install prompt.
+- [x] Data in recfiles with sources; CI validation; GitHub Pages deploy.
+
+## Stage 2: Pilot with the Hub
+
+Needs answers from the Hub (questions below).
+
+- [ ] Hub reviews the urgent and after steps; add any contacts they trust.
+- [ ] **Chinese** (Simplified, then Traditional) for tiles and both flows: `data/strings.rec` with
+      English fallback, reviewed by a native speaker. Confirm languages with a WhatsApp poll.
+- [ ] Hub intake address, if they have one, so the Hub option opens the email app like TWU's does.
+- [ ] **Short-URL redirect** under the Hub's control; test-print QR tags (day, night, through the clear
+      label).
+- [ ] Commit the end-to-end tests (Playwright, phone size) and run them in CI.
+- [ ] A handful of riders try it, including a dry run; fix what confuses them.
+
+## Stage 3: Launch
+
+- [ ] **Your platform** screen: support, safety reporting and insurance per app (Uber Eats, DoorDash,
+      Menulog, HungryPanda, Fantuan), from each platform's own pages.
+- [ ] **Recheck routine**: anything with `Checked:` older than 3 months. Watch the Fair Work Commission
+      fee (changes 1 July), minimum pay (Annual Wage Review), further minimum standards orders.
+- [ ] "Did this help?" link on each screen, opening a prefilled GitHub issue.
+- [ ] Choose a licence.
+
+## Later
+
+- [ ] More "near me": drinking fountains (City of Melbourne open data); rest spots from worker reports
+      (`map.rec`, `Confidence: high` only); a small map view (list stays primary).
+- [ ] Logbook photos (on the phone, IndexedDB) and export as PDF.
+- [ ] More deadlines, only where an official source states one (the TAC page we checked doesn't).
+- [ ] More languages, per the Hub's poll.
+
+## Questions for Andrew (copy-paste)
+
+1. **Languages.** Which 2–3 languages besides English would riders most use? Could we run a quick poll in
+   the WhatsApp group? (Signs point to Chinese first.)
+2. **Short URL for the tags.** Would the Hub host a redirect on gigworkers.org.au (e.g. a short path) that
+   points to this page? Printed QR tags can't be changed, but a redirect can.
+3. **Top of the page.** Is "Urgent help, Logbook, After an incident, then topics" the right order, or is
+   there something more Hub-specific you'd put first?
+4. **Check the steps.** Could someone at the Hub check the urgent and after steps? Are there crisis,
+   legal or insurance contacts the Hub already trusts?
+5. **An intake address.** Is there an email (or a form endpoint you're happy for us to post to) where
+   riders' messages and logs should go?
+6. **Menulog and HungryPanda.** Do riders know what injury cover those apps have now? We couldn't find an
+   official page yet.
+
+## Observations
+
+- **Name clash.** The TWU's sign-up page (fooddelivery.twu.com.au) is headed "Join the Gig Workers' Hub".
+  It is not connected to gigworkers.org.au; the page labels it "TWU, separate from gigworkers.org.au".
+- **Gig Insider** (giginsider.com.au) is a friend of the Hub. Its About page says it carries
+  demonstration articles, so it's listed but not used as a source of facts.
+- **Ask Izzy** is losing about $2m a year of federal funding (per the Help Ask Izzy campaign).
+- **The physical Hub closed in July 2025**; the riders network continues online. No street address, no
+  published email or phone.
+- **Police Assistance Line** isn't for emergencies or crashes where someone was injured (per Victoria
+  Police); injury crashes without police attending must be reported at a police station.
+- gigworkers.org.au disables pinch-zoom (`user-scalable=no`); this page deliberately doesn't.

@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-Read `README.md` first — it holds the concept, the Ask Izzy notes, and the project rules.
+Read `README.md` first, then `docs/philosophy.md` (the rules), `docs/architecture.md` (how it fits
+together) and `docs/roadmap.md` (what's next, open questions).
 
 ## Working rules
 
@@ -17,3 +18,6 @@ Read `README.md` first — it holds the concept, the Ask Izzy notes, and the pro
 - Don't assume the physical carrier (tag, lanyard, sticker).
 - Mobile first: users arrive by phone camera scan, often outdoors, possibly on a bike.
 - Australian English and Australian services.
+- Bump `VERSION` in `sw.js` whenever files change; add new files to its list.
+- New urgent steps: run `node tools/check-flows.mjs`; every action/item needs `Source:` and `Checked:`.
+- Test at phone size and fail on any console or page error.
