@@ -11,7 +11,10 @@ const LINK_FIELDS = ["Yes", "No", "Unsure", "Next"];
 const LINK_LABEL = { Yes: "Yes", No: "No", Unsure: "Not sure", Next: "Next" };
 const PORT = { Yes: "Y", No: "N", Unsure: "?", Next: "→" };
 const MULTI = { "urgent.rec": ["Checks", "Ready"], "triage.rec": [] };
-const BOX = { w: 232, h: 104, gx: 156, gy: 30, pad: 24 }; // wide gaps leave room for jump chips
+const BOX = { w: 232, h: 104, gx: 216, gy: 30, pad: 24 };
+// Each gap has a chip lane (jump chips, at their own handle's row) and then a
+// bend lane, where drawn arrows change height. Arrows never cross the chips.
+const CHIP_LANE = 160;
 
 // ---- Recfile text edits: find a record's block of lines and rewrite it ----
 
@@ -307,9 +310,13 @@ export function editorView(app) {
     const ns = "http://www.w3.org/2000/svg";
     const mk = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
     const svg = mk("svg", { class: "ed-edges", width: W, height: H });
-    const marker = mk("marker", { id: "ed-arr", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
-    marker.append(mk("path", { d: "M0,0 L10,5 L0,10 z", class: "smap-head" }));
-    const defs = mk("defs", {}); defs.append(marker); svg.append(defs);
+    const defs = mk("defs", {});
+    for (const k of ["", ...LINK_FIELDS]) {
+      const marker = mk("marker", { id: `ed-arr${k}`, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
+      marker.append(mk("path", { d: "M0,0 L10,5 L0,10 z", class: `smap-head h-${k || "none"}` }));
+      defs.append(marker);
+    }
+    svg.append(defs);
     const portY = (n, k) => { const ls = linksOf(n); return 16 + ls.indexOf(k) * ((BOX.h - 24) / Math.max(1, ls.length - 1 || 1)); };
     const curve = (x1, y1, x2, y2) => {
       const mx = (x1 + x2) / 2;
@@ -319,11 +326,18 @@ export function editorView(app) {
     // curve. Back or same column: through the gaps (right, along the row gap
     // below both boxes, then into the target from its left), not under boxes.
     const route = (a, y1, b) => {
-      const x1 = a.x + BOX.w, x2 = b.x, y2 = b.y + BOX.h / 2;
+      const x1 = a.x + BOX.w, x2 = b.x;
       const gap = x2 - x1;
-      // Next column over: a plain curve.
-      if (gap >= BOX.gx / 2 && gap <= BOX.gx * 1.5) return curve(x1, y1, x2, y2);
-      const r = 10, out = x1 + BOX.gx / 2, inn = x2 - BOX.gx / 2;
+      // Next column over: straight along the handle's row through the chip
+      // lane, then bend into the target (level with the handle if that's
+      // within the target's height).
+      if (gap >= BOX.gx / 2 && gap <= BOX.gx * 1.5) {
+        const y2 = Math.min(b.y + BOX.h - 12, Math.max(b.y + 12, y1));
+        const bend = Math.min(x1 + CHIP_LANE, x2 - 30);
+        return y2 === y1 ? `M${x1},${y1} H${x2}` : `M${x1},${y1} H${bend} C${(bend + x2) / 2},${y1} ${(bend + x2) / 2},${y2} ${x2},${y2}`;
+      }
+      const y2 = b.y + BOX.h / 2;
+      const r = 10, out = x1 + Math.min(CHIP_LANE + 20, BOX.gx - 24), inn = x2 - 24;
       // Skipping columns: along the row gap just above the target. Going back:
       // along the row gap below both boxes.
       const lane = gap > 0 ? (b.ut ?? b.y) - BOX.gy / 2 : Math.max(a.ub ?? a.y + BOX.h, b.ub ?? b.y + BOX.h) + BOX.gy / 2;
@@ -353,18 +367,20 @@ export function editorView(app) {
     for (const n of nodes) for (const k of linksOf(n)) if (n[k] && pos[n[k]] && isJump(n, k)) jumpsInto.get(n[k]).push({ from: n.Id, k });
     const drawEdges = () => {
       svg.querySelectorAll(".smap-edge, .smap-label").forEach((e) => e.remove());
+      const keep = svg.querySelector(".ed-temp"); // stays on top
       for (const n of nodes) {
         const a = pos[n.Id];
         for (const k of linksOf(n)) {
           const b = n[k] && pos[n[k]];
           if (!b || isJump(n, k) || inStream(n, k)) continue;
           const main = spineNext.get(n.Id) === n[k];
-          svg.append(mk("path", { d: route(a, a.y + portY(n, k), b), class: `smap-edge e-${k}${main ? " e-main" : ""}`, "marker-end": "url(#ed-arr)" }));
+          svg.insertBefore(mk("path", { d: route(a, a.y + portY(n, k), b), class: `smap-edge e-${k}${main ? " e-main" : ""}`,
+            "data-from": n.Id, "data-k": k, "marker-end": `url(#ed-arr${k})` }), keep);
         }
         if (n.Kind === "item" && n.Parent && pos[n.Parent]) {
           // "belongs to" line from the item to its group (no arrowhead)
           const g = pos[n.Parent];
-          svg.append(mk("path", { d: route(a, a.y + BOX.h / 2, g), class: "smap-edge e-Item" }));
+          svg.insertBefore(mk("path", { d: route(a, a.y + BOX.h / 2, g), class: "smap-edge e-Item", "data-from": n.Id }), keep);
         }
       }
     };
@@ -374,9 +390,9 @@ export function editorView(app) {
     const canvas = el("div", { class: "ed-canvas", style: `width:${W}px;height:${H}px` }, svg);
     for (const st of streams) {
       const u = upos[st[0]];
-      const frame = el("div", { class: "ed-stream", "data-head": st[0], title: "Drag the frame to move the stream; drag a step to reorder",
+      const frame = el("div", { class: "ed-stream", "data-head": st[0], title: `Stream: ${st.join(" → ")}. Drag the frame to move it; drag a step to reorder.`,
         style: `left:${u.x}px;top:${u.y}px;width:${BOX.w + FR * 2}px;height:${unitH(st[0])}px` },
-        el("span", { class: "ed-stream-label" }, `${st[0]} → ${st[st.length - 1]} · ${st.length} steps`),
+        el("span", { class: "ed-stream-label" }, `stream · ${st.length} steps`),
         ...st.slice(1).map((_, i) => el("span", { class: "ed-stream-arrow", style: `top:${LBL + (i + 1) * (BOX.h + SG) - SG + 2}px` }, "↓")));
       frame.addEventListener("pointerdown", (e) => { if (e.target === frame || e.target.closest(".ed-stream-label")) startMove(e, byId.get(st[0]), frame); });
       canvas.append(frame);
@@ -417,6 +433,8 @@ export function editorView(app) {
       for (const k of linksOf(n)) {
         const port = el("span", { class: `ed-port p-${k}${n[k] ? " set" : ""}`, title: `${LINK_LABEL[k]}: drag to a box`, style: `top:${portY(n, k) - 9}px` }, PORT[k]);
         port.addEventListener("pointerdown", (e) => startLink(e, n, k));
+        port.addEventListener("mouseenter", () => lightLinks(n, [k]));
+        port.addEventListener("mouseleave", unhl);
         box.append(port);
       }
       box.addEventListener("pointerdown", (e) => {
@@ -424,9 +442,17 @@ export function editorView(app) {
         if (streamOf.has(n.Id)) startReorder(e, n, box); else startMove(e, n, box);
       });
       box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { selected = n.Id; draw(); } });
+      box.addEventListener("mouseenter", (e) => { if (!e.buttons) lightLinks(n, linksOf(n)); });
+      box.addEventListener("mouseleave", unhl);
       canvas.append(box);
     }
 
+    // Light up a box's outgoing links (arrows or chips) and where they go.
+    function lightLinks(n, ks) {
+      const targets = ks.map((k) => n[k]).filter(Boolean);
+      hl(targets, [...canvas.querySelectorAll(`.ed-box[data-id="${CSS.escape(n.Id)}"] .ed-jump`)].filter((c) => ks.some((k) => c.classList.contains(`j-${k}`))));
+      for (const k of ks) svg.querySelector(`.smap-edge[data-from="${CSS.escape(n.Id)}"][data-k="${k}"]`)?.classList.add("hl");
+    }
     function hl(boxIds, chips = []) {
       unhl();
       for (const id of boxIds) canvas.querySelector(`.ed-box[data-id="${CSS.escape(id)}"]`)?.classList.add("hl");
@@ -434,6 +460,7 @@ export function editorView(app) {
     }
     function unhl() {
       canvas.querySelectorAll(".hl").forEach((x) => x.classList.remove("hl"));
+      svg.querySelectorAll(".hl").forEach((x) => x.classList.remove("hl"));
       if (temp.classList.contains("hover")) { temp.setAttribute("d", ""); temp.classList.remove("hover"); }
     }
 

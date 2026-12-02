@@ -571,7 +571,7 @@ async def editor_drag_link_edit_undo(c):
     port = await c.pg.locator(".ed-box[data-id='q-danger'] .ed-port.p-Yes").bounding_box()
     target = await c.pg.locator(".ed-box[data-id='q-vehicle']").bounding_box()
     await c.pg.mouse.move(port["x"] + 10, port["y"] + 10); await c.pg.mouse.down()
-    await c.pg.mouse.move(target["x"] + 80, target["y"] + 40, steps=8); await c.pg.mouse.up()
+    await c.pg.mouse.move(target["x"] + 20, target["y"] + 40, steps=8); await c.pg.mouse.up()
     text = await imported()
     rec = text[text.index("Id: q-danger"):].split("\n\n")[0]
     assert "Yes: q-vehicle" in rec, rec
@@ -643,6 +643,13 @@ async def editor_arrows_never_under_boxes(c):
               if (boxes.some(r=>x>r.left+4&&x<r.right-4&&y>r.top+4&&y<r.bottom-4)) { out.push(p.getAttribute('class')); break; } } }
           return out; }""")
         assert not bad, f"{key}: arrows under boxes {bad}"
+        crossed = await c.pg.evaluate("""() => { const chips=[...document.querySelectorAll('.ed-jump')].map(b=>b.getBoundingClientRect());
+          const svg=document.querySelector('.ed-edges'); const sr=svg.getBoundingClientRect(); const out=[];
+          for (const p of svg.querySelectorAll('.smap-edge')) { const L=p.getTotalLength();
+            for (let d=4; d<L-4; d+=4) { const pt=p.getPointAtLength(d), x=pt.x+sr.left, y=pt.y+sr.top;
+              if (chips.some(r=>x>r.left+1&&x<r.right-1&&y>r.top+1&&y<r.bottom-1)) { out.push(p.dataset.from + ' ' + (p.dataset.k||'')); break; } } }
+          return out; }""")
+        assert not crossed, f"{key}: arrows run through jump chips {crossed}"
     await c.pg.set_viewport_size({"width": 390, "height": 844})
 
 

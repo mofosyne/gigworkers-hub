@@ -535,3 +535,10 @@ body[data-route="edit"] .bar-in { max-width: none; }
 /* Clicking a jump: the box it goes to glows for a moment */
 @keyframes ed-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } 30%, 70% { box-shadow: 0 0 0 8px rgba(245,158,11,.55); } }
 .ed-box.glow { animation: ed-glow 1s ease-in-out 2; }
+
+/* Editor: arrows coloured by answer, with matching heads; hover lights one up */
+.smap-head.h-Yes { fill: #15803d; } .smap-head.h-No { fill: #b91c1c; } .smap-head.h-Next, .smap-head.h-Unsure { fill: var(--muted); }
+.ed-edges .smap-edge.e-Next { stroke: var(--muted); }
+.ed-edges .smap-edge.hl { stroke-width: 4; filter: drop-shadow(0 0 4px #f59e0b); }
+.ed-edges .smap-edge.e-Yes.hl { stroke: #22c55e; } .ed-edges .smap-edge.e-No.hl { stroke: #ef4444; }
+.ed-edges .smap-edge.e-Next.hl, .ed-edges .smap-edge.e-Unsure.hl { stroke: #f59e0b; }
