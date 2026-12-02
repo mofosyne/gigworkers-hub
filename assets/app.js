@@ -117,6 +117,7 @@ function home(d) {
       el("span", {}, `${dl.rule.Title} by ${fmtDay(dl.due)}. Open your log.`))),
     el("a", { href: "#/urgent", class: "urgent" }, icon("urgent"),
       el("span", {}, "Urgent help", el("small", {}, "Hurt, crashed, deactivated or underpaid"))),
+    logbookCard(),
     el("p", { class: "lead" }, "What do you need help with?"),
     el("nav", { class: "tiles", "aria-label": "Topics" },
       ...TOPICS.map((t) => el("a", { href: `#/${t.id}`, class: "tile" }, icon(t.id), t.label))),
@@ -149,14 +150,14 @@ function urgentMenu() {
 function runBar(log) {
   const n = log.entries.length;
   const open = el("a", { href: `#/log/${log.id}`, class: "act" }, "Open log");
-  const end = el("button", { type: "button", class: "act" }, log.practice ? "End practice" : "Stop");
+  const end = el("button", { type: "button", class: "act" }, log.practice ? "End dry run" : "Stop");
   end.addEventListener("click", () => {
     if (log.practice) { setActive(null); deleteLog(log.id, location.hash); }
     else { setActive(null); render(data, { keepScroll: true }); toast("Log saved in your Logbook"); }
   });
   return el("div", { class: `runbar${log.practice ? " practice" : ""}`, role: "status" },
     el("span", { class: "dot", "aria-hidden": "true" }),
-    el("span", { class: "runtext" }, log.practice ? `Practice · ${n}` : `Logging · ${n}`),
+    el("span", { class: "runtext" }, log.practice ? `Dry run · ${n}` : `Logging · ${n}`),
     open, end);
 }
 
@@ -178,7 +179,7 @@ function urgentFlow(d, f) {
     location.hash = `#/urgent/${f.id}/${s.Id}`;
   };
 
-  const practice = el("button", { type: "button", class: "linkish" }, "Not now? Do a practice run");
+  const practice = el("button", { type: "button", class: "linkish" }, "Not now? Do a dry run");
   practice.addEventListener("click", () => { createLog(f.id, true); render(data, { keepScroll: true }); });
 
   return [el("a", { href: "#/urgent", class: "back" }, "‹ Back"),
@@ -207,7 +208,7 @@ function urgentStep(d, f, s) {
     const check = d.checks.find((c) => c.Id === s.LogCheck);
     if (log.practice) {
       ev && ev.preventDefault();
-      toast(`Practice: this would ${(s.PhoneLabel || "call").toLowerCase()}. Ticked ✓`);
+      toast(`Dry run: this would ${(s.PhoneLabel || "call").toLowerCase()}. Ticked ✓`);
     } else {
       toast(`Logged: ${check ? check.Text : s.PhoneLabel}`);
     }
@@ -423,7 +424,7 @@ function startLog(flow, practice = false, open = false) {
 function createLog(flow, practice = false) {
   const now = new Date().toISOString();
   const log = { id: String(Date.now()), flow, started: now, from: localDate(new Date()), practice,
-    entries: [{ t: now, text: practice ? "Practice started" : "Log started" }] };
+    entries: [{ t: now, text: practice ? "Dry run started" : "Log started" }] };
   saveLogs([log, ...getLogs()]);
   if (!practice) keepStorage();
   setActive(log.id);
@@ -484,10 +485,26 @@ const flowLabel = (f) => (FLOWS.find((x) => x.id === f) || {}).label || "Log";
 
 function logAsText(log) {
   const rule = data.deadlines.find((x) => x.Flow === log.flow);
-  return [`${log.practice ? "PRACTICE ONLY, NOT A REAL RECORD. " : ""}${flowLabel(log.flow)} — log`,
+  return [`${log.practice ? "DRY RUN ONLY, NOT A REAL RECORD. " : ""}${flowLabel(log.flow)} — log`,
     ...(rule && log.from ? [`${rule.From}: ${fmtDay(log.from)}`] : []), ...log.entries.map((e) =>
     `${fmtTime(e.t)}: ${e.text}${e.lat ? ` (location ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)} ${mapHref(e)})` : ""}`),
   ].join("\n");
+}
+
+// Home card: open the latest log (or the Logbook), or start a dry run.
+function logbookCard() {
+  const logs = getLogs();
+  const latest = logs.find((l) => !l.practice);
+  const open = el("a", { href: latest ? `#/log/${latest.id}` : "#/log", class: "act" }, icon("log"),
+    latest ? "Open log" : "Open logbook");
+  const dry = el("button", { type: "button", class: "act" }, "Dry run");
+  dry.addEventListener("click", () => { createLog("hurt", true); location.hash = "#/urgent/hurt"; });
+  return el("section", { class: "logcard", "aria-label": "Logbook" },
+    el("strong", {}, "Logbook"),
+    el("span", {}, latest
+      ? `Last log: ${flowLabel(latest.flow)}, ${fmtTime(latest.started)} · ${latest.entries.length} entries`
+      : "Keep a record with times if something happens. Try a dry run first: calls won't dial."),
+    el("div", { class: "acts" }, open, dry));
 }
 
 function logList() {
@@ -499,10 +516,10 @@ function logList() {
       b.addEventListener("click", () => startLog(f.id, false, true));
       return b;
     })),
-    (() => { const p = el("button", { type: "button", class: "linkish" }, "Do a practice run");
+    (() => { const p = el("button", { type: "button", class: "linkish" }, "Do a dry run");
       p.addEventListener("click", () => startLog("hurt", true, true)); return p; })(),
     logs.length ? el("ul", { class: "list", style: "margin-top:1rem" }, ...logs.map((l) =>
-      item(`#/log/${l.id}`, `${l.practice ? "Practice: " : ""}${flowLabel(l.flow)}`, [fmtTime(l.started), `${l.entries.length} entries`,
+      item(`#/log/${l.id}`, `${l.practice ? "Dry run: " : ""}${flowLabel(l.flow)}`, [fmtTime(l.started), `${l.entries.length} entries`,
         (() => { const dl = deadlineFor(l); return dl ? (dl.left < 0 ? "time limit passed" : `${dl.left} days left`) : null; })()]
         .filter(Boolean).join(" · ")))) : null];
 }
@@ -575,19 +592,19 @@ function logView(log) {
 
   let practiceBar = null;
   if (log.practice) {
-    const end = el("button", { type: "button", class: "act" }, "End practice and delete");
+    const end = el("button", { type: "button", class: "act" }, "End dry run and delete");
     end.addEventListener("click", () => { setActive(null); deleteLog(log.id); });
     const real = el("button", { type: "button", class: "act" }, "Start a real log");
     real.addEventListener("click", () => { saveLogs(getLogs().filter((l) => l.id !== log.id)); startLog(log.flow, false, true); });
     practiceBar = el("div", { class: "practice" },
-      el("strong", {}, "Practice run"),
-      el("span", {}, "Try the buttons. Nothing here is a real record, and it won't set reminders."),
+      el("strong", {}, "Dry run"),
+      el("span", {}, "Try the buttons. Calls won't dial, nothing here is a real record, and it won't set reminders."),
       el("div", { class: "acts" }, end, real));
   }
 
   return [el("a", { href: "#/log", class: "back" }, "‹ Logbook"),
     practiceBar,
-    el("h1", {}, `${log.practice ? "Practice: " : ""}${flowLabel(log.flow)}`),
+    el("h1", {}, `${log.practice ? "Dry run: " : ""}${flowLabel(log.flow)}`),
     deadlineCard(log), fromField,
     ...checklist,
     el("h2", {}, "Add a note"),
@@ -679,7 +696,7 @@ function baseSubject(ctx) {
     const dl = deadlineFor(ctx.log);
     const kind = ctx.log.flow === "hurt" ? "Urgent – hurt or crash" : "Deactivated or underpaid";
     const due = dl && dl.left >= 0 ? ` – ${dl.left} days left` : "";
-    return `${ctx.log.practice ? "[PRACTICE] " : ""}[${kind}${due}] Help needed`;
+    return `${ctx.log.practice ? "[DRY RUN] " : ""}[${kind}${due}] Help needed`;
   }
   if (ctx.topic) return `[Question – ${ctx.topic.label}]`;
   return "[Question] Message from a rider";

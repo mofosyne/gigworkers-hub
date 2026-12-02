@@ -16,7 +16,7 @@
   two-tap delete. Stored on the phone only.
 - **Checklist in each log** (`Check` records in `data/urgent.rec`): "Still to do (n)" at the top,
   ticked items below; ticked by the entry the item adds.
-- **Practice run**: try a log without it counting; labelled "Practice", no home reminders,
+- **Dry run** (was "practice run"): try a log without it counting; labelled "Dry run", no home reminders,
   one-tap "End practice and delete" or "Start a real log".
 - **Choice-driven urgent flows**: each flow is a list of "what's happening?" choices (`Trigger` on
   steps). Choosing one starts the log if none is running, records the choice, and opens a dedicated
@@ -28,9 +28,11 @@
   Hub (copies, opens its contact form), TWU Vic/Tas (opens email app), or Share/Copy to any app. The
   app never sends by itself. From a log, a topic screen, or "Send a message" on home. Name/contact
   can be remembered on the phone.
+- **Logbook card on home**: "Open log" (latest real log, or the Logbook) and "Dry run" (starts a
+  dry run of the hurt/crash flow).
 - **Running log bar**: once a log starts you stay on the steps, with a sticky "● Logging · n" bar
   (Open log / Stop). Call buttons dial and also tick their checklist item (`LogCheck` on steps).
-  In a practice run they don't dial; a card says "Practice: this would call 000. Ticked ✓".
+  In a dry run they don't dial; a card says "Dry run: this would call 000. Ticked ✓".
   Emergency numbers (`Confirm: yes`, currently 000) open an in-page "Call 000 now?" sheet first
   (Yes / Cancel / tap outside), so a stray tap can't start a call; TAC dials directly.
   "Already called" logs a call made outside the app (marked "logged after"); then shows "✓ Logged <time>".

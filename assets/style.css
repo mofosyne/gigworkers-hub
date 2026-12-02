@@ -180,6 +180,12 @@ a.deadline span { margin-bottom: 0; }
 .from input { font: inherit; padding: .5rem; border: 1.5px solid var(--ink); border-radius: .5rem;
               background: var(--card); color: var(--ink); }
 
+.logcard { display: block; margin: 0 0 1.25rem; padding: .9rem 1rem; border: 1.5px solid var(--ink); border-radius: .75rem; }
+.logcard strong { display: block; font-size: 1.15rem; font-weight: 500; }
+.logcard span { display: block; color: var(--muted); margin: .15rem 0 .1rem; }
+.logcard .acts { margin-top: .5rem; }
+a.act { display: inline-flex; align-items: center; }
+
 /* Riders' WhatsApp */
 .wa { display: block; margin-top: 1rem; padding: 1rem 1.1rem; border-radius: .75rem;
       background: var(--accent); color: var(--accent-fg); text-decoration: none; font-size: 1.1rem; }
