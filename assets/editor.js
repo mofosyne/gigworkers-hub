@@ -11,7 +11,7 @@ const LINK_FIELDS = ["Yes", "No", "Unsure", "Next"];
 const LINK_LABEL = { Yes: "Yes", No: "No", Unsure: "Not sure", Next: "Next" };
 const PORT = { Yes: "Y", No: "N", Unsure: "?", Next: "→" };
 const MULTI = { "urgent.rec": ["Checks", "Ready"], "triage.rec": [] };
-const BOX = { w: 232, h: 104, gx: 84, gy: 30, pad: 24 };
+const BOX = { w: 232, h: 104, gx: 156, gy: 30, pad: 24 }; // wide gaps leave room for jump chips
 
 // ---- Recfile text edits: find a record's block of lines and rewrite it ----
 
@@ -137,15 +137,38 @@ export function editorView(app) {
   // (compact, like the review maps). Items nobody links to sit just after the
   // questions; each group sits to the right of its items. Within a column,
   // boxes are ordered by their neighbours' rows to cut down crossing lines.
-  function autoLayout(nodes) {
+  // Happy path: from the first start, the longest chain of links. It runs as
+  // a straight line along the top; everything else hangs off it.
+  function happyPath(nodes) {
+    const byId = new Map(nodes.map((n) => [n.Id, n]));
+    const links = (n) => LINK_FIELDS.map((k) => n[k]).filter((t) => t && byId.has(t) && t !== n.Id);
+    const hasIn = new Set(nodes.flatMap(links));
+    const sorted = [...nodes].sort((a, b) => Number(a.Order) - Number(b.Order));
+    const start = sorted.find((n) => !hasIn.has(n.Id) && n.Kind !== "group" && n.Kind !== "item") || sorted.find((n) => n.Kind !== "group");
+    if (!start) return [];
+    const memo = new Map(), stack = new Set();
+    const longest = (id) => {
+      if (memo.has(id)) return memo.get(id);
+      stack.add(id);
+      let best = [id];
+      for (const t of links(byId.get(id))) if (!stack.has(t)) { const p = longest(t); if (p.length + 1 > best.length) best = [id, ...p]; }
+      stack.delete(id);
+      memo.set(id, best);
+      return best;
+    };
+    return longest(start.Id);
+  }
+
+  function autoLayout(nodes, spine = []) {
     const byId = new Map(nodes.map((n) => [n.Id, n]));
     const links = (n) => LINK_FIELDS.map((k) => n[k]).filter((t) => t && byId.has(t) && t !== n.Id);
     const sorted = [...nodes].sort((a, b) => Number(a.Order) - Number(b.Order));
     const hasIn = new Set(nodes.flatMap(links));
-    const col = new Map();
-    const queue = sorted.filter((n) => !hasIn.has(n.Id) && n.Kind !== "group" && n.Kind !== "item").map((n) => n.Id);
+    const onSpine = new Set(spine);
+    const col = new Map(spine.map((id, i) => [id, i]));
+    const queue = [...spine, ...sorted.filter((n) => !onSpine.has(n.Id) && !hasIn.has(n.Id) && n.Kind !== "group" && n.Kind !== "item").map((n) => n.Id)];
     if (!queue.length && sorted.length) queue.push(sorted.find((n) => n.Kind !== "group")?.Id || sorted[0].Id);
-    queue.forEach((id) => col.set(id, 0));
+    queue.forEach((id) => { if (!col.has(id)) col.set(id, 0); });
     for (let i = 0; i < queue.length; i++) for (const t of links(byId.get(queue[i]))) if (!col.has(t)) { col.set(t, col.get(queue[i]) + 1); queue.push(t); }
     // Items and ends go to the right of everything that leads to them, so
     // arrows into them point forward.
@@ -153,7 +176,7 @@ export function editorView(app) {
       let moved = false;
       for (const n of sorted) if (col.has(n.Id)) for (const t of links(n)) {
         const k = byId.get(t).Kind;
-        if ((k === "item" || k === "end") && col.has(t) && col.get(t) <= col.get(n.Id)) { col.set(t, col.get(n.Id) + 1); moved = true; }
+        if ((k === "item" || k === "end") && !onSpine.has(t) && col.has(t) && col.get(t) <= col.get(n.Id)) { col.set(t, col.get(n.Id) + 1); moved = true; }
       }
       if (!moved) break;
     }
@@ -179,7 +202,7 @@ export function editorView(app) {
         if (!c) continue;
         const score = (id) => { const ns = near.get(id).filter((x) => col.get(x) !== col.get(id)); return ns.length ? ns.reduce((a, x) => a + row.get(x), 0) / ns.length : row.get(id); };
         const sc = new Map(c.map((id) => [id, score(id)]));
-        c.sort((a, b) => sc.get(a) - sc.get(b));
+        c.sort((a, b) => (onSpine.has(b) - onSpine.has(a)) || sc.get(a) - sc.get(b)); // happy path stays on top
         c.forEach((id, r) => row.set(id, r));
       }
     }
@@ -200,7 +223,8 @@ export function editorView(app) {
     const nodes = records(cv);
     const ids = new Set(nodes.map((n) => n.Id));
     const saved = loadPos();
-    const auto = autoLayout(nodes);
+    const spine = happyPath(nodes);
+    const auto = autoLayout(nodes, spine);
     const pos = Object.fromEntries(nodes.map((n) => [n.Id, saved[n.Id] || auto[n.Id]]));
     const warn = warningsByNode();
     if (selected && !ids.has(selected)) selected = null;
@@ -257,14 +281,32 @@ export function editorView(app) {
       return `M${x1},${y1} H${out - r} Q${out},${y1} ${out},${y1 + r} V${lane - r} Q${out},${lane} ${out - r},${lane} `
         + `H${inn + r} Q${inn},${lane} ${inn},${lane - r} V${y2 + r} Q${inn},${y2} ${inn + r},${y2} H${x2}`;
     };
+    // Happy path links are drawn; so are short hops to the next column. Long
+    // jumps, links back, and links into a box many others reach become named
+    // jump points ("→ scene-end"), with a "↩" badge on the box they go to.
+    const spineNext = new Map(spine.slice(0, -1).map((id, i) => [id, spine[i + 1]]));
+    const incoming = new Map(nodes.map((n) => [n.Id, []]));
+    for (const n of nodes) for (const k of linksOf(n)) if (n[k] && incoming.has(n[k])) incoming.get(n[k]).push({ from: n.Id, k });
+    const HUB = 3;
+    const isJump = (n, k) => {
+      const t = n[k], a = pos[n.Id], b = pos[t];
+      if (!b) return false;
+      if (spineNext.get(n.Id) === t) return false;
+      if (incoming.get(t).length >= HUB) return true;
+      const gap = b.x - (a.x + BOX.w);
+      return !(gap >= BOX.gx / 2 && gap <= BOX.gx * 1.5);
+    };
+    const jumpsInto = new Map(nodes.map((n) => [n.Id, []]));
+    for (const n of nodes) for (const k of linksOf(n)) if (n[k] && pos[n[k]] && isJump(n, k)) jumpsInto.get(n[k]).push({ from: n.Id, k });
     const drawEdges = () => {
       svg.querySelectorAll(".smap-edge, .smap-label").forEach((e) => e.remove());
       for (const n of nodes) {
         const a = pos[n.Id];
         for (const k of linksOf(n)) {
           const b = n[k] && pos[n[k]];
-          if (!b) continue;
-          svg.append(mk("path", { d: route(a, a.y + portY(n, k), b), class: `smap-edge e-${k}`, "marker-end": "url(#ed-arr)" }));
+          if (!b || isJump(n, k)) continue;
+          const main = spineNext.get(n.Id) === n[k];
+          svg.append(mk("path", { d: route(a, a.y + portY(n, k), b), class: `smap-edge e-${k}${main ? " e-main" : ""}`, "marker-end": "url(#ed-arr)" }));
         }
         if (n.Kind === "item" && n.Parent && pos[n.Parent]) {
           // "belongs to" line from the item to its group (no arrowhead)
@@ -283,6 +325,17 @@ export function editorView(app) {
       const box = el("div", { class: `smap-box ed-box k-${n.Kind}${selected === n.Id ? " on" : ""}${wn.length ? " warn" : ""}`, "data-id": n.Id,
         style: `left:${p.x}px;top:${p.y}px;width:${BOX.w}px;height:${BOX.h}px`, tabindex: "0", role: "button", "aria-label": `${n.Id}: ${n.Title}` },
         el("small", {}, n.Id, wn.length ? ` ⚠${wn.length}` : ""), el("span", {}, n.Title || "(no title)"));
+      // Jump points: a named chip instead of a long arrow. Click to go there.
+      for (const k of linksOf(n)) if (n[k] && pos[n[k]] && isJump(n, k)) {
+        const chip = el("button", { type: "button", class: `ed-jump j-${k}`, title: `${LINK_LABEL[k]} → ${n[k]}`,
+          style: `left:${BOX.w + 14}px;top:${portY(n, k) - 11}px` }, `→ ${n[k]}`);
+        chip.addEventListener("pointerdown", (e) => e.stopPropagation());
+        chip.addEventListener("click", (e) => { e.stopPropagation(); goTo(n[k]); });
+        box.append(chip);
+      }
+      const ins = jumpsInto.get(n.Id);
+      if (ins.length) box.append(el("span", { class: "ed-in", title: `Jumps here from: ${ins.map((x) => `${x.from} (${LINK_LABEL[x.k]})`).join(", ")}` }, `↩ ${ins.length}`));
+      if (spine.includes(n.Id)) box.classList.add("main");
       // Ports: drag onto another box to link.
       for (const k of linksOf(n)) {
         const port = el("span", { class: `ed-port p-${k}${n[k] ? " set" : ""}`, title: `${LINK_LABEL[k]}: drag to a box`, style: `top:${portY(n, k) - 9}px` }, PORT[k]);
@@ -292,6 +345,13 @@ export function editorView(app) {
       box.addEventListener("pointerdown", (e) => { if (!e.target.closest(".ed-port")) startMove(e, n, box); });
       box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { selected = n.Id; draw(); } });
       canvas.append(box);
+    }
+
+    function goTo(id) {
+      selected = id;
+      draw();
+      const b = root.querySelector(`.ed-box[data-id="${CSS.escape(id)}"]`);
+      if (b) b.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
     }
 
     function startMove(e, n, box) {
@@ -345,7 +405,7 @@ export function editorView(app) {
     const prev = root.querySelector(".ed-scroll");
     const keep = prev ? [prev.scrollLeft, prev.scrollTop] : null;
 
-    root.replaceChildren(bar, el("div", { class: "ed-main" }, scroller, inspector(nodes, warn)));
+    root.replaceChildren(bar, el("div", { class: "ed-main" }, scroller, inspector(nodes, warn, incoming, goTo)));
     if (keep) [scroller.scrollLeft, scroller.scrollTop] = keep;
   }
 
@@ -372,7 +432,7 @@ export function editorView(app) {
   }
 
   // ---- Right panel: every field the schema allows, for the selected box ----
-  function inspector(nodes, warn) {
+  function inspector(nodes, warn, incoming = new Map(), goTo = () => {}) {
     const n = nodes.find((x) => x.Id === selected);
     if (!n) return el("aside", { class: "ed-panel" },
       el("h2", {}, "Editor"),
@@ -434,8 +494,15 @@ export function editorView(app) {
       change(cv.file, (t) => deleteRecord(t, n.Id), `delete ${n.Id}`);
     });
     const wn = warn.by[n.Id] || [];
+    const from = incoming.get(n.Id) || [];
+    const fromList = from.length ? el("p", { class: "note ed-from" }, "Comes from: ", ...from.flatMap((x, i) => {
+      const b = el("button", { type: "button", class: "linkish inline" }, `${x.from} (${LINK_LABEL[x.k]})`);
+      b.addEventListener("click", () => goTo(x.from));
+      return [i ? ", " : "", b];
+    })) : null;
     return el("aside", { class: "ed-panel" },
       el("h2", {}, n.Title || n.Id),
+      fromList,
       wn.length ? el("ul", { class: "ed-node-warn" }, ...wn.map((w) => el("li", {}, w.replace(/^\S+ \S+: /, "⚠ ")))) : null,
       el("label", { class: "field" }, el("span", {}, "Id (renaming updates links to it)"), idInput),
       ...rows,

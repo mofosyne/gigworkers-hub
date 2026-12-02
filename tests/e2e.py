@@ -543,6 +543,13 @@ async def editor_drag_link_edit_undo(c):
     await c.pg.wait_for_selector(".ed-box[data-id='nq-deact']")
     boxes = await c.pg.eval_on_selector_all(".ed-box", "bs => bs.map(b => b.getBoundingClientRect()).map(r => [r.left, r.top, r.right, r.bottom])")
     assert not any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for i, a in enumerate(boxes) for b in boxes[i + 1:]), "boxes overlap"
+    # happy path on top; a box many others reach gets jump chips and a badge
+    assert await c.pg.locator(".ed-box.main[data-id='nq-deact']").count() == 1
+    assert await c.pg.locator(".ed-jump:text-is('→ deact-jobwatch')").count() >= 2
+    assert "↩ 3" in await c.pg.inner_text(".ed-box[data-id='deact-jobwatch'] .ed-in")
+    await c.pg.locator(".ed-jump:text-is('→ deact-jobwatch')").first.click()
+    await c.pg.wait_for_selector(".ed-panel h2:text-is('Free work-rights help in Victoria (JobWatch)')")
+    assert "Comes from" in await c.pg.inner_text(".ed-panel")
     await c.pg.select_option(".ed-pick", "hurt-now")
     await c.pg.wait_for_selector(".ed-box[data-id='q-danger']")
     # move

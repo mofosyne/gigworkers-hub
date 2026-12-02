@@ -152,3 +152,8 @@ rewrite, insert+delete and a rename round trip leave the files byte for byte the
 disappear). The Urgent help screen draws a band per level, always with a word heading as well as the colour,
 and a green "Not urgent" band linking to After an incident. A flow appears there only if it has `Phase: now`
 steps in `urgent.rec`.
+
+Editor layout: the happy path (longest chain of links from the first start) runs along the top. Links to the
+next column are drawn as arrows; long jumps, links going back, and links into a box that three or more
+others reach are shown as named jump chips ("→ id") instead, and the target shows a "↩ n" badge and a
+"Comes from" list. Arrows that are drawn never run under a box (tested).
