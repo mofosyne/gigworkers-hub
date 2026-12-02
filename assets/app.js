@@ -55,8 +55,9 @@ function icon(id) {
 }
 
 const back = () => el("a", { href: "#/", class: "back" }, "‹ Back");
+const isOut = (href) => /^https?:/.test(href);
 const item = (href, title, sub) =>
-  el("li", {}, el("a", { href, class: "item", rel: "noopener" }, el("strong", {}, title), sub ? el("span", {}, sub) : null));
+  el("li", {}, el("a", { href, class: `item${isOut(href) ? " out" : ""}`, rel: "noopener" }, el("strong", {}, title), sub ? el("span", {}, sub) : null));
 
 async function load(file, type, multi = []) {
   const res = await fetch(`data/${file}`);
@@ -100,10 +101,27 @@ function starButton(key, title) {
 // A list row that can be saved: link on the left, star on the right.
 const savable = (key, href, title, sub) =>
   el("li", { class: "row" },
-    el("a", { href, class: "item", rel: "noopener" }, el("strong", {}, title), sub ? el("span", {}, sub) : null),
+    el("a", { href, class: `item${isOut(href) ? " out" : ""}`, rel: "noopener" }, el("strong", {}, title), sub ? el("span", {}, sub) : null),
     starButton(key, title));
 
 const toiletHref = (t) => `https://www.google.com/maps/dir/?api=1&destination=${t.Lat},${t.Lon}`;
+
+// "My details" card on home. Sits below the topics, except while the bike
+// details are only on this phone (no copy confirmed yet).
+const detailsNudge = () => BIKE_FIELDS.some(([k]) => getBike()[k]) && !getBike().copiedAt;
+function detailsCard() {
+      const meOk = Boolean(getMe().name || getMe().contact);
+      const bikeOk = BIKE_FIELDS.some(([k]) => getBike()[k]);
+      const copied = Boolean(getBike().copiedAt);
+      const status = bikeOk && !copied ? "Bike saved on this phone only. Print or send yourself a copy."
+        : meOk && bikeOk ? "Your details and bike are saved, with a copy off your phone."
+        : meOk ? "Saved: you. Add your bike, in case it's stolen."
+        : bikeOk ? "Saved: your bike. Add your name and contact."
+        : "Your contact and bike details, for messages and theft reports";
+      return el("a", { href: "#/details", class: "aftercard" },
+        el("span", {}, el("strong", {}, "My details"), el("small", {}, status)),
+        el("span", { class: "chev", "aria-hidden": "true" }, "›"));
+    }
 
 // "After an incident" card on home: highlighted for AFTER_HOT_DAYS after a
 // real incident log starts, or while one of its time limits is still running.
@@ -134,19 +152,7 @@ function home(d) {
     el("a", { href: "#/urgent", class: `urgent${dryPending() ? " glow" : ""}` }, icon("urgent"),
       el("span", {}, "Urgent help", el("small", {}, "Hurt, crash, stolen bike or order: right now")),
       dryPending() ? el("span", { class: "pressme" }, "Press me") : null),
-    (() => {
-      const meOk = Boolean(getMe().name || getMe().contact);
-      const bikeOk = BIKE_FIELDS.some(([k]) => getBike()[k]);
-      const copied = Boolean(getBike().copiedAt);
-      const status = bikeOk && !copied ? "Bike saved on this phone only. Print or send yourself a copy."
-        : meOk && bikeOk ? "Your details and bike are saved, with a copy off your phone."
-        : meOk ? "Saved: you. Add your bike, in case it's stolen."
-        : bikeOk ? "Saved: your bike. Add your name and contact."
-        : "Your contact and bike details, for messages and theft reports";
-      return el("a", { href: "#/details", class: "aftercard" },
-        el("span", {}, el("strong", {}, "My details"), el("small", {}, status)),
-        el("span", { class: "chev", "aria-hidden": "true" }, "›"));
-    })(),
+    detailsNudge() ? detailsCard() : null,
     el("p", { class: "lead" }, "What do you need help with?"),
     afterCard(),
     el("a", { href: "#/unsure", class: "aftercard guide unsure" },
@@ -154,6 +160,7 @@ function home(d) {
       el("span", { class: "chev", "aria-hidden": "true" }, "›")),
     el("nav", { class: "tiles", "aria-label": "Topics" },
       ...TOPICS.map((t) => el("a", { href: `#/${t.id}`, class: "tile" }, icon(t.id), t.label))),
+    detailsNudge() ? null : detailsCard(),
     wa && el("a", { href: wa.Url, class: "wa", rel: "noopener" },
       el("span", {}, "Talk to other riders", el("small", {}, "Join the riders' WhatsApp group"))),
     installCard(),
@@ -695,9 +702,7 @@ function isDark() {
 
 function drawThemeButton() {
   const b = document.getElementById("theme");
-  const dark = isDark();
-  b.replaceChildren(icon(dark ? "sun" : "moon"));
-  b.setAttribute("aria-label", dark ? "Switch to day mode" : "Switch to night mode");
+  b.textContent = isDark() ? "Day mode" : "Night mode";
 }
 
 function setupTheme() {
@@ -855,32 +860,14 @@ function dryNote(text) {
 }
 
 // Home card: open the latest log (or the Logbook), or start a dry run.
-function logbookCard() {
-  const logs = getLogs();
-  const latest = logs.find((l) => !l.practice);
-  const open = el("a", { href: latest ? `#/log/${latest.id}` : "#/log", class: "act" }, icon("log"),
-    latest ? "Open log" : "Open logbook");
-  const dry = el("button", { type: "button", class: "act" }, "Dry run");
-  dry.addEventListener("click", askDryRun);
-  return el("section", { class: "logcard", "aria-label": "Logbook" },
-    el("strong", {}, "Logbook"),
-    el("span", {}, latest
-      ? `Last log: ${flowLabel(latest.flow)}, ${fmtTime(latest.started)} · ${latest.entries.length} entries`
-      : "Keep a record with times if something happens. Try a dry run first: calls won't dial."),
-    el("div", { class: "acts" }, open, dry));
-}
-
 function logList() {
   const logs = getLogs();
   return [back(), el("h1", {}, "Logbook"),
-    el("p", { class: "note" }, "Write down what happened, with times. Saved on this phone only."),
-    el("div", { class: "acts" }, ...FLOWS.map((f) => {
-      const b = el("button", { type: "button", class: "act" }, `New: ${f.label}`);
-      b.addEventListener("click", () => startLog(f.id, false, true));
-      return b;
-    })),
-    (() => { const p = el("button", { type: "button", class: "linkish" }, "Do a dry run");
-      p.addEventListener("click", askDryRun); return p; })(),
+    el("p", { class: "note" }, "What happened, with times. Saved on this phone only."),
+    logs.length ? null : el("div", { class: "empty" },
+      el("p", {}, "No logs yet. A log starts when you use ", el("a", { href: "#/urgent" }, "Urgent help"),
+        " or act on something in ", el("a", { href: "#/after" }, "After an incident"), "."),
+      el("p", {}, el("a", { href: "#/dryrun" }, "Try a dry run"), ": calls won't dial and nothing counts.")),
     logs.length ? el("ul", { class: "list", style: "margin-top:1rem" }, ...logs.map((l) =>
       item(`#/log/${l.id}`, `${l.practice ? "Dry run: " : ""}${flowLabel(l.flow)}`, [fmtTime(l.started), `${l.entries.length} entries`,
         (() => { const dl = deadlineFor(l); return dl ? (dl.left < 0 ? "time limit passed" : `${dl.left} days left`) : null; })()]
@@ -1037,13 +1024,13 @@ function installCard() {
     });
   }
   return el("aside", { class: "install", "aria-label": "Install this app" },
-    el("strong", {}, "Install this app on your phone"),
-    el("ul", {},
-      el("li", {}, "Opens in one tap, even with no signal"),
-      el("li", {}, "Start a log fast if something happens on a shift"),
-      el("li", {}, "Your logs and saved items are less likely to be cleared by the browser")),
+    el("strong", {}, "Install this app: opens in one tap, even with no signal"),
     how ? el("p", { class: "how" }, how) : null,
-    el("div", { class: "acts" }, go, later));
+    el("div", { class: "acts" }, go, later),
+    el("details", {}, el("summary", {}, "Why?"),
+      el("ul", {},
+        el("li", {}, "Start a log fast if something happens on a shift"),
+        el("li", {}, "Your logs and saved items are less likely to be cleared by the browser"))));
 }
 
 // Ask the browser to keep this site's storage (logs) unless the user clears it.
@@ -1109,7 +1096,7 @@ function sendView(ctx) {
   const me = getMe();
   const field = (label, input) => el("label", { class: "field" }, el("span", {}, label), input);
   const select = (opts, value) => {
-    const sel = el("select", {}, ...opts.map((o) => el("option", { value: o }, o)));
+    const sel = el("select", {}, ...opts.map((o) => el("option", { value: o }, o || "(choose)")));
     if (value) sel.value = value;
     return sel;
   };
@@ -1132,11 +1119,19 @@ function sendView(ctx) {
   const ordered = [...data.recipients.filter(isSuggested), ...data.recipients.filter((r) => !isSuggested(r))];
   const whoOpts = [...ordered.map((r) => ({ id: r.Id, label: r.Name, note: r.Note, suggested: isSuggested(r) })),
     { id: "", label: "Someone else", note: "Share or copy to any app" }];
-  const who = el("fieldset", { class: "who" }, el("legend", {}, "Who is this for?"),
-    ...whoOpts.map((o, i) => el("label", { class: "radio" },
-      el("input", { type: "radio", name: whoName, value: o.id, ...(i === 0 ? { checked: "" } : {}) }),
-      el("span", {}, el("strong", {}, o.label, o.suggested ? el("em", { class: "sugg" }, "Suggested") : null),
-        el("small", {}, o.note || "")))));
+  const radio = (o, i) => el("label", { class: "radio" },
+    el("input", { type: "radio", name: whoName, value: o.id, ...(i === 0 ? { checked: "" } : {}) }),
+    el("span", {}, el("strong", {}, o.label, o.suggested ? el("em", { class: "sugg" }, "Suggested") : null),
+      el("small", {}, o.note || "")));
+  // The first (suggested) option shows; the rest open with "Send to someone else".
+  const more = el("div", { class: "who-more", hidden: "" }, ...whoOpts.slice(1).map((o, i) => radio(o, i + 1)));
+  const moreBtn = el("button", { type: "button", class: "linkish who-toggle", "aria-expanded": "false" }, "Send to someone else");
+  moreBtn.addEventListener("click", () => {
+    more.hidden = !more.hidden;
+    moreBtn.setAttribute("aria-expanded", String(!more.hidden));
+    moreBtn.textContent = more.hidden ? "Send to someone else" : "Hide other options";
+  });
+  const who = el("fieldset", { class: "who" }, el("legend", {}, "Who is this for?"), radio(whoOpts[0], 0), moreBtn, more);
   const recipient = () => {
     const v = (who.querySelector("input:checked") || {}).value;
     return data.recipients.find((r) => r.Id === v) || null;

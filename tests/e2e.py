@@ -428,7 +428,30 @@ async def tap_targets_44px(c):
         assert not small, f"{h or '#/'} small targets: {small}"
 
 
-SCENARIOS = [home_loads, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def ux_review_layout(c):
+    # My details below the tiles (unless bike is only on this phone), theme in the menu,
+    # Logbook has no "New:" buttons, Send collapses other recipients, outside links marked
+    await c.go()
+    await c.pg.wait_for_selector(".tile")
+    assert await c.pg.evaluate("""() => !!(document.querySelector('main .tiles').compareDocumentPosition(
+      document.querySelector("main a[href='#/details']")) & Node.DOCUMENT_POSITION_FOLLOWING)"""), "My details should be below the tiles"
+    assert await c.pg.locator("header > .bar-in > #theme").count() == 0
+    await c.pg.tap("#menu-btn")
+    await c.pg.tap(".menu-list #theme")
+    assert await c.pg.evaluate("document.documentElement.dataset.theme") in ("dark", "light")
+    await c.go("#/log")
+    await c.pg.wait_for_selector(".empty")
+    assert await c.pg.locator("main button:has-text('New:')").count() == 0
+    await c.go("#/send")
+    await c.pg.wait_for_selector(".who")
+    assert await c.pg.locator(".who .radio:visible").count() == 1, "other recipients should start collapsed"
+    await c.pg.click(".who-toggle")
+    assert await c.pg.locator(".who .radio:visible").count() >= 5
+    await c.go("#/rights")
+    assert await c.pg.locator("main a.item.out").count() >= 3, "outside links not marked"
+
+
+SCENARIOS = [home_loads, ux_review_layout, urgent_menu_000_and_no_start_screen, tap_targets_44px, after_card_highlight_window, faq_on_topic_and_list, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 

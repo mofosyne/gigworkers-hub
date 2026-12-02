@@ -37,9 +37,10 @@ to a rider standing next to their bike.
 - [x] **UX review fixes (2 Dec):** no Start screen (picking an urgent flow opens the first question and
       starts the log; False alarm deletes it); big gated "Call 000" at the top of Urgent help; every tap
       target at least 44px (tested); darker grey text and small text at least ~15px for outdoors.
-- [ ] UX review, still to decide: My details below the tiles; theme toggle into ⋯; shorter install card;
-      Send picks the recipient from context and collapses the rest; Logbook lists logs only (no "New: …");
-      mark links that leave the app (↗).
+- [x] UX review, round 2: My details below the tiles (stays near the top while the bike is only on this
+      phone); Night/Day mode in ⋯; one-line install card with "Why?"; Send shows the suggested recipient
+      with "Send to someone else" for the rest; Platform says "(choose)"; Logbook lists logs only, with an
+      empty state; links that leave the app marked ↗.
 - [x] **Home tidy:** Logbook and Dry run moved to the ⋯ menu. "After an incident" sits under "What do you
       need help with?" and is highlighted for 30 days after a real incident log starts (or while its time
       limit runs), linking straight to that flow's next steps.

@@ -366,3 +366,18 @@ main p a, main li > a:not([class]), main .small a, .foot a { padding-block: .8re
 
 /* hidden always wins over display rules (an empty button showed on Send) */
 [hidden] { display: none !important; }
+
+/* Links that leave the app */
+a.item.out strong::after { content: " ↗"; }
+/* Theme toggle inside the ⋯ menu, styled like the links */
+.menu-list #theme { display: block; width: 100%; padding: .75rem 1rem; border: 0; background: none; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer; }
+.menu-list #theme:active, .menu-list #theme:hover { background: var(--bar); }
+/* Shorter install card */
+.install details { margin-top: .5rem; }
+.install summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
+/* Send: other recipients collapsed */
+.who-toggle { margin: .25rem 0 .5rem; }
+.empty p { margin: .5rem 0; }
+.tiles { margin-bottom: 1.25rem; }
+.install summary { text-decoration: underline; }
