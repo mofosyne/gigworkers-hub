@@ -15,5 +15,20 @@ for (const s of steps) {
   if ((s.Kind === "action" || s.Kind === "item") && !(s.Source && s.Checked)) errors.push(`${s.Id}: needs Source and Checked`);
   if (s.Kind === "item" && !s.Parent) errors.push(`${s.Id}: item needs Parent`);
 }
+
+// triage.rec (home "Not sure?" guide): links resolve, ends go to a screen,
+// and every question is reachable from start.
+const tri = parseRec(readFileSync(new URL("../data/triage.rec", import.meta.url), "utf8")).types.Triage.records.map((r) => flatten(r));
+const tids = new Set(tri.map((t) => t.Id));
+for (const t of tri) {
+  for (const k of ["Yes", "No", "Unsure"]) if (t[k] && !tids.has(t[k])) errors.push(`triage ${t.Id}: ${k} -> missing ${t[k]}`);
+  if (t.Kind === "question" && !(t.Yes && t.No)) errors.push(`triage ${t.Id}: question needs Yes and No`);
+  if (t.Kind === "end" && !t.Go) errors.push(`triage ${t.Id}: end needs Go`);
+}
+const seen = new Set();
+const walk = (id) => { if (!id || seen.has(id)) return; seen.add(id); const t = tri.find((x) => x.Id === id); if (t) ["Yes", "No", "Unsure"].forEach((k) => walk(t[k])); };
+walk("start");
+for (const t of tri) if (!seen.has(t.Id)) errors.push(`triage ${t.Id}: not reachable from start`);
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log(`urgent.rec flows OK (${steps.length} nodes)`);
+console.log(`urgent.rec flows OK (${steps.length} nodes); triage.rec OK (${tri.length} nodes)`);

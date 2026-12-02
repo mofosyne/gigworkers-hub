@@ -133,6 +133,9 @@ function home(d) {
         el("span", { class: "chev", "aria-hidden": "true" }, "›"));
     })(),
     el("p", { class: "lead" }, "What do you need help with?"),
+    el("a", { href: "#/unsure", class: "aftercard guide unsure" },
+      el("span", {}, el("strong", {}, "Not sure?"), el("small", {}, "Answer a few yes/no questions and we'll show you where to go.")),
+      el("span", { class: "chev", "aria-hidden": "true" }, "›")),
     el("nav", { class: "tiles", "aria-label": "Topics" },
       ...TOPICS.map((t) => el("a", { href: `#/${t.id}`, class: "tile" }, icon(t.id), t.label))),
     wa && el("a", { href: wa.Url, class: "wa", rel: "noopener" },
@@ -140,6 +143,27 @@ function home(d) {
     installCard(),
     el("p", { class: "foot" }, el("a", { href: "#/send" }, "Send a message"), " · ", el("a", { href: "#/about" }, "About")),
   ];
+}
+
+// Home "Not sure?" guide (data/triage.rec): yes/no/not sure questions that
+// end at a screen in this app. Routing only, so nothing is logged.
+function unsureView(d, id) {
+  const n = d.triage.find((x) => x.Id === (id || "start"));
+  if (!n) return [back(), el("p", {}, "Not found. ", el("a", { href: "#/unsure" }, "Start again"), ".")];
+  const restart = el("p", { class: "foot" }, el("a", { href: "#/unsure" }, "Start again"), " · ", el("a", { href: "#/" }, "Home"));
+  if (n.Kind === "end") {
+    return [back(), el("p", { class: "note" }, "Not sure?"), el("h1", {}, "Try this"),
+      el("a", { href: n.Go, class: "btn big" }, n.Title),
+      n.Text ? el("p", { class: "lead-sm" }, n.Text) : null,
+      n.Go !== "#/send" ? el("p", {}, "Not what you need? ", el("a", { href: "#/send" }, "Ask the Hub"), ".") : null,
+      restart];
+  }
+  const ans = (label, target, cls) => el("a", { href: `#/unsure/${target}`, class: `${cls} answer` }, label);
+  return [back(), el("p", { class: "note" }, "Not sure?"),
+    el("h1", { class: "q" }, n.Title),
+    n.Text ? el("p", { class: "lead-sm" }, n.Text) : null,
+    el("div", { class: "answers" }, ans("Yes", n.Yes, "btn"), ans("No", n.No, "act"), ans("Not sure", n.Unsure || n.No, "act")),
+    n.Id !== "start" ? restart : null];
 }
 
 function topic(d, t) {
@@ -1437,6 +1461,7 @@ function render(d, { keepScroll = false } = {}) {
     : id === "urgent" ? urgentMenu()
     : id === "after" ? afterMenu()
     : id === "review" ? reviewView(d)
+    : id === "unsure" || id.startsWith("unsure/") ? unsureView(d, id.slice(7))
     : id === "details" || id === "bike" ? detailsView(d)
     : phase === "urgent" && f && node ? nowScreen(d, f, node)
     : phase === "urgent" && f ? nowStart(d, f)
@@ -1459,15 +1484,16 @@ async function main() {
   drawSavedCount();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
-    const [channels, times, links, toiletList, steps, deadlines, checks, recipients, tips, cases] = await Promise.all([
+    const [channels, times, links, toiletList, steps, deadlines, checks, recipients, tips, cases, triage] = await Promise.all([
       load("hub.rec", "Channel"), load("hub.rec", "BusyTime"),
       load("links.rec", "Link", ["Need"]), load("toilets.rec", "Toilet"),
       load("urgent.rec", "Step", ["Checks", "Ready"]), load("urgent.rec", "Deadline"), load("urgent.rec", "Check"),
       load("recipients.rec", "Recipient", ["Ticks", "Suggest"]),
       load("bike.rec", "Tip"),
       load("cases.rec", "Case"),
+      load("triage.rec", "Triage"),
     ]);
-    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients, tips, cases };
+    const d = { channels, times, links, toilets: toiletList, steps, deadlines, checks, recipients, tips, cases, triage };
     data = d;
     addEventListener("hashchange", () => { closeMenu(); render(d); });
     // ⋯ menu: the button toggles it; tapping a link or anywhere else closes it.

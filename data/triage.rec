@@ -1,0 +1,140 @@
+# Home "Not sure?" guide: a few yes/no/not-sure questions that point the
+# rider to the right part of this app. Routing only: it gives no advice
+# and makes no claims, so entries point to the pages that hold the sourced
+# information instead of carrying a Source of their own.
+
+%rec: Triage
+%doc: A question (Yes/No/Unsure lead to other Ids) or an end (Go is the app
+%doc: screen to open, as a #/ route). Unsure falls back to No when absent.
+%doc: Safety first: anything about someone hurt or in danger goes to Urgent help.
+%key: Id
+%mandatory: Id Kind Order Title
+%allowed: Id Kind Order Title Text Yes No Unsure Go
+%type: Kind enum question end
+%type: Order int
+%type: Go regexp /^#\/[a-z\/]*$/
+
+Id: start
+Kind: question
+Order: 1
+Title: Is someone hurt, or in danger right now?
+Text: That includes you.
+Yes: go-urgent
+No: just-happened
+Unsure: go-urgent
+
+Id: just-happened
+Kind: question
+Order: 2
+Title: Did something just happen on a job?
+Text: A crash, or your bike or an order stolen.
+Yes: go-urgent
+No: earlier
+Unsure: earlier
+
+Id: earlier
+Kind: question
+Order: 3
+Title: Is it about something that already happened?
+Text: An injury or crash, your account deactivated, pay taken off you, or a stolen bike or order.
+Yes: go-after
+No: pay
+
+Id: pay
+Kind: question
+Order: 4
+Title: Is it about your pay or your rights at work?
+Yes: go-rights
+No: safety
+
+Id: safety
+Kind: question
+Order: 5
+Title: Is it about staying safe on the road?
+Yes: go-safety
+No: tax
+
+Id: tax
+Kind: question
+Order: 6
+Title: Is it about tax, a TFN or an ABN?
+Yes: go-tax
+No: health
+
+Id: health
+Kind: question
+Order: 7
+Title: Is it about your health, or finding a toilet?
+Yes: go-health
+No: living
+
+Id: living
+Kind: question
+Order: 8
+Title: Is it about starting out, studying or finding somewhere to live?
+Yes: go-living
+No: union
+
+Id: union
+Kind: question
+Order: 9
+Title: Do you want others on your side, like a union or other riders?
+Yes: go-union
+No: go-hub
+
+Id: go-urgent
+Kind: end
+Order: 10
+Title: Go to Urgent help
+Text: It walks you through what to do now, step by step, and keeps a log.
+Go: #/urgent
+
+Id: go-after
+Kind: end
+Order: 11
+Title: Go to After an incident
+Text: Claims, insurance, deactivation and pay, with what to do next.
+Go: #/after
+
+Id: go-rights
+Kind: end
+Order: 12
+Title: Go to Pay & rights
+Go: #/rights
+
+Id: go-safety
+Kind: end
+Order: 13
+Title: Go to Safety
+Go: #/safety
+
+Id: go-tax
+Kind: end
+Order: 14
+Title: Go to Tax & ABN
+Go: #/tax
+
+Id: go-health
+Kind: end
+Order: 15
+Title: Go to Health
+Go: #/health
+
+Id: go-living
+Kind: end
+Order: 16
+Title: Go to Living & study
+Go: #/living
+
+Id: go-union
+Kind: end
+Order: 17
+Title: Go to Union
+Go: #/union
+
+Id: go-hub
+Kind: end
+Order: 18
+Title: Ask the Hub
+Text: Tell them what's going on and they can point you in the right direction.
+Go: #/send

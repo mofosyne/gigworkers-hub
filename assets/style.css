@@ -280,6 +280,8 @@ a.btn { display: flex; align-items: center; justify-content: center; min-height:
 .drynote { margin-bottom: 1rem; }
 
 .aftercard.guide { margin: .5rem 0 0; background: var(--bar); }
+.aftercard.unsure { margin: 0 0 .75rem; }
+.answers a.answer { display: flex; align-items: center; justify-content: center; min-height: 4rem; margin: 0; text-decoration: none; }
 
 .sugg { margin-left: .5rem; padding: .05rem .45rem; border-radius: 1rem; background: #15803d; color: #fff;
         font-style: normal; font-size: .75rem; font-weight: 500; vertical-align: .1rem; }

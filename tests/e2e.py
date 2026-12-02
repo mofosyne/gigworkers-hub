@@ -337,7 +337,27 @@ async def menu_opens_everywhere(c):
     await c.pg.set_viewport_size({"width": 390, "height": 844})
 
 
-SCENARIOS = [home_loads, menu_opens_everywhere, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
+async def not_sure_guide(c):
+    # home "Not sure?" walks yes/no/not sure to a screen; danger goes to Urgent; nothing logged
+    await c.go()
+    await c.pg.click("a.unsure")
+    await c.pg.wait_for_selector("h1:text-is('Is someone hurt, or in danger right now?')")
+    await c.pg.click("a.answer:text-is('Not sure')")
+    await c.pg.wait_for_selector("a.btn:text-is('Go to Urgent help')")
+    await c.go("#/unsure")
+    for a in ("No", "Not sure", "No", "Yes"):  # hurt? just happened? earlier? pay?
+        await c.pg.click(f"a.answer:text-is('{a}')")
+    await c.pg.click("a.btn:text-is('Go to Pay & rights')")
+    await c.pg.wait_for_selector("h1:text-is('Pay & rights')")
+    await c.go("#/unsure")
+    for _ in range(9):
+        await c.pg.click("a.answer:text-is('No')")
+    await c.pg.click("a.btn:text-is('Ask the Hub')")
+    await c.pg.wait_for_url("**#/send")
+    assert await c.logs() == [], "Not sure guide created a log"
+
+
+SCENARIOS = [home_loads, menu_opens_everywhere, not_sure_guide, have_ready_and_tac_deadline, review_page_lists_every_node, works_offline_after_first_visit, crash_urgent_then_after, dry_run_never_dials, false_alarm_cancels_urgent, guide_and_browsing_create_no_log,
              theft_report, order_deadline_waits_for_date, send_prepared_then_sent,
              topic_send_suggests_and_logs_general]
 
