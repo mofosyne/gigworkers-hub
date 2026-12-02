@@ -1,5 +1,7 @@
 # Roadmap
 
+Open work is tracked as GitHub issues (labels: `stage-2`, `stage-3`, `later`, `needs-hub`).
+
 Stages rather than dates: each stage ends when its checklist is done. Ordered within a stage by value
 to a rider standing next to their bike.
 
@@ -49,34 +51,34 @@ to a rider standing next to their bike.
 
 Needs answers from the Hub (questions below).
 
-- [ ] Hub reviews the urgent and after steps; add any contacts they trust.
-- [ ] **Chinese** (Simplified, then Traditional) for tiles and both flows: `data/strings.rec` with
+- [ ] Hub reviews the urgent and after steps; add any contacts they trust. (#3)
+- [ ] (#4) **Chinese** (Simplified, then Traditional) for tiles and both flows: `data/strings.rec` with
       English fallback, reviewed by a native speaker. Confirm languages with a WhatsApp poll.
-- [ ] Hub intake address, if they have one, so the Hub option opens the email app like TWU's does.
-- [ ] **Short-URL redirect** under the Hub's control; test-print QR tags (day, night, through the clear
+- [ ] Hub intake address, if they have one, so the Hub option opens the email app like TWU's does. (#5)
+- [ ] (#6) **Short-URL redirect** under the Hub's control; test-print QR tags (day, night, through the clear
       label).
 - [x] Commit the end-to-end tests (`tests/e2e.py`, Playwright, phone size) and run them in CI.
-- [ ] A handful of riders try it, including a dry run; fix what confuses them.
+- [ ] A handful of riders try it, including a dry run; fix what confuses them. (#7)
 
 ## Stage 3: Launch
 
-- [ ] **Your platform** screen: support, safety reporting and insurance per app (Uber Eats, DoorDash,
+- [ ] (#8) **Your platform** screen: support, safety reporting and insurance per app (Uber Eats, DoorDash,
       Menulog, HungryPanda, Fantuan), from each platform's own pages.
-- [ ] **Recheck routine**: anything with `Checked:` older than 3 months. Watch the Fair Work Commission
+- [ ] (#9) **Recheck routine**: anything with `Checked:` older than 3 months. Watch the Fair Work Commission
       fee (changes 1 July), minimum pay (Annual Wage Review), further minimum standards orders.
-- [ ] "Did this help?" link on each screen, opening a prefilled GitHub issue.
-- [ ] Choose a licence.
+- [ ] "Did this help?" link on each screen, opening a prefilled GitHub issue. (#10)
+- [ ] Choose a licence. (#11)
 
 ## Later
 
-- [ ] A real case for bike theft (none found yet that's published and suitable).
-- [ ] More "near me": drinking fountains (City of Melbourne open data); rest spots from worker reports
+- [ ] (#14) A real case for bike theft (none found yet that's published and suitable).
+- [ ] (#12) More "near me": drinking fountains (City of Melbourne open data); rest spots from worker reports
       (`map.rec`, `Confidence: high` only); a small map view (list stays primary).
-- [ ] Logbook photos (on the phone, IndexedDB) and export as PDF.
+- [ ] (#13) Logbook photos (on the phone, IndexedDB) and export as PDF.
 - [ ] More deadlines, only where an official source states one.
 - [ ] More languages, per the Hub's poll.
 
-## Questions for Andrew (copy-paste)
+## Questions for Andrew (copy-paste; tracked in #2)
 
 1. **Languages.** Which 2–3 languages besides English would riders most use? Could we run a quick poll in
    the WhatsApp group? (Signs point to Chinese first.)
